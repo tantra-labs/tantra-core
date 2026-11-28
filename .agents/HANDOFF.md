@@ -22,7 +22,7 @@ this change.
 - Zero-floats: `rust_decimal` `maths` feature keeps `ln`/`sqrt` pure `Decimal`
   (no `f64` intermediates, even in `quant.rs`).
 - Zero-I/O purity + zero inline tests in `src/` verified.
-- Wire contracts: `SCHEMA_VERSION = 10` (N-2 window), `REST_API_VERSION = "v2"`
+- Wire contracts: `SCHEMA_VERSION = 12` (N-2 window), `REST_API_VERSION = "v2"`
   (`API_VERSION = "v1"` legacy alias); `schema/domain/domain_schema.json` is
   generated (`make schema`), never hand-edited; freeze on every bump (`make schema-freeze`).
 - Gap 0001 + plan 0002 closed 2026-11-14: the Phase A audit found **no 1:1 delegation
@@ -31,8 +31,11 @@ this change.
   remains a revisit-on-future-consumer item, not a rewrite.
 
 ## Immediate Next Step
-- EE+ kernel domain types (`docs/plans/0003` / gap 0002, task T12.1) — next open work in this
-  repo.
+- Plan 0007 (gaps 0011/0012, `f09f7ef`) landed: `ResearchDossier`/`VerificationReceipt`,
+  `CashFlowSchedule`, `OptionsCapitalCheck`, `FeeSchedulePort`, schema v12. Downstream
+  consumers (root plan 0024 Phase 1+): tantra-market gap 0017 implements `FeeSchedulePort`;
+  tantra-ffi gap 0012 regenerates wheel schema for v12. Remaining open core gaps:
+  0006, 0007, 0009, 0010 (plan 0006).
 
 ## Operating Invariants
 - Canonical profile `prod`: `cargo build/check/test --profile prod`.
