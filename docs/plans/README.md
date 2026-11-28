@@ -17,6 +17,7 @@ references + implementation record); the only remaining roadmap item
 | # | Title | Target Scope | Status |
 |---|---|---|---|
 | [0006](0006-design-review-2026-11.md) | tantra-core design review (2026-11): value-object invariants, wire-schema evolution & canonical types | `tantra-core` | Proposed (2026-11-23) — gaps 0003–0010 + R1–R5 |
+| [0007](0007-verifiable-research-dossier-cashflow-and-suitability-contracts.md) | Verifiable Research Dossier, `CashFlowSchedule`, `OptionsCapitalCheck` & `FeeSchedulePort` Wire Contracts | `src/dossier.rs`, `src/cashflow.rs`, `src/options_suitability.rs`, `src/ports.rs`, `src/schema.rs` | Proposed (2026-11-28) — gaps 0011–0012; root plan `0024` |
 
 ## Implemented Plans
 

@@ -13,6 +13,8 @@ Per workspace rule `.agents/rules/gap-tracking.md`:
 | [0007](0007-calendar-session-model.md) | `TradingCalendar` fixed offset, single unvalidated session, no day navigation | medium | open | [0006](../plans/0006-design-review-2026-11.md) |
 | [0009](0009-bar-invariants-and-interval.md) | `Bar` lacks interval, OHLC invariants and timestamp semantics | medium | open | [0006](../plans/0006-design-review-2026-11.md) |
 | [0010](0010-decimal-wire-scale-pinning.md) | Inline `Decimal` serialization not pinned to a canonical representation | medium | open | [0006](../plans/0006-design-review-2026-11.md) |
+| [0011](0011-research-dossier-and-verification-receipt-contracts.md) | Missing `ResearchDossier`, `VerificationReceipt`, and `PortfolioImpactDelta` wire contracts | high | open | [0007](../plans/0007-verifiable-research-dossier-cashflow-and-suitability-contracts.md) |
+| [0012](0012-cashflow-schedule-and-options-feasibility-types.md) | Missing `CashFlowSchedule`, `OptionsCapitalCheck`, and `FeeSchedulePort` primitives (4× statutory fee duplication) | high | open | [0007](../plans/0007-verifiable-research-dossier-cashflow-and-suitability-contracts.md) |
 
 ## Closed Gaps
 
