@@ -1,6 +1,70 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
+    "AccumulationFlag": {
+      "additionalProperties": false,
+      "description": "A breached concentration limit after the proposed change.",
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/AccumulationKind",
+          "description": "Kind of accumulation."
+        },
+        "limit": {
+          "description": "Configured limit.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "subject": {
+          "description": "Subject (symbol, sector, or cluster label).",
+          "type": "string"
+        },
+        "weight_after": {
+          "description": "Weight after the proposed change.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "limit",
+        "subject",
+        "weight_after"
+      ],
+      "type": "object"
+    },
+    "AccumulationKind": {
+      "description": "Kind of single-point accumulation risk.",
+      "oneOf": [
+        {
+          "description": "One name exceeds its limit.",
+          "enum": [
+            "single_name"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "One sector exceeds its limit.",
+          "enum": [
+            "sector"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A correlation cluster exceeds its limit.",
+          "enum": [
+            "correlation_cluster"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "One underlying (across derivatives) exceeds its limit.",
+          "enum": [
+            "underlying"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "Bar": {
       "description": "Standard OHLCV bar / candle.",
       "properties": {
@@ -174,6 +238,179 @@
       "required": [
         "client_order_id",
         "instrument"
+      ],
+      "type": "object"
+    },
+    "CandidateTradeSpec": {
+      "additionalProperties": false,
+      "description": "A candidate trade proposed by a dossier.",
+      "properties": {
+        "estimated_fees": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/FeeBreakdown"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Estimated round-trip fees."
+        },
+        "payoff": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PayoffCurveSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Payoff curve (derivatives)."
+        },
+        "plan": {
+          "$ref": "#/definitions/TradePlan",
+          "description": "The trade plan."
+        },
+        "rationale": {
+          "description": "Why this candidate is proposed.",
+          "type": "string"
+        },
+        "target_weight": {
+          "description": "Target portfolio weight in `[0, 1]`.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "plan",
+        "rationale"
+      ],
+      "type": "object"
+    },
+    "CashFlowEvent": {
+      "additionalProperties": false,
+      "description": "One materialized cash flow.",
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Money",
+          "description": "Amount contributed."
+        },
+        "date_ist": {
+          "description": "IST date of the flow (rolled to a trading day).",
+          "format": "date",
+          "type": "string"
+        },
+        "installment": {
+          "description": "0 for the initial flow, `1..=N` for periodic installments.",
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "kind": {
+          "$ref": "#/definitions/CashFlowKind",
+          "description": "Initial or periodic."
+        }
+      },
+      "required": [
+        "amount",
+        "date_ist",
+        "installment",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "CashFlowKind": {
+      "description": "Kind of a materialized cash flow.",
+      "oneOf": [
+        {
+          "description": "The initial lump sum.",
+          "enum": [
+            "initial"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A periodic installment.",
+          "enum": [
+            "periodic"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "CashFlowProjectionSummary": {
+      "additionalProperties": false,
+      "description": "Summary of a projected recurring-contribution plan.",
+      "properties": {
+        "max_drawdown_pct": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "projected_terminal_value": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schedule": {
+          "$ref": "#/definitions/CashFlowSchedule"
+        },
+        "total_contributed": {
+          "$ref": "#/definitions/Money"
+        },
+        "xirr": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "schedule",
+        "total_contributed"
+      ],
+      "type": "object"
+    },
+    "CashFlowSchedule": {
+      "additionalProperties": false,
+      "description": "Validated recurring contribution schedule.",
+      "properties": {
+        "cadence": {
+          "$ref": "#/definitions/ContributionCadence"
+        },
+        "initial_capital": {
+          "$ref": "#/definitions/Money"
+        },
+        "installments": {
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "periodic_amount": {
+          "$ref": "#/definitions/Money"
+        },
+        "start_date_ist": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cadence",
+        "initial_capital",
+        "installments",
+        "periodic_amount",
+        "start_date_ist"
       ],
       "type": "object"
     },
@@ -375,6 +612,119 @@
           "type": "object"
         }
       ]
+    },
+    "ContributionCadence": {
+      "description": "How often a periodic contribution is made.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Every 7 days from the start date.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "weekly"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Every 14 days from the start date.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "bi_weekly"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A fixed IST day of month (`1..=28`).",
+          "properties": {
+            "day": {
+              "description": "Day of month, `1..=28`.",
+              "format": "uint8",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "monthly_ist_day"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "day",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Every 3 months from the start date (month-end clamped).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "quarterly"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "CostStressResult": {
+      "description": "Result of cost-stress testing.",
+      "properties": {
+        "baseline_sharpe": {
+          "description": "Baseline (1× cost) annualized Sharpe ratio.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "passed": {
+          "description": "Whether alpha stays positive under 2× cost stress.",
+          "type": "boolean"
+        },
+        "retention_2x": {
+          "description": "Retention `Sharpe_2x / Sharpe_1x` (0 when the baseline is not positive).",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "stress_2x_sharpe": {
+          "description": "Stressed (2× cost) annualized Sharpe ratio.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "stress_3x_sharpe": {
+          "description": "Severe-stress (3× cost) annualized Sharpe ratio.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "baseline_sharpe",
+        "passed",
+        "retention_2x",
+        "stress_2x_sharpe",
+        "stress_3x_sharpe"
+      ],
+      "type": "object"
     },
     "CountryCode": {
       "description": "Supported sovereign countries / market jurisdictions.",
@@ -1172,6 +1522,49 @@
         }
       ]
     },
+    "DsrResult": {
+      "description": "Result of Deflated Sharpe Ratio validation.",
+      "properties": {
+        "dsr": {
+          "description": "Deflated Sharpe Ratio confidence `Φ(z) ∈ [0, 1]`.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "expected_max_sharpe": {
+          "description": "Expected maximum Sharpe under the null hypothesis (`SR₀`).",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "observed_sharpe": {
+          "description": "The unadjusted observed Sharpe ratio.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "passed": {
+          "description": "Whether the confidence reached the configured threshold.",
+          "type": "boolean"
+        },
+        "standard_error": {
+          "description": "Standard error of the observed Sharpe (skew/kurtosis adjusted).",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "z_stat": {
+          "description": "Test statistic `z = (ŜR - SR₀) / SE`.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dsr",
+        "expected_max_sharpe",
+        "observed_sharpe",
+        "passed",
+        "standard_error",
+        "z_stat"
+      ],
+      "type": "object"
+    },
     "EntryRule": {
       "description": "How the trade enters the market.",
       "oneOf": [
@@ -1724,6 +2117,73 @@
       ],
       "type": "object"
     },
+    "FeeEstimateRequest": {
+      "additionalProperties": false,
+      "description": "One leg to cost: instrument, kind, side, price, quantity, product.",
+      "properties": {
+        "instrument": {
+          "$ref": "#/definitions/InstrumentId",
+          "description": "Instrument being traded."
+        },
+        "instrument_kind": {
+          "$ref": "#/definitions/InstrumentKind",
+          "description": "Kind of the instrument (equity, future, option, index)."
+        },
+        "price": {
+          "description": "Execution price of the leg.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "product": {
+          "$ref": "#/definitions/FeeProduct",
+          "description": "Product/segment driving statutory rates."
+        },
+        "quantity": {
+          "description": "Quantity of the leg.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "side": {
+          "$ref": "#/definitions/OrderSide",
+          "description": "Side of the leg."
+        }
+      },
+      "required": [
+        "instrument",
+        "instrument_kind",
+        "price",
+        "product",
+        "quantity",
+        "side"
+      ],
+      "type": "object"
+    },
+    "FeeProduct": {
+      "description": "Product/segment that drives Indian statutory charge rates.",
+      "oneOf": [
+        {
+          "description": "Cash-segment delivery (CNC).",
+          "enum": [
+            "delivery"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Intraday square-off (MIS).",
+          "enum": [
+            "intraday"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Carry-forward derivatives (NRML).",
+          "enum": [
+            "carryforward"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "FillReport": {
       "description": "Execution fill report.",
       "properties": {
@@ -1954,6 +2414,37 @@
         "flip",
         "net",
         "per_strike"
+      ],
+      "type": "object"
+    },
+    "HoldoutResult": {
+      "description": "Result of one-shot holdout validation.",
+      "properties": {
+        "holdout_sharpe": {
+          "description": "Out-of-sample (holdout) Sharpe ratio.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "passed": {
+          "description": "Whether the watch passed the retention gate.",
+          "type": "boolean"
+        },
+        "retention_ratio": {
+          "description": "Retention ratio `Sharpe_holdout / Sharpe_train`.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "train_sharpe": {
+          "description": "In-sample (training) Sharpe ratio.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "holdout_sharpe",
+        "passed",
+        "retention_ratio",
+        "train_sharpe"
       ],
       "type": "object"
     },
@@ -2317,6 +2808,26 @@
           "type": "string"
         }
       ]
+    },
+    "MarginalCorrelation": {
+      "additionalProperties": false,
+      "description": "Correlation of a candidate instrument with the existing portfolio.",
+      "properties": {
+        "correlation": {
+          "description": "Correlation in `[-1, 1]`.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "instrument": {
+          "$ref": "#/definitions/InstrumentId",
+          "description": "Instrument."
+        }
+      },
+      "required": [
+        "correlation",
+        "instrument"
+      ],
+      "type": "object"
     },
     "MarketCapBucket": {
       "description": "Jurisdiction-neutral market capitalization bucket (`large`, `mid`, `small`, `micro`).\n\nJurisdiction-specific cutoff logic (such as SEBI/AMFI rank cutoffs) lives outside L0 in `tantra-data` / `tantra-market-finance`.",
@@ -2924,6 +3435,63 @@
       ],
       "type": "object"
     },
+    "MonteCarloResult": {
+      "description": "Results from block-bootstrap Monte Carlo analysis.",
+      "properties": {
+        "block_size": {
+          "description": "Block size used for resampling.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "drawdown_95": {
+          "description": "95th-percentile worst-case maximum drawdown (drawdown VaR 95%).",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "drawdown_99": {
+          "description": "99th-percentile worst-case maximum drawdown (drawdown VaR 99%).",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "median_max_drawdown": {
+          "description": "Median maximum peak-to-trough drawdown across all simulated paths.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "passed": {
+          "description": "Whether the strategy passed the tail-risk gate.",
+          "type": "boolean"
+        },
+        "prob_loss": {
+          "description": "Probability of a simulated path ending below its starting equity.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "prob_ruin": {
+          "description": "Probability of a path hitting or breaching the ruin drawdown threshold.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "simulations_run": {
+          "description": "Number of simulated paths evaluated.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "block_size",
+        "drawdown_95",
+        "drawdown_99",
+        "median_max_drawdown",
+        "passed",
+        "prob_loss",
+        "prob_ruin",
+        "simulations_run"
+      ],
+      "type": "object"
+    },
     "OptionChainSnapshot": {
       "description": "A snapshot of the option chain for one expiry of one underlying.",
       "properties": {
@@ -2975,6 +3543,59 @@
           "type": "string"
         }
       ]
+    },
+    "OptionsCapitalCheck": {
+      "additionalProperties": false,
+      "description": "Validated capital-suitability check for an options candidate.",
+      "properties": {
+        "available_capital": {
+          "$ref": "#/definitions/Money"
+        },
+        "breakeven_move_pct": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "fee_drag_bps": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "iv_expected_move_1sigma_pct": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "max_loss": {
+          "$ref": "#/definitions/Money"
+        },
+        "max_loss_pct_of_capital": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "required_premium_or_margin": {
+          "$ref": "#/definitions/Money"
+        },
+        "round_trip_fees": {
+          "$ref": "#/definitions/Money"
+        },
+        "theta_per_day": {
+          "$ref": "#/definitions/Money"
+        },
+        "verdict": {
+          "$ref": "#/definitions/SuitabilityVerdict"
+        }
+      },
+      "required": [
+        "available_capital",
+        "breakeven_move_pct",
+        "fee_drag_bps",
+        "iv_expected_move_1sigma_pct",
+        "max_loss",
+        "max_loss_pct_of_capital",
+        "required_premium_or_margin",
+        "round_trip_fees",
+        "theta_per_day",
+        "verdict"
+      ],
+      "type": "object"
     },
     "OrderAck": {
       "description": "Acknowledgment of order placement from broker or execution engine.",
@@ -3744,6 +4365,102 @@
         }
       ]
     },
+    "PayoffCurveSpec": {
+      "additionalProperties": false,
+      "description": "Payoff curve of a candidate position.",
+      "properties": {
+        "breakevens": {
+          "default": [],
+          "items": {
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "max_loss": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_profit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "points": {
+          "items": {
+            "$ref": "#/definitions/PayoffPoint"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "points"
+      ],
+      "type": "object"
+    },
+    "PayoffPoint": {
+      "additionalProperties": false,
+      "description": "One point of a payoff curve.",
+      "properties": {
+        "pnl": {
+          "$ref": "#/definitions/Money",
+          "description": "Profit or loss at that price."
+        },
+        "underlying_price": {
+          "description": "Underlying price at expiry.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pnl",
+        "underlying_price"
+      ],
+      "type": "object"
+    },
+    "PboResult": {
+      "description": "Result of Probability of Backtest Overfitting analysis.",
+      "properties": {
+        "combinations_evaluated": {
+          "description": "Number of symmetric cross-validation combinations evaluated.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "median_oos_percentile": {
+          "description": "Median relative rank of the best in-sample model out-of-sample (`1.0` = always best, `0.0` = always worst).",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "passed": {
+          "description": "Whether PBO stayed below the acceptable threshold.",
+          "type": "boolean"
+        },
+        "pbo": {
+          "description": "Probability of backtest overfitting, `PBO ∈ [0, 1]`.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "combinations_evaluated",
+        "median_oos_percentile",
+        "passed",
+        "pbo"
+      ],
+      "type": "object"
+    },
     "PlanSubject": {
       "description": "The subject a plan is derived from.",
       "oneOf": [
@@ -4182,6 +4899,81 @@
         "current_value",
         "instrument",
         "quantity"
+      ],
+      "type": "object"
+    },
+    "PortfolioImpactDelta": {
+      "additionalProperties": false,
+      "description": "Before/after portfolio concentration impact of a proposed change.",
+      "properties": {
+        "effective_n_after": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "effective_n_before": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "hhi_after": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "hhi_before": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "marginal_correlations": {
+          "default": [],
+          "items": {
+            "$ref": "#/definitions/MarginalCorrelation"
+          },
+          "type": "array"
+        },
+        "max_single_weight_after": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "max_single_weight_before": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "sector_weights_after": {
+          "default": [],
+          "items": {
+            "$ref": "#/definitions/SectorWeight"
+          },
+          "type": "array"
+        },
+        "sector_weights_before": {
+          "default": [],
+          "items": {
+            "$ref": "#/definitions/SectorWeight"
+          },
+          "type": "array"
+        },
+        "single_point_accumulation_flags": {
+          "default": [],
+          "items": {
+            "$ref": "#/definitions/AccumulationFlag"
+          },
+          "type": "array"
+        },
+        "total_equity_after": {
+          "$ref": "#/definitions/Money"
+        },
+        "total_equity_before": {
+          "$ref": "#/definitions/Money"
+        }
+      },
+      "required": [
+        "effective_n_after",
+        "effective_n_before",
+        "hhi_after",
+        "hhi_before",
+        "max_single_weight_after",
+        "max_single_weight_before",
+        "total_equity_after",
+        "total_equity_before"
       ],
       "type": "object"
     },
@@ -4790,6 +5582,72 @@
         }
       ]
     },
+    "ResearchDossier": {
+      "additionalProperties": false,
+      "description": "Verifiable research dossier: an untrusted-AI output that fails closed.",
+      "properties": {
+        "candidates": {
+          "items": {
+            "$ref": "#/definitions/CandidateTradeSpec"
+          },
+          "type": "array"
+        },
+        "cash_flow": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CashFlowProjectionSummary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dossier_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "options_check": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OptionsCapitalCheck"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "portfolio_impact": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PortfolioImpactDelta"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "question": {
+          "type": "string"
+        },
+        "receipt": {
+          "$ref": "#/definitions/VerificationReceipt"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "use_case": {
+          "$ref": "#/definitions/UseCaseKind"
+        }
+      },
+      "required": [
+        "dossier_id",
+        "question",
+        "receipt",
+        "summary",
+        "use_case"
+      ],
+      "type": "object"
+    },
     "RiskBudget": {
       "description": "Risk parameters and sizing constraints for a trade or portfolio.",
       "properties": {
@@ -5039,6 +5897,26 @@
       "required": [
         "rows",
         "total_matched"
+      ],
+      "type": "object"
+    },
+    "SectorWeight": {
+      "additionalProperties": false,
+      "description": "Weight of one sector in a portfolio.",
+      "properties": {
+        "sector": {
+          "description": "Sector.",
+          "type": "string"
+        },
+        "weight": {
+          "description": "Weight in `[0, 1]`.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sector",
+        "weight"
       ],
       "type": "object"
     },
@@ -5845,6 +6723,169 @@
         "instruments"
       ],
       "type": "object"
+    },
+    "SuitabilityReason": {
+      "additionalProperties": false,
+      "description": "A reason with human-readable detail.",
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/SuitabilityReasonCode",
+          "description": "Machine-readable code."
+        },
+        "detail": {
+          "description": "Human-readable detail.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "detail"
+      ],
+      "type": "object"
+    },
+    "SuitabilityReasonCode": {
+      "description": "Machine-readable reason a candidate is conditional or refused.",
+      "oneOf": [
+        {
+          "description": "Available capital is too small for any position.",
+          "enum": [
+            "insufficient_capital"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Required margin exceeds available capital.",
+          "enum": [
+            "margin_exceeds_capital"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "One lot's premium exceeds available capital.",
+          "enum": [
+            "lot_cost_exceeds_capital"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Round-trip fees consume an excessive share of notional.",
+          "enum": [
+            "fee_drag_excessive"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Maximum loss exceeds the loss budget.",
+          "enum": [
+            "max_loss_exceeds_budget"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Breakeven is further than the IV-implied expected move.",
+          "enum": [
+            "breakeven_beyond_expected_move"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Time decay per day is excessive relative to premium.",
+          "enum": [
+            "theta_decay_excessive"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Contract liquidity is insufficient.",
+          "enum": [
+            "illiquid_contract"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Payoff has undefined (unbounded) downside.",
+          "enum": [
+            "undefined_risk"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Required reference data was unavailable (fail-closed).",
+          "enum": [
+            "reference_data_unavailable"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "SuitabilityVerdict": {
+      "description": "Outcome of an options suitability check.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Fully suitable.",
+          "properties": {
+            "verdict": {
+              "enum": [
+                "suitable"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Suitable with warnings.",
+          "properties": {
+            "verdict": {
+              "enum": [
+                "conditional"
+              ],
+              "type": "string"
+            },
+            "warnings": {
+              "description": "Non-empty warnings.",
+              "items": {
+                "$ref": "#/definitions/SuitabilityReason"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "verdict",
+            "warnings"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Refused.",
+          "properties": {
+            "reasons": {
+              "description": "Non-empty refusal reasons.",
+              "items": {
+                "$ref": "#/definitions/SuitabilityReason"
+              },
+              "type": "array"
+            },
+            "verdict": {
+              "enum": [
+                "refused"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "reasons",
+            "verdict"
+          ],
+          "type": "object"
+        }
+      ]
     },
     "TargetLadder": {
       "description": "A ladder of scale-out targets plus an optional runner.",
@@ -6790,6 +7831,262 @@
       ],
       "type": "object"
     },
+    "UseCaseKind": {
+      "description": "The research use case a dossier answers.",
+      "oneOf": [
+        {
+          "description": "Deploying a lump sum of capital.",
+          "enum": [
+            "capital_deployment"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Options trade suitability for a given capital.",
+          "enum": [
+            "options_suitability"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Recurring savings (SIP) plan.",
+          "enum": [
+            "recurring_savings_plan"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Free-form research.",
+          "enum": [
+            "custom_research"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ValidationBlock": {
+      "description": "Comprehensive statistical validation block for a backtest or parameter sweep: the six-gate audit card.",
+      "properties": {
+        "cost_stress": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CostStressResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Cost-stress friction sensitivity result."
+        },
+        "dsr": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DsrResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Deflated Sharpe Ratio validation result (selection-bias penalty)."
+        },
+        "holdout": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/HoldoutResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "One-shot holdout validation result."
+        },
+        "monte_carlo": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/MonteCarloResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Block-bootstrap Monte Carlo drawdown and ruin result."
+        },
+        "passed": {
+          "description": "Overall verdict: `true` only when every evaluated gate passed.",
+          "type": "boolean"
+        },
+        "pbo": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PboResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Probability of Backtest Overfitting result (multi-trial sweeps only)."
+        },
+        "walk_forward": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/WalkForwardResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Walk-Forward Efficiency validation result."
+        },
+        "warnings": {
+          "description": "Human-readable warnings and failure reasons (empty ⇒ passed).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "passed",
+        "warnings"
+      ],
+      "type": "object"
+    },
+    "VerificationReceipt": {
+      "additionalProperties": false,
+      "description": "Provenance receipt proving what a dossier was verified against.",
+      "properties": {
+        "as_of_ist": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "backtest_run_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "data_ref_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "decision_audit_hashes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "fee_schedule_id": {
+          "type": "string"
+        },
+        "lakehouse_commit_sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "receipt_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/VerificationStatus"
+        },
+        "unavailable_capabilities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "validation_block": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ValidationBlock"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "as_of_ist",
+        "fee_schedule_id",
+        "receipt_id",
+        "status"
+      ],
+      "type": "object"
+    },
+    "VerificationStatus": {
+      "description": "Verification outcome of a dossier.",
+      "oneOf": [
+        {
+          "description": "Fully verified against backtests/data.",
+          "enum": [
+            "verified"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Some capabilities were unavailable.",
+          "enum": [
+            "partial_unavailable"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Could not be verified; no candidates may be actionable.",
+          "enum": [
+            "unverified_rejected"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "WalkForwardResult": {
+      "description": "Result of walk-forward analysis.",
+      "properties": {
+        "is_annual_return": {
+          "description": "In-sample annualized (geometric) return.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "is_sharpe": {
+          "description": "In-sample annualized Sharpe ratio.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "oos_annual_return": {
+          "description": "Out-of-sample annualized (geometric) return.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "oos_sharpe": {
+          "description": "Out-of-sample annualized Sharpe ratio.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "passed": {
+          "description": "Whether the strategy passed the stability gate.",
+          "type": "boolean"
+        },
+        "wfe": {
+          "description": "Walk-forward efficiency: `return_OOS / return_IS`.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "is_annual_return",
+        "is_sharpe",
+        "oos_annual_return",
+        "oos_sharpe",
+        "passed",
+        "wfe"
+      ],
+      "type": "object"
+    },
     "WireEnvelope_for_AnyValue": {
       "description": "Versioned wire envelope: a payload stamped with the schema version that produced it. Deserialization fails closed when the stamped version is outside the supported N-2 window.",
       "properties": {
@@ -6808,6 +8105,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 11,
+  "schema_version": 12,
   "title": "tantra-core wire schema"
 }

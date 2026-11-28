@@ -18,6 +18,7 @@
 //! - Converged recursive Screener DSL ([`ScreenerFilterGroup`], [`ScreenerFilterPredicate`], [`PredicateValue`], [`ClassificationFilter`])
 //! - Canonical dynamic position sizing grammar ([`SizingMethod`], [`RiskBudget`], [`PositionSizingRequest`], [`PositionSizingResult`])
 //! - Statistical overfitting & tail-risk validation gates (`analytics::ValidationBlock` — DSR, PBO, walk-forward, holdout, block-bootstrap Monte Carlo, cost stress)
+//! - Verifiable research dossier, recurring cash-flow schedule, and options capital-suitability contracts ([`ResearchDossier`], [`CashFlowSchedule`], [`OptionsCapitalCheck`])
 //! - Tactical DDD first-class aggregate events ([`DomainEvent`])
 //! - Zero-dependency W3C distributed trace context carrier ([`TraceContext`])
 //! - Abstract exchange trading calendar port ([`TradingCalendar`])
@@ -27,9 +28,11 @@
 
 pub mod analytics;
 pub mod calendar;
+pub mod cashflow;
 pub mod chart_pattern;
 pub mod classification;
 pub mod decision;
+pub mod dossier;
 pub mod error;
 pub mod events;
 pub mod ids;
@@ -37,6 +40,7 @@ pub mod instrument;
 pub mod levels;
 pub mod market;
 pub mod options;
+pub mod options_suitability;
 pub mod order;
 pub mod order_blocks;
 pub mod portfolio;
@@ -62,11 +66,22 @@ pub use analytics::{
     walk_forward::{WalkForwardConfig, WalkForwardResult, compute_walk_forward},
 };
 pub use calendar::{SessionWindow, TradingCalendar};
+pub use cashflow::{
+    CashFlowEvent, CashFlowKind, CashFlowSchedule, CashFlowScheduleParts, ContributionCadence,
+    MAX_INSTALLMENTS, MAX_ROLL_FORWARD_DAYS,
+};
 pub use chart_pattern::{
     ChartPattern, MAX_PATTERN_QUALITY, PatternKind, PatternPivot, PatternStage,
 };
 pub use classification::{IndexId, Industry, MarketCapBucket, Sector};
 pub use decision::Decision;
+pub use dossier::{
+    AccumulationFlag, AccumulationKind, CandidateTradeSpec, CashFlowProjectionSummary,
+    CashFlowProjectionSummaryParts, DossierId, MarginalCorrelation, PayoffCurveSpec,
+    PayoffCurveSpecParts, PayoffPoint, PortfolioImpactDelta, PortfolioImpactDeltaParts,
+    ResearchDossier, ResearchDossierParts, SectorWeight, UseCaseKind, VerificationReceipt,
+    VerificationReceiptParts, VerificationStatus,
+};
 pub use error::CoreError;
 pub use events::{DomainEvent, ExecutionEvent, Reason, ReasonGroup, ReasonPolarity, TradingState};
 pub use ids::{AccountId, AlgoId, ClientOrderId, TransactionId};
@@ -79,6 +94,10 @@ pub use market::{Bar, DepthLevel, Tick};
 pub use options::{
     GammaExposure, OptionChainSnapshot, StrikeGamma, StrikePositioning, gamma_flip_strike,
 };
+pub use options_suitability::{
+    OptionsCapitalCheck, OptionsCapitalCheckParts, SuitabilityReason, SuitabilityReasonCode,
+    SuitabilityVerdict,
+};
 pub use order::{
     CancelRequest, FeeBreakdown, FillReport, ModifyRequest, OrderAck, OrderEvent, OrderEventKind,
     OrderRequest, OrderSide, OrderStatus, OrderType, RejectReason, TimeInForce,
@@ -90,8 +109,9 @@ pub use portfolio::{
 };
 pub use ports::{
     BarReader, BarRequest, ConnectorState, DatedInstrument, DepthReader, ExecutionGateway,
-    InstrumentMaster, MarketDataConnector, MarketEvent, PortError, PortErrorKind, PortResult,
-    PositionSizer, QuoteReader, SubscriptionParams, TickReader, TickRequest,
+    FeeEstimateRequest, FeeProduct, FeeSchedulePort, InstrumentMaster, MarketDataConnector,
+    MarketEvent, PortError, PortErrorKind, PortResult, PositionSizer, QuoteReader,
+    SubscriptionParams, TickReader, TickRequest,
 };
 pub use quant::{
     QuantError, QuantSeries, beta, correlation, ewma_volatility, historical_cvar, historical_var,
@@ -168,6 +188,14 @@ pub use wire::{TraceContext, WireEnvelope};
 /// absent) so fail-closed risk gates can refuse stale reference data
 /// (tantra-risk gap 0006).
 ///
+/// v12: added the verifiable research dossier (`ResearchDossier`,
+/// `VerificationReceipt`, `PortfolioImpactDelta`, `CandidateTradeSpec`,
+/// `PayoffCurveSpec`, `CashFlowProjectionSummary`; gap 0011),
+/// `CashFlowSchedule`/`ContributionCadence`/`CashFlowEvent`,
+/// `OptionsCapitalCheck`/`SuitabilityVerdict`, `FeeEstimateRequest`/`FeeProduct`
+/// for `FeeSchedulePort` (gap 0012), and `JsonSchema` on `ValidationBlock` and
+/// its gate results (plan 0007).
+///
 /// # Bump policy
 ///
 /// Bump on ANY wire-visible change (new field, new variant, new type, ...).
@@ -176,7 +204,7 @@ pub use wire::{TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 11;
+pub const SCHEMA_VERSION: u32 = 12;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

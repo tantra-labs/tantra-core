@@ -1,0 +1,16 @@
+{
+  "initial_capital": {
+    "amount": "0",
+    "currency": "Inr"
+  },
+  "periodic_amount": {
+    "amount": "10000",
+    "currency": "Inr"
+  },
+  "cadence": {
+    "kind": "monthly_ist_day",
+    "day": 1
+  },
+  "installments": 24,
+  "start_date_ist": "2026-12-01"
+}

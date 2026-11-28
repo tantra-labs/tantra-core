@@ -474,6 +474,35 @@ pub struct FeeBreakdown {
 }
 
 impl FeeBreakdown {
+    /// All-zero breakdown in `currency`.
+    pub fn zero(currency: crate::types::Currency) -> Self {
+        let z = Money::zero(currency);
+        Self {
+            brokerage: z,
+            stt: z,
+            exchange_charges: z,
+            gst: z,
+            stamp_duty: z,
+            sebi_charges: z,
+        }
+    }
+
+    /// Componentwise sum of two breakdowns.
+    ///
+    /// # Errors
+    /// Propagates [`CoreError::CurrencyMismatch`] or overflow from
+    /// [`Money::checked_add`].
+    pub fn checked_add(&self, other: &FeeBreakdown) -> Result<FeeBreakdown, CoreError> {
+        Ok(Self {
+            brokerage: self.brokerage.checked_add(other.brokerage)?,
+            stt: self.stt.checked_add(other.stt)?,
+            exchange_charges: self.exchange_charges.checked_add(other.exchange_charges)?,
+            gst: self.gst.checked_add(other.gst)?,
+            stamp_duty: self.stamp_duty.checked_add(other.stamp_duty)?,
+            sebi_charges: self.sebi_charges.checked_add(other.sebi_charges)?,
+        })
+    }
+
     /// Sums every component into the total fee using exact `Decimal` arithmetic.
     ///
     /// # Errors

@@ -10,8 +10,9 @@ use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 use tantra_core::schema::{breaking_changes, domain_schema};
 use tantra_core::{
-    CoreError, Decision, LevelMap, MIN_SUPPORTED_SCHEMA_VERSION, OptionChainSnapshot, PriceBand,
-    SCHEMA_VERSION, Tick, TraceContext, TradePlan, WireEnvelope,
+    CashFlowSchedule, CoreError, Decision, LevelMap, MIN_SUPPORTED_SCHEMA_VERSION,
+    OptionChainSnapshot, OptionsCapitalCheck, PriceBand, ResearchDossier, SCHEMA_VERSION, Tick,
+    TraceContext, TradePlan, WireEnvelope,
 };
 
 const SCHEMA_PATH: &str = "schema/domain/domain_schema.json";
@@ -374,6 +375,9 @@ fn golden_corpus_deserializes() {
                 "LevelMap" => check::<LevelMap>(&value, rt, &name),
                 "OptionChainSnapshot" => check::<OptionChainSnapshot>(&value, rt, &name),
                 "TradePlan" => check::<TradePlan>(&value, rt, &name),
+                "ResearchDossier" => check::<ResearchDossier>(&value, rt, &name),
+                "CashFlowSchedule" => check::<CashFlowSchedule>(&value, rt, &name),
+                "OptionsCapitalCheck" => check::<OptionsCapitalCheck>(&value, rt, &name),
                 other => panic!("{name}: unknown golden type '{other}'"),
             }
         }

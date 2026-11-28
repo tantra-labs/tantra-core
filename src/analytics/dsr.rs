@@ -15,6 +15,7 @@
 
 use rust_decimal::Decimal;
 use rust_decimal::MathematicalOps;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::analytics::distribution::norm_inv;
@@ -41,7 +42,7 @@ impl Default for DsrConfig {
 }
 
 /// Result of Deflated Sharpe Ratio validation.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct DsrResult {
     /// The unadjusted observed Sharpe ratio.
     pub observed_sharpe: Decimal,

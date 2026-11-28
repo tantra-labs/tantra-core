@@ -1,0 +1,91 @@
+{
+  "dossier_id": "00000000-0000-4000-8000-000000000001",
+  "use_case": "capital_deployment",
+  "question": "Where should I deploy 100000 INR of fresh capital?",
+  "summary": "Adding RELIANCE at 5 percent weight slightly raises concentration but stays within limits.",
+  "portfolio_impact": {
+    "total_equity_before": {
+      "amount": "1000000.00",
+      "currency": "Inr"
+    },
+    "total_equity_after": {
+      "amount": "1000000.00",
+      "currency": "Inr"
+    },
+    "hhi_before": "0.25",
+    "hhi_after": "0.26",
+    "effective_n_before": "4",
+    "effective_n_after": "3.85",
+    "max_single_weight_before": "0.4",
+    "max_single_weight_after": "0.4",
+    "sector_weights_before": [
+      {
+        "sector": "Information Technology",
+        "weight": "0.4"
+      }
+    ],
+    "sector_weights_after": [
+      {
+        "sector": "Information Technology",
+        "weight": "0.36"
+      }
+    ],
+    "marginal_correlations": [
+      {
+        "instrument": {
+          "exchange": "NSE",
+          "symbol": "RELIANCE"
+        },
+        "correlation": "0.35"
+      }
+    ],
+    "single_point_accumulation_flags": []
+  },
+  "candidates": [
+    {
+      "plan": {
+        "instrument": {
+          "exchange": "NSE",
+          "symbol": "RELIANCE"
+        },
+        "side": "BUY",
+        "entry": "1000.00",
+        "initial_stop": "980.00",
+        "risk_per_unit": "20.00",
+        "quantity": "50",
+        "risk_at_stake": {
+          "amount": "1000.00",
+          "currency": "Inr"
+        },
+        "targets": [
+          {
+            "price": "1040.00",
+            "qty": "25",
+            "reason": "target at 2R"
+          }
+        ],
+        "trail": {
+          "rule": {
+            "kind": "off"
+          },
+          "activation_after_r": "1"
+        },
+        "reward_risk": "2",
+        "spec_version": 1,
+        "rationale": "stop=fixed sizing=fixed_fractional(0.01)"
+      },
+      "rationale": "Momentum breakout with 2R target",
+      "target_weight": "0.05"
+    }
+  ],
+  "receipt": {
+    "receipt_id": "00000000-0000-4000-8000-000000000002",
+    "lakehouse_commit_sha": "abcdef1234567",
+    "as_of_ist": "2026-11-27T15:30:00+05:30",
+    "backtest_run_ids": [
+      "bt-001"
+    ],
+    "fee_schedule_id": "zerodha-2026-10",
+    "status": "verified"
+  }
+}

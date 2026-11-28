@@ -14,6 +14,7 @@
 //!    or below 50% of starting capital (gate: < 1%, per GAP-0002).
 
 use rust_decimal::Decimal;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::analytics::distribution::SplitMix64;
@@ -50,7 +51,7 @@ impl Default for MonteCarloConfig {
 }
 
 /// Results from block-bootstrap Monte Carlo analysis.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct MonteCarloResult {
     /// Number of simulated paths evaluated.
     pub simulations_run: usize,

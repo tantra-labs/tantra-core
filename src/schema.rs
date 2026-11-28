@@ -10,15 +10,24 @@ use crate::*;
 
 fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<AccountId>();
+    generator.subschema_for::<AccumulationFlag>();
+    generator.subschema_for::<AccumulationKind>();
     generator.subschema_for::<AlgoId>();
     generator.subschema_for::<Bar>();
     generator.subschema_for::<BarRequest>();
     generator.subschema_for::<BreakevenTrigger>();
     generator.subschema_for::<CancelRequest>();
+    generator.subschema_for::<CandidateTradeSpec>();
+    generator.subschema_for::<CashFlowEvent>();
+    generator.subschema_for::<CashFlowKind>();
+    generator.subschema_for::<CashFlowProjectionSummary>();
+    generator.subschema_for::<CashFlowSchedule>();
     generator.subschema_for::<ChartPattern>();
     generator.subschema_for::<ClassificationFilter>();
     generator.subschema_for::<ClientOrderId>();
     generator.subschema_for::<ConnectorState>();
+    generator.subschema_for::<ContributionCadence>();
+    generator.subschema_for::<CostStressResult>();
     generator.subschema_for::<CountryCode>();
     generator.subschema_for::<Currency>();
     generator.subschema_for::<DatasetId>();
@@ -26,13 +35,18 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<Decision>();
     generator.subschema_for::<DepthLevel>();
     generator.subschema_for::<DomainEvent>();
+    generator.subschema_for::<DossierId>();
+    generator.subschema_for::<DsrResult>();
     generator.subschema_for::<EntryRule>();
     generator.subschema_for::<Exchange>();
     generator.subschema_for::<ExecutionEvent>();
     generator.subschema_for::<FeeBreakdown>();
+    generator.subschema_for::<FeeEstimateRequest>();
+    generator.subschema_for::<FeeProduct>();
     generator.subschema_for::<FillReport>();
     generator.subschema_for::<FilterOp>();
     generator.subschema_for::<GammaExposure>();
+    generator.subschema_for::<HoldoutResult>();
     generator.subschema_for::<IndexId>();
     generator.subschema_for::<Industry>();
     generator.subschema_for::<Instrument>();
@@ -44,6 +58,7 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<LevelSide>();
     generator.subschema_for::<LogicalOp>();
     generator.subschema_for::<MaKind>();
+    generator.subschema_for::<MarginalCorrelation>();
     generator.subschema_for::<MarketCapBucket>();
     generator.subschema_for::<MarketEvent>();
     generator.subschema_for::<MetricDefinition>();
@@ -52,8 +67,10 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<MinorUnit>();
     generator.subschema_for::<ModifyRequest>();
     generator.subschema_for::<Money>();
+    generator.subschema_for::<MonteCarloResult>();
     generator.subschema_for::<OptionChainSnapshot>();
     generator.subschema_for::<OptionType>();
+    generator.subschema_for::<OptionsCapitalCheck>();
     generator.subschema_for::<OrderAck>();
     generator.subschema_for::<OrderBlock>();
     generator.subschema_for::<OrderEvent>();
@@ -65,6 +82,9 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<PatternKind>();
     generator.subschema_for::<PatternPivot>();
     generator.subschema_for::<PatternStage>();
+    generator.subschema_for::<PayoffCurveSpec>();
+    generator.subschema_for::<PayoffPoint>();
+    generator.subschema_for::<PboResult>();
     generator.subschema_for::<PlanSubject>();
     generator.subschema_for::<PlannedTarget>();
     generator.subschema_for::<PlannerInputs>();
@@ -73,6 +93,7 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<PortfolioAccount>();
     generator.subschema_for::<PortfolioGreeks>();
     generator.subschema_for::<PortfolioHolding>();
+    generator.subschema_for::<PortfolioImpactDelta>();
     generator.subschema_for::<PortfolioMode>();
     generator.subschema_for::<PortfolioPosition>();
     generator.subschema_for::<PortfolioSnapshot>();
@@ -92,6 +113,7 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<RejectReason>();
     generator.subschema_for::<RelativeStat>();
     generator.subschema_for::<RelativeTo>();
+    generator.subschema_for::<ResearchDossier>();
     generator.subschema_for::<RiskBudget>();
     generator.subschema_for::<ScreenerFilterGroup>();
     generator.subschema_for::<ScreenerFilterItem>();
@@ -100,6 +122,7 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<ScreenerScanRequest>();
     generator.subschema_for::<ScreenerScanResponse>();
     generator.subschema_for::<Sector>();
+    generator.subschema_for::<SectorWeight>();
     generator.subschema_for::<SessionWindow>();
     generator.subschema_for::<Signal>();
     generator.subschema_for::<SignalDirection>();
@@ -115,6 +138,9 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<StrikeGamma>();
     generator.subschema_for::<StrikePositioning>();
     generator.subschema_for::<SubscriptionParams>();
+    generator.subschema_for::<SuitabilityReason>();
+    generator.subschema_for::<SuitabilityReasonCode>();
+    generator.subschema_for::<SuitabilityVerdict>();
     generator.subschema_for::<TargetLadder>();
     generator.subschema_for::<TargetLeg>();
     generator.subschema_for::<TargetTrigger>();
@@ -130,7 +156,12 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<TrailRule>();
     generator.subschema_for::<TrailSpec>();
     generator.subschema_for::<TransactionId>();
+    generator.subschema_for::<UseCaseKind>();
+    generator.subschema_for::<ValidationBlock>();
     generator.subschema_for::<VenueOrderId>();
+    generator.subschema_for::<VerificationReceipt>();
+    generator.subschema_for::<VerificationStatus>();
+    generator.subschema_for::<WalkForwardResult>();
     generator.subschema_for::<WireEnvelope<serde_json::Value>>();
 }
 

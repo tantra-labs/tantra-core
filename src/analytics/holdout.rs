@@ -6,6 +6,7 @@
 
 use rust_decimal::Decimal;
 use rust_decimal::prelude::ToPrimitive;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::analytics::stats::sharpe_or_zero;
@@ -37,7 +38,7 @@ impl Default for HoldoutConfig {
 }
 
 /// Result of one-shot holdout validation.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct HoldoutResult {
     /// In-sample (training) Sharpe ratio.
     pub train_sharpe: Decimal,

@@ -9,6 +9,7 @@
 //! to `≤ 0`: its paper edge was a subsidy from understated costs, not alpha.
 
 use rust_decimal::Decimal;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::analytics::stats::sharpe_or_zero;
@@ -34,7 +35,7 @@ impl Default for CostStressConfig {
 }
 
 /// Result of cost-stress testing.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct CostStressResult {
     /// Baseline (1× cost) annualized Sharpe ratio.
     pub baseline_sharpe: Decimal,

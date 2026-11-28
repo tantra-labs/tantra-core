@@ -10,6 +10,7 @@
 //! the median OOS more often than chance, and PBO climbs toward 100%.
 
 use rust_decimal::Decimal;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::analytics::stats::sharpe_or_zero;
@@ -33,7 +34,7 @@ impl Default for PboConfig {
 }
 
 /// Result of Probability of Backtest Overfitting analysis.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct PboResult {
     /// Probability of backtest overfitting, `PBO ∈ [0, 1]`.
     pub pbo: Decimal,

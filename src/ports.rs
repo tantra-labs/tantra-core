@@ -11,12 +11,12 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use crate::instrument::{Instrument, VenueOrderId};
+use crate::instrument::{Instrument, InstrumentKind, VenueOrderId};
 use crate::market::{Bar, DepthLevel, Tick};
-use crate::order::{ModifyRequest, OrderAck, OrderRequest};
+use crate::order::{FeeBreakdown, ModifyRequest, OrderAck, OrderRequest, OrderSide};
 use crate::signal::Timeframe;
 use crate::sizing::{PositionSizingRequest, PositionSizingResult};
-use crate::types::InstrumentId;
+use crate::types::{InstrumentId, Price, Quantity};
 
 pub use crate::calendar::{SessionWindow, TradingCalendar};
 
@@ -234,4 +234,66 @@ pub trait PositionSizer: Send + Sync {
         &self,
         request: &PositionSizingRequest,
     ) -> Result<PositionSizingResult, PortError>;
+}
+
+/// Product/segment that drives Indian statutory charge rates.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum FeeProduct {
+    /// Cash-segment delivery (CNC).
+    Delivery,
+    /// Intraday square-off (MIS).
+    Intraday,
+    /// Carry-forward derivatives (NRML).
+    Carryforward,
+}
+
+/// One leg to cost: instrument, kind, side, price, quantity, product.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct FeeEstimateRequest {
+    /// Instrument being traded.
+    pub instrument: InstrumentId,
+    /// Kind of the instrument (equity, future, option, index).
+    pub instrument_kind: InstrumentKind,
+    /// Side of the leg.
+    pub side: OrderSide,
+    /// Execution price of the leg.
+    pub price: Price,
+    /// Quantity of the leg.
+    pub quantity: Quantity,
+    /// Product/segment driving statutory rates.
+    pub product: FeeProduct,
+}
+
+/// Pure, object-safe statutory fee estimation port.
+///
+/// Implemented once in L2 `tantra-market-finance` (tantra-market gap 0017);
+/// L1/L3/L5 depend only on this port (tantra-core gap 0012).
+pub trait FeeSchedulePort: Send + Sync {
+    /// Stable identifier of the fee schedule (e.g. `"zerodha-2026-10"`),
+    /// recorded in `VerificationReceipt::fee_schedule_id`.
+    fn schedule_id(&self) -> &str;
+
+    /// Estimates the statutory and brokerage charges for one leg.
+    fn estimate_order_fees(&self, request: &FeeEstimateRequest) -> PortResult<FeeBreakdown>;
+
+    /// Entry fees plus exit fees for the same leg on the opposite side at
+    /// `exit_price`.
+    fn estimate_round_trip_fees(
+        &self,
+        entry: &FeeEstimateRequest,
+        exit_price: Price,
+    ) -> PortResult<FeeBreakdown> {
+        let entry_fees = self.estimate_order_fees(entry)?;
+        let exit = FeeEstimateRequest {
+            side: entry.side.opposite(),
+            price: exit_price,
+            ..entry.clone()
+        };
+        let exit_fees = self.estimate_order_fees(&exit)?;
+        entry_fees
+            .checked_add(&exit_fees)
+            .map_err(|e| PortError::CalculationFailed(e.to_string()))
+    }
 }

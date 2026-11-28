@@ -1,4 +1,4 @@
-# `tantra-core` — Wire Contracts Reference (Classification, Instrument, Market, Order, Portfolio, Screener, Signal, Calendar)
+# `tantra-core` — Wire Contracts Reference (Classification, Instrument, Market, Order, Portfolio, Screener, Signal, Calendar, Cash-Flow, Suitability, Dossier)
 
 Documents the canonical wire-contract modules not covered by dedicated docs:
 `classification.rs`, `instrument.rs`, `market.rs`, `order.rs`, `portfolio.rs`,
@@ -151,6 +151,49 @@ Wire contracts crossing the Heart (`tantra-ledger`) → House (`tantra-runtime`)
   `timezone_offset`, with default methods `is_market_open(utc_time)` and
   `next_trading_day(date)`. Zero-I/O: calendar state is in-memory and
   deterministic; concrete holiday tables live downstream.
+
+## Cash-Flow Schedules (`cashflow.rs`)
+
+- `ContributionCadence` — `weekly`, `bi_weekly`, `monthly_ist_day { day: 1..=28 }`,
+  `quarterly` (tagged by `kind`).
+- `CashFlowSchedule` — validated (`try_new` + serde `try_from`):
+  `initial_capital >= 0`, `periodic_amount > 0`, same currency,
+  `1 <= installments <= MAX_INSTALLMENTS`. `scheduled_dates()` (raw),
+  `expand_dates(&dyn TradingCalendar)` (rolled forward to the next trading day,
+  bounded by `MAX_ROLL_FORWARD_DAYS`), `expand()` → `CashFlowEvent { date_ist,
+  amount, kind: initial|periodic, installment }`, `total_contributed()`.
+
+## Options Capital Suitability (`options_suitability.rs`)
+
+- `OptionsCapitalCheck` — capital, premium/margin, round-trip fees, fee-drag bps,
+  max loss (+ % of capital), break-even move vs 1σ IV move, theta/day, and a
+  `SuitabilityVerdict` (`suitable` | `conditional { warnings }` |
+  `refused { reasons }`, tagged by `verdict`). Fail-closed: premium/margin above
+  capital must be `refused` with a capital reason. `SuitabilityReason { code,
+  detail }` with a closed `SuitabilityReasonCode`. Pure helpers
+  `fee_drag_bps()` / `pct_of()`. The policy gate lives in tantra-risk
+  (`OptionsSuitabilityGate`, gap 0016).
+
+## Verifiable Research Dossier (`dossier.rs`)
+
+Closed-schema (`deny_unknown_fields`) aggregate for agent-produced research, so
+numeric claims can be cross-checked mechanically:
+
+- `ResearchDossier { dossier_id, use_case, question, summary, portfolio_impact?,
+  options_check?, cash_flow?, candidates[], receipt }`. Use case requires its
+  section (`capital_deployment` → `portfolio_impact`, `options_suitability` →
+  `options_check`, `recurring_savings_plan` → `cash_flow`); a `refused` verdict
+  or an `unverified_rejected` receipt forbids candidates.
+- `VerificationReceipt` — provenance: lakehouse commit SHA, IST `as_of_ist`
+  (+05:30 enforced), backtest run ids, data reference ids, SHA-256 decision audit
+  hashes, `fee_schedule_id`, optional `ValidationBlock`, unavailable
+  capabilities, `status` (`verified` needs provenance + passing validation;
+  `partial_unavailable` needs the unavailable list).
+- `PortfolioImpactDelta` — before/after equity, HHI, effective N, max single
+  weight, sector weights, marginal correlations, `AccumulationFlag`s.
+- `CandidateTradeSpec` (wraps `TradePlan` + fees/payoff/target weight),
+  `PayoffCurveSpec` (ascending `PayoffPoint`s, break-evens, bounded
+  max profit/loss), `CashFlowProjectionSummary`.
 
 ## Zero-Floats & Zero-I/O
 

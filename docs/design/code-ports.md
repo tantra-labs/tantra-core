@@ -69,6 +69,25 @@ Decouples signal generation from sizing algorithms. Concrete sizing adapters
 live in downstream bounded contexts; the kernel owns only the grammar
 (`SizingMethod`, `RiskBudget`) and pure math (`calculate_position_size`).
 
+## Fee Schedule Port
+
+```rust
+pub trait FeeSchedulePort: Send + Sync {
+    fn schedule_id(&self) -> &str;
+    fn estimate_order_fees(&self, &FeeEstimateRequest) -> PortResult<FeeBreakdown>;
+    fn estimate_round_trip_fees(&self, entry: &FeeEstimateRequest, exit_price: Price)
+        -> PortResult<FeeBreakdown>; // default: entry leg + opposite-side exit leg
+}
+```
+
+`FeeEstimateRequest { instrument, instrument_kind, side, price, quantity,
+product: FeeProduct::{Delivery, Intraday, Carryforward} }` (closed schema).
+Returns the canonical exact-`Decimal` `FeeBreakdown`. The kernel owns only the
+port; the single statutory implementation lives in L2
+`tantra-market-finance::india::costs` (tantra-market gap 0017), so L1/L3/L5
+consumers stop re-hardcoding STT/GST/stamp-duty formulas (gap 0012).
+`schedule_id()` is recorded in `VerificationReceipt::fee_schedule_id`.
+
 ## Re-Exports
 
 - `SessionWindow`, `TradingCalendar` re-exported from `crate::calendar` (see

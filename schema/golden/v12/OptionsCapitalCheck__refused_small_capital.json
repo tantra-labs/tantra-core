@@ -1,0 +1,35 @@
+{
+  "available_capital": {
+    "amount": "10000",
+    "currency": "Inr"
+  },
+  "required_premium_or_margin": {
+    "amount": "13000",
+    "currency": "Inr"
+  },
+  "round_trip_fees": {
+    "amount": "80",
+    "currency": "Inr"
+  },
+  "fee_drag_bps": "80",
+  "max_loss": {
+    "amount": "13000",
+    "currency": "Inr"
+  },
+  "max_loss_pct_of_capital": "130",
+  "breakeven_move_pct": "1.2",
+  "iv_expected_move_1sigma_pct": "2.5",
+  "theta_per_day": {
+    "amount": "-45",
+    "currency": "Inr"
+  },
+  "verdict": {
+    "verdict": "refused",
+    "reasons": [
+      {
+        "code": "margin_exceeds_capital",
+        "detail": "Margin of 13000 INR exceeds available capital of 10000 INR"
+      }
+    ]
+  }
+}

@@ -22,6 +22,7 @@
 //! [`dsr`]: crate::analytics::dsr
 
 use rust_decimal::Decimal;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 pub mod cost_stress;
@@ -42,7 +43,7 @@ use crate::analytics::walk_forward::{WalkForwardConfig, WalkForwardResult, compu
 
 /// Comprehensive statistical validation block for a backtest or parameter
 /// sweep: the six-gate audit card.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct ValidationBlock {
     /// Deflated Sharpe Ratio validation result (selection-bias penalty).
     pub dsr: Option<DsrResult>,

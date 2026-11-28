@@ -14,6 +14,7 @@
 
 use rust_decimal::Decimal;
 use rust_decimal::prelude::ToPrimitive;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::analytics::stats::{annualized_return, sharpe_or_zero};
@@ -40,7 +41,7 @@ impl Default for WalkForwardConfig {
 }
 
 /// Result of walk-forward analysis.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct WalkForwardResult {
     /// In-sample annualized (geometric) return.
     pub is_annual_return: Decimal,
