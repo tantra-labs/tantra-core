@@ -13,6 +13,7 @@ Per workspace rule `.agents/rules/gap-tracking.md`:
 | [0007](0007-calendar-session-model.md) | `TradingCalendar` fixed offset, single unvalidated session, no day navigation | medium | open | [0006](../plans/0006-design-review-2026-11.md) |
 | [0009](0009-bar-invariants-and-interval.md) | `Bar` lacks interval, OHLC invariants and timestamp semantics | medium | open | [0006](../plans/0006-design-review-2026-11.md) |
 | [0010](0010-decimal-wire-scale-pinning.md) | Inline `Decimal` serialization not pinned to a canonical representation | medium | open | [0006](../plans/0006-design-review-2026-11.md) |
+| [0013](0013-dossier-display-fields.md) | `ResearchDossier` lacks per-instrument weights, per-candidate validation/risk, SIP projection path and option lot/margin split | medium | open | — (consumer `tantra-ui-web` gap 0088) |
 
 ## Closed Gaps
 
