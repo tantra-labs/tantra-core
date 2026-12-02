@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "description": "Root gap 0010 shared order-lifecycle vectors: one client order id, its wire tags, an outcome-unknown submit recovered via the broker book, and a fill stream with one replayed duplicate. Replayed by tantra-core, tantra-ledger and tantra-exec tests.",
+  "client_order_id": "01234567-89ab-4cde-8123-456789abcdef",
+  "algo_id": "ALGO-GOLDEN",
+  "ts": "2026-01-02T09:15:00Z",
+  "wire_tags": {
+    "compact_20": "AERUKZ4JVNGN5AJDIVTQ",
+    "full_26": "AERUKZ4JVNGN5AJDIVTYTK6N54"
+  },
+  "order_request": {
+    "client_order_id": "01234567-89ab-4cde-8123-456789abcdef",
+    "instrument": { "exchange": "NSE", "symbol": "RELIANCE" },
+    "side": "BUY",
+    "order_type": { "type": "market" },
+    "quantity": "100",
+    "tif": "DAY",
+    "algo_id": "ALGO-GOLDEN",
+    "correlation_id": "01234567-89ab-4cde-8123-456789abcdef"
+  },
+  "broker_order_id": "B-1",
+  "submit": {
+    "first_attempt": "outcome_unknown_after_send",
+    "book_after_timeout": { "order_id": "B-1", "tag": "AERUKZ4JVNGN5AJDIVTQ", "status": "New", "filled_quantity": "0" }
+  },
+  "events": [
+    { "kind": "ack", "order_id": "B-1" },
+    { "kind": "fill", "fill_id": "B-1:40", "quantity": "40", "price": "100" },
+    { "kind": "fill", "fill_id": "B-1:40", "quantity": "40", "price": "100", "replay": true },
+    { "kind": "fill", "fill_id": "B-1:100", "quantity": "60", "price": "110" }
+  ],
+  "expected": {
+    "broker_orders_placed": 1,
+    "applied_fills": 2,
+    "duplicate_fills": 1,
+    "filled_quantity": "100",
+    "avg_fill_price": "106",
+    "final_status": "Filled"
+  }
+}
