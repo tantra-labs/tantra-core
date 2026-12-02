@@ -15,6 +15,10 @@ pub enum CoreError {
         right: Currency,
     },
 
+    /// Client order id is not a UUID
+    #[error("invalid client order id (expected a UUID): '{0}'")]
+    InvalidClientOrderId(String),
+
     /// Invalid exchange identifier
     #[error("unknown exchange: '{0}' (expected NSE, BSE, NFO, MCX, or CDS)")]
     InvalidExchange(String),

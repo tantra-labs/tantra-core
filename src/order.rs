@@ -1,6 +1,7 @@
 //! Canonical order models, state machine statuses, and execution reports.
 
 use crate::error::CoreError;
+use crate::ids::{AlgoId, ClientOrderId};
 use crate::types::{InstrumentId, Money, Price, Quantity};
 use crate::wire::TraceContext;
 use chrono::{DateTime, Utc};
@@ -155,7 +156,7 @@ pub struct ModifyRequest {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct OrderRequest {
     /// Unique client correlation ID
-    pub client_order_id: Uuid,
+    pub client_order_id: ClientOrderId,
     /// Instrument to trade
     pub instrument: InstrumentId,
     /// Order direction
@@ -167,7 +168,7 @@ pub struct OrderRequest {
     /// Validity of the order
     pub tif: TimeInForce,
     /// SEBI-mandated unique algorithm identifier
-    pub algo_id: String,
+    pub algo_id: AlgoId,
     /// Optional strategy user tag
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tag: Option<String>,
@@ -183,42 +184,21 @@ pub struct OrderRequest {
 }
 
 impl OrderRequest {
-    /// Create a new order request with a freshly minted v4 UUID.
+    /// Create an order request with an explicit `client_order_id`.
     ///
-    /// This is the convenience constructor for interactive paths where
-    /// determinism is not required.
-    pub fn new(
-        instrument: InstrumentId,
-        side: OrderSide,
-        order_type: OrderType,
-        quantity: Quantity,
-        algo_id: impl Into<String>,
-    ) -> Self {
-        Self::with_id(
-            Uuid::new_v4(),
-            instrument,
-            side,
-            order_type,
-            quantity,
-            algo_id,
-        )
-    }
-
-    /// Create an order request with an explicit, deterministic `client_order_id`.
-    ///
-    /// Deterministic replay and offline simulation require byte-for-byte
-    /// reproducible event streams, so callers that own ID generation (backtests,
-    /// replays, seeded strategies) must use this constructor instead of
-    /// [`OrderRequest::new`], which mints a random UUID.
+    /// This is the only constructor: callers own id generation (deterministic
+    /// UUIDv5 from strategies, or minted at the adapter boundary). L0 never
+    /// generates random ids.
     #[allow(clippy::too_many_arguments)]
     pub fn with_id(
-        client_order_id: Uuid,
+        client_order_id: impl Into<ClientOrderId>,
         instrument: InstrumentId,
         side: OrderSide,
         order_type: OrderType,
         quantity: Quantity,
-        algo_id: impl Into<String>,
+        algo_id: impl Into<AlgoId>,
     ) -> Self {
+        let client_order_id = client_order_id.into();
         Self {
             client_order_id,
             instrument,
@@ -229,7 +209,7 @@ impl OrderRequest {
             algo_id: algo_id.into(),
             tag: None,
             client_id: None,
-            correlation_id: Some(client_order_id),
+            correlation_id: Some(client_order_id.as_uuid()),
             trace_context: None,
         }
     }
@@ -254,7 +234,8 @@ impl OrderRequest {
 
     /// Get correlation ID, falling back to client_order_id.
     pub fn correlation_id(&self) -> Uuid {
-        self.correlation_id.unwrap_or(self.client_order_id)
+        self.correlation_id
+            .unwrap_or(self.client_order_id.as_uuid())
     }
 
     /// Get client ID or fallback to "default".
@@ -269,7 +250,7 @@ pub struct OrderAck {
     /// Broker-assigned order ID
     pub order_id: String,
     /// Client-specified correlation ID
-    pub client_order_id: Uuid,
+    pub client_order_id: ClientOrderId,
     /// Exchange-assigned order ID (if already available)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exchange_order_id: Option<String>,
@@ -292,17 +273,18 @@ impl OrderAck {
     /// Create a new order acknowledgement.
     pub fn new(
         order_id: impl Into<String>,
-        client_order_id: Uuid,
+        client_order_id: impl Into<ClientOrderId>,
         status: OrderStatus,
         timestamp: DateTime<Utc>,
     ) -> Self {
+        let client_order_id = client_order_id.into();
         Self {
             order_id: order_id.into(),
             client_order_id,
             exchange_order_id: None,
             status,
             timestamp,
-            correlation_id: Some(client_order_id),
+            correlation_id: Some(client_order_id.as_uuid()),
             client_id: None,
             trace_context: None,
         }
@@ -316,7 +298,8 @@ impl OrderAck {
 
     /// Returns correlation ID or falls back to client_order_id.
     pub fn correlation_id(&self) -> Uuid {
-        self.correlation_id.unwrap_or(self.client_order_id)
+        self.correlation_id
+            .unwrap_or(self.client_order_id.as_uuid())
     }
 
     /// Returns client ID or "default".
@@ -333,7 +316,7 @@ pub struct FillReport {
     /// Associated broker order ID
     pub order_id: String,
     /// Associated client correlation ID
-    pub client_order_id: Uuid,
+    pub client_order_id: ClientOrderId,
     /// Traded instrument
     pub instrument: InstrumentId,
     /// Order side
@@ -343,7 +326,7 @@ pub struct FillReport {
     /// Executed quantity
     pub quantity: Quantity,
     /// Associated algorithm ID
-    pub algo_id: String,
+    pub algo_id: AlgoId,
     /// Execution timestamp
     pub timestamp: DateTime<Utc>,
     /// Distributed trace correlation ID
@@ -381,15 +364,16 @@ impl FillReport {
     pub fn new(
         fill_id: impl Into<String>,
         order_id: impl Into<String>,
-        client_order_id: Uuid,
+        client_order_id: impl Into<ClientOrderId>,
         instrument: InstrumentId,
         side: OrderSide,
         price: Price,
         quantity: Quantity,
-        algo_id: impl Into<String>,
+        algo_id: impl Into<AlgoId>,
         timestamp: DateTime<Utc>,
         account_id: impl Into<String>,
     ) -> Self {
+        let client_order_id = client_order_id.into();
         Self {
             fill_id: fill_id.into(),
             order_id: order_id.into(),
@@ -400,7 +384,7 @@ impl FillReport {
             quantity,
             algo_id: algo_id.into(),
             timestamp,
-            correlation_id: Some(client_order_id),
+            correlation_id: Some(client_order_id.as_uuid()),
             client_id: None,
             account_id: Some(account_id.into()),
             fee: Money::zero_inr(),
@@ -411,7 +395,8 @@ impl FillReport {
 
     /// Returns correlation ID or falls back to client_order_id.
     pub fn correlation_id(&self) -> Uuid {
-        self.correlation_id.unwrap_or(self.client_order_id)
+        self.correlation_id
+            .unwrap_or(self.client_order_id.as_uuid())
     }
 
     /// Returns client ID or "default".

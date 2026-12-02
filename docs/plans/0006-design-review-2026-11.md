@@ -36,8 +36,8 @@ Plan-only items (no standalone gap doc):
 1. **0003 (Closed 2026-11-24)** — private inner fields, `try_new`, `try_from` deserialization for `Price`, `Quantity`, `PriceBand`, `InstrumentId`, `Instrument`. Tests first: `tests/value_object_invariants.rs`.
 2. **0005 (Closed 2026-11-25)** — `PortError::unavailable`, `kind()`/`is_retryable()`, typed `cancel(&VenueOrderId)`, `AccountId` in `PortfolioAccount`. Tests: `tests/ports_error_tests.rs` + `schema/golden/port_error_schema_golden.json`.
 3. ~~**0008**~~ (closed 2026-11-26, `a1448f5`) — `Money::notional(price, qty, currency)`, checked arithmetic, `quantize`.
-4. **R3** — remove `OrderRequest::new`, drop `v4`/`rng-getrandom` and the getrandom shim, migrate `OrderAck.client_order_id` to `ClientOrderId`.
-5. **R5** — `OrderRequest` takes `AlgoId`; `Isin::try_new`; private inners with `try_new` for the three id newtypes.
+4. **R3 (Closed 2026-12-02)** — remove `OrderRequest::new`, drop `v4`/`rng-getrandom` and the getrandom shim, migrate `OrderAck.client_order_id` to `ClientOrderId`.
+5. **R5 (partially closed 2026-12-02: `OrderRequest`/`FillReport` take `AlgoId`; `Isin::try_new` and private inners for `DatasetId`/`TradeId`/`VenueOrderId` remain)** — `OrderRequest` takes `AlgoId`; `Isin::try_new`; private inners with `try_new` for the three id newtypes.
 
 **Gate**: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `make check`, `cargo test -p tantra-core --test value_object_invariants --profile prod`, `make test`, `make prod`.
 

@@ -115,7 +115,7 @@ proptest! {
 
         let event = DomainEvent::OrderPlaced {
             order_id: "O-PROP".to_string(),
-            client_order_id: Uuid::new_v4(),
+            client_order_id: Uuid::from_u128(102),
             instrument: InstrumentId::try_new(Exchange::Nse, "TCS").unwrap(),
             algo_id: "test-algo".to_string(),
             side: OrderSide::Buy,

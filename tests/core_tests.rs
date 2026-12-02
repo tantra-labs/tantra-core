@@ -293,7 +293,7 @@ fn test_typed_ids_display_and_serde() {
 
 #[test]
 fn test_order_event_kind_and_reject_reason() {
-    let ack = OrderAck::new("O-1", Uuid::new_v4(), OrderStatus::New, Utc::now());
+    let ack = OrderAck::new("O-1", Uuid::from_u128(103), OrderStatus::New, Utc::now());
     let acked = OrderEvent::Acked(ack);
     assert_eq!(acked.kind(), OrderEventKind::Acked);
 
@@ -488,7 +488,7 @@ fn test_fill_report_fee_defaults_to_zero() {
     let fill = FillReport::new(
         "F-1",
         "O-1",
-        Uuid::new_v4(),
+        Uuid::from_u128(104),
         instrument(),
         OrderSide::Buy,
         Price::from_rupees("2450.75").unwrap(),
@@ -519,7 +519,7 @@ fn test_fee_breakdown_total_and_with_fee_breakdown() {
     let fill = FillReport::new(
         "F-2",
         "O-2",
-        Uuid::new_v4(),
+        Uuid::from_u128(105),
         instrument(),
         OrderSide::Sell,
         Price::from_rupees("1200.00").unwrap(),
@@ -539,7 +539,7 @@ fn test_fee_breakdown_total_and_with_fee_breakdown() {
     let flat = FillReport::new(
         "F-3",
         "O-3",
-        Uuid::new_v4(),
+        Uuid::from_u128(106),
         instrument(),
         OrderSide::Buy,
         Price::from_rupees("500.00").unwrap(),
@@ -587,7 +587,8 @@ fn test_trace_context_w3c_roundtrip() {
 #[test]
 fn test_order_wire_trace_context_roundtrip() {
     let trace_ctx = TraceContext::new([1u8; 16], [2u8; 8], 1);
-    let order_req = OrderRequest::new(
+    let order_req = OrderRequest::with_id(
+        Uuid::from_u128(7),
         instrument(),
         OrderSide::Buy,
         OrderType::Market,
@@ -751,7 +752,7 @@ fn test_domain_event_serde_roundtrip() {
 
     let event = DomainEvent::OrderPlaced {
         order_id: "O-100".to_string(),
-        client_order_id: Uuid::new_v4(),
+        client_order_id: Uuid::from_u128(107),
         instrument: instrument(),
         algo_id: "momentum-1".to_string(),
         side: OrderSide::Buy,
@@ -972,14 +973,11 @@ fn test_exchange_added_nfo_and_cds_variants_match_wire() {
 #[test]
 fn test_canonical_aggregate_ids_promoted_into_kernel() {
     // Repository-layer IDs (formerly kokoro-internal) are now kernel-level.
-    let coid = ClientOrderId::new("CO-42");
-    assert_eq!(coid.as_str(), "CO-42");
-    assert_eq!(coid.to_string(), "CO-42");
-    assert_eq!(ClientOrderId::from("CO-42"), coid);
-    assert_eq!(ClientOrderId::from(String::from("CO-42")), coid);
-
-    let uuid_coid: ClientOrderId = Uuid::new_v4().into();
-    assert_eq!(uuid_coid.as_str().len(), 36);
+    let u = Uuid::from_u128(42);
+    let coid = ClientOrderId::new(u);
+    assert_eq!(coid.as_uuid(), u);
+    assert_eq!(coid.to_string(), u.to_string());
+    assert_eq!(ClientOrderId::from(u), coid);
 
     assert_eq!(
         AlgoId::new("momentum-alpha-v1").to_string(),
@@ -989,15 +987,14 @@ fn test_canonical_aggregate_ids_promoted_into_kernel() {
     assert_eq!(TransactionId::new("TX-9").as_str(), "TX-9");
 
     // Ordered, hashable, and serde-wire-compatible like every value object.
-    let mut ids = [ClientOrderId::new("B"), ClientOrderId::new("A")];
+    let mut ids = [
+        ClientOrderId::new(Uuid::from_u128(2)),
+        ClientOrderId::new(Uuid::from_u128(1)),
+    ];
     ids.sort();
-    assert_eq!(ids[0].as_str(), "A");
+    assert_eq!(ids[0].as_uuid(), Uuid::from_u128(1));
 
     let wire_pairs = [
-        (
-            serde_json::to_string(&ClientOrderId::new("CO")).unwrap(),
-            "CO",
-        ),
         (serde_json::to_string(&AlgoId::new("AL")).unwrap(), "AL"),
         (serde_json::to_string(&AccountId::new("AC")).unwrap(), "AC"),
         (
@@ -1035,21 +1032,4 @@ fn test_order_request_deterministic_with_id() {
         "algo-1",
     );
     assert_eq!(req, replay);
-
-    // The convenience constructor mints fresh, unique ids.
-    let a = OrderRequest::new(
-        instrument(),
-        OrderSide::Sell,
-        OrderType::Market,
-        Quantity::from_u64(1),
-        "algo-1",
-    );
-    let b = OrderRequest::new(
-        instrument(),
-        OrderSide::Sell,
-        OrderType::Market,
-        Quantity::from_u64(1),
-        "algo-1",
-    );
-    assert_ne!(a.client_order_id, b.client_order_id);
 }

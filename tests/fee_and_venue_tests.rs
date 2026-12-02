@@ -40,7 +40,7 @@ fn with_fee_breakdown_propagates_error() {
     let fill = FillReport::new(
         "F-1",
         "O-1",
-        Uuid::new_v4(),
+        Uuid::from_u128(101),
         InstrumentId::try_new(Exchange::Nse, "RELIANCE").unwrap(),
         OrderSide::Buy,
         Price::from_rupees("100.00").unwrap(),

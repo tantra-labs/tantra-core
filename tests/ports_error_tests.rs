@@ -100,7 +100,8 @@ fn execution_gateway_cancel_accepts_typed_venue_order_id() {
     gw.cancel(&id).expect("cancel succeeds");
     assert_eq!(gw.cancelled, vec![id]);
 
-    let req = OrderRequest::new(
+    let req = OrderRequest::with_id(
+        uuid::Uuid::from_u128(1),
         InstrumentId::try_new(Exchange::Nse, "RELIANCE").unwrap(),
         OrderSide::Buy,
         OrderType::Market,
