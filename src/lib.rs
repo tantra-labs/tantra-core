@@ -20,6 +20,7 @@
 //! - Statistical overfitting & tail-risk validation gates (`analytics::ValidationBlock` — DSR, PBO, walk-forward, holdout, block-bootstrap Monte Carlo, cost stress)
 //! - Verifiable research dossier, recurring cash-flow schedule, and options capital-suitability contracts ([`ResearchDossier`], [`CashFlowSchedule`], [`OptionsCapitalCheck`])
 //! - Tactical DDD first-class aggregate events ([`DomainEvent`])
+//! - Redacted, zeroize-on-drop [`SecretString`] for credentials and tokens
 //! - Zero-dependency W3C distributed trace context carrier ([`TraceContext`])
 //! - Abstract exchange trading calendar port ([`TradingCalendar`])
 //! - EE+ intraday level map, options positioning & gamma, order blocks, and
@@ -48,6 +49,7 @@ pub mod ports;
 pub mod quant;
 pub mod schema;
 pub mod screener;
+pub mod secret;
 pub mod signal;
 pub mod signals;
 pub mod sizing;
@@ -123,6 +125,7 @@ pub use screener::{
     MetricRef, PredicateValue, RelativeStat, RelativeTo, ScreenerFilterGroup, ScreenerFilterItem,
     ScreenerFilterPredicate, ScreenerRow, ScreenerScanRequest, ScreenerScanResponse, SortSpec,
 };
+pub use secret::SecretString;
 pub use signal::{
     Signal, SignalDirection, SignalHorizon, SignalScanRequest, SignalScanResponse, Timeframe,
 };
