@@ -107,8 +107,8 @@ pub use order::{
 };
 pub use order_blocks::OrderBlock;
 pub use portfolio::{
-    PortfolioAccount, PortfolioGreeks, PortfolioHolding, PortfolioMode, PortfolioPosition,
-    PortfolioSnapshot, PortfolioSource, PortfolioTotals,
+    MatchedLot, PortfolioAccount, PortfolioGreeks, PortfolioHolding, PortfolioMode,
+    PortfolioPosition, PortfolioSnapshot, PortfolioSource, PortfolioTotals, PositionRecord, TaxLot,
 };
 pub use ports::{
     BarReader, BarRequest, ConnectorState, DatedInstrument, DepthReader, ExecutionGateway,

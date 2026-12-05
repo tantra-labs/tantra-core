@@ -4,12 +4,12 @@
 //! Face UI (`tantra-ui`) boundary, so they're Kernel wire types, not
 //! ledger-internal engine state.
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use rust_decimal::Decimal;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::ids::AccountId;
+use crate::ids::{AccountId, LotId};
 use crate::instrument::PositionSide;
 use crate::types::{InstrumentId, Money, Price, Quantity};
 
@@ -122,4 +122,52 @@ pub struct PortfolioSnapshot {
     pub greeks: Option<PortfolioGreeks>,
     /// When this snapshot was taken.
     pub timestamp: DateTime<Utc>,
+}
+
+/// A FIFO tax lot: the canonical cost-basis record for strict FIFO settlement
+/// accounting (root gap 0014; single owner, re-exported by `tantra-ledger`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct TaxLot {
+    pub lot_id: LotId,
+    pub account_id: AccountId,
+    pub instrument: InstrumentId,
+    pub side: PositionSide,
+    pub entry_price: Price,
+    pub quantity: Quantity,
+    pub remaining_quantity: Quantity,
+    pub entry_date: NaiveDate,
+    pub created_at: DateTime<Utc>,
+}
+
+impl TaxLot {
+    /// True once the lot has been fully matched away.
+    pub fn is_exhausted(&self) -> bool {
+        self.remaining_quantity.value() <= Decimal::ZERO
+    }
+}
+
+/// Realized gain/loss details for a matched tax lot.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct MatchedLot {
+    pub lot_id: LotId,
+    pub matched_quantity: Quantity,
+    pub entry_price: Price,
+    pub exit_price: Price,
+    pub realized_pnl: Money,
+    pub holding_period_days: i64,
+    pub is_long_term: bool,
+}
+
+/// Aggregate position record: an account's net exposure in an instrument.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct PositionRecord {
+    pub account_id: AccountId,
+    pub instrument: InstrumentId,
+    pub side: PositionSide,
+    pub quantity: Quantity,
+    pub avg_price: Price,
+    pub realized_pnl: Money,
+    pub unrealized_pnl: Money,
+    pub lots: Vec<TaxLot>,
+    pub updated_at: DateTime<Utc>,
 }
