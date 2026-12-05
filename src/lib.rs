@@ -46,6 +46,7 @@ pub mod order;
 pub mod order_blocks;
 pub mod portfolio;
 pub mod ports;
+pub mod product;
 pub mod quant;
 pub mod schema;
 pub mod screener;
@@ -109,6 +110,7 @@ pub use portfolio::{
     PortfolioAccount, PortfolioGreeks, PortfolioHolding, PortfolioMode, PortfolioPosition,
     PortfolioSnapshot, PortfolioSource, PortfolioTotals,
 };
+pub use product::Product;
 pub use ports::{
     BarReader, BarRequest, ConnectorState, DatedInstrument, DepthReader, ExecutionGateway,
     FeeEstimateRequest, FeeProduct, FeeSchedulePort, InstrumentMaster, MarketDataConnector,
