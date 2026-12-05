@@ -110,13 +110,13 @@ pub use portfolio::{
     PortfolioAccount, PortfolioGreeks, PortfolioHolding, PortfolioMode, PortfolioPosition,
     PortfolioSnapshot, PortfolioSource, PortfolioTotals,
 };
-pub use product::Product;
 pub use ports::{
     BarReader, BarRequest, ConnectorState, DatedInstrument, DepthReader, ExecutionGateway,
     FeeEstimateRequest, FeeProduct, FeeSchedulePort, InstrumentMaster, MarketDataConnector,
     MarketEvent, PortError, PortErrorKind, PortResult, PositionSizer, QuoteReader,
     SubscriptionParams, TickReader, TickRequest,
 };
+pub use product::Product;
 pub use quant::{
     QuantError, QuantSeries, beta, correlation, ewma_volatility, historical_cvar, historical_var,
     log_returns, max_drawdown, realized_volatility, rolling_mean, rolling_stdev, sharpe_ratio,
