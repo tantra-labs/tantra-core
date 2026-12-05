@@ -31,6 +31,7 @@ pub mod dsr;
 pub mod holdout;
 pub mod monte_carlo;
 pub mod pbo;
+pub mod special;
 pub mod stats;
 pub mod walk_forward;
 

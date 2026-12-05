@@ -16,6 +16,8 @@ uuid = { version = "1", features = ["v5", "serde"] }
 schemars = { version = "0.8", features = ["derive", "chrono", "uuid1", "rust_decimal"] }
 # Zeroize-on-drop storage for `secret::SecretString` (root gap 0011); no_std, wasm32-safe.
 zeroize = "1.9"
+# Pure-Rust erf/erfc for `analytics::special` (root gap 0015); wasm32-safe.
+libm = "0.2"
 
 [dev-dependencies]
 serde_json = "1"
