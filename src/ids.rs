@@ -93,6 +93,13 @@ canonical_id! {
 }
 
 canonical_id! {
+    /// Strongly-typed FIFO tax-lot identifier (workspace gap 0014).
+    ///
+    /// Corporate-action derived lots extend the parent id as `{lot_id}:DM:{action_id}`.
+    LotId
+}
+
+canonical_id! {
     /// Strongly-typed Ledger Transaction Identifier.
     ///
     /// Identifies one double-entry posting (or a balanced group of postings)

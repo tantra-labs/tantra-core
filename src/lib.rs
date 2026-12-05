@@ -87,7 +87,7 @@ pub use dossier::{
 };
 pub use error::CoreError;
 pub use events::{DomainEvent, ExecutionEvent, Reason, ReasonGroup, ReasonPolarity, TradingState};
-pub use ids::{AccountId, AlgoId, ClientOrderId, TransactionId};
+pub use ids::{AccountId, AlgoId, ClientOrderId, LotId, TransactionId};
 pub use instrument::{
     DatasetId, Instrument, InstrumentKind, InstrumentProfile, OptionType, PositionSide, TradeId,
     VenueOrderId,
