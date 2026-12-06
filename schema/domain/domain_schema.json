@@ -3198,6 +3198,46 @@
         }
       ]
     },
+    "MatchedLot": {
+      "description": "Realized gain/loss details for a matched tax lot.",
+      "properties": {
+        "entry_price": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "exit_price": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "holding_period_days": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "is_long_term": {
+          "type": "boolean"
+        },
+        "lot_id": {
+          "type": "string"
+        },
+        "matched_quantity": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "realized_pnl": {
+          "$ref": "#/definitions/Money"
+        }
+      },
+      "required": [
+        "entry_price",
+        "exit_price",
+        "holding_period_days",
+        "is_long_term",
+        "lot_id",
+        "matched_quantity",
+        "realized_pnl"
+      ],
+      "type": "object"
+    },
     "MetricDefinition": {
       "description": "Describes a metric the screener exposes.",
       "properties": {
@@ -5133,6 +5173,56 @@
       ],
       "type": "object"
     },
+    "PositionRecord": {
+      "description": "Aggregate position record: an account's net exposure in an instrument.",
+      "properties": {
+        "account_id": {
+          "type": "string"
+        },
+        "avg_price": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "instrument": {
+          "$ref": "#/definitions/InstrumentId"
+        },
+        "lots": {
+          "items": {
+            "$ref": "#/definitions/TaxLot"
+          },
+          "type": "array"
+        },
+        "quantity": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "realized_pnl": {
+          "$ref": "#/definitions/Money"
+        },
+        "side": {
+          "$ref": "#/definitions/PositionSide"
+        },
+        "unrealized_pnl": {
+          "$ref": "#/definitions/Money"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "account_id",
+        "avg_price",
+        "instrument",
+        "lots",
+        "quantity",
+        "realized_pnl",
+        "side",
+        "unrealized_pnl",
+        "updated_at"
+      ],
+      "type": "object"
+    },
     "PositionSide": {
       "description": "Direction of a held or closed position.\n\nDistinct from [`crate::order::OrderSide`], which is the side of a single order or fill, not the resulting net position.",
       "oneOf": [
@@ -5332,6 +5422,53 @@
         "upper"
       ],
       "type": "object"
+    },
+    "Product": {
+      "description": "How a position is held, which drives margin, settlement and tax treatment.",
+      "oneOf": [
+        {
+          "description": "Cash and carry: Demat credit/debit on T+1 (Zerodha CNC).",
+          "enum": [
+            "delivery"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Margin intraday square-off, no Demat delivery (Zerodha MIS).",
+          "enum": [
+            "intraday"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Normal F&O overnight margin / carry-forward (Zerodha NRML).",
+          "enum": [
+            "normal"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Margin Trading Facility: funded delivery (Zerodha MTF).",
+          "enum": [
+            "mtf"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Cover order (market + stop-loss), intraday.",
+          "enum": [
+            "cover_order"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Bracket order (target + stop-loss), intraday.",
+          "enum": [
+            "bracket_order"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "Reason": {
       "description": "A single structured reason attached to a decision or refusal, for audit trails and diagnostics.",
@@ -6957,6 +7094,55 @@
         }
       ]
     },
+    "TaxLot": {
+      "description": "A FIFO tax lot: the canonical cost-basis record for strict FIFO settlement accounting (root gap 0014; single owner, re-exported by `tantra-ledger`).",
+      "properties": {
+        "account_id": {
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "entry_date": {
+          "format": "date",
+          "type": "string"
+        },
+        "entry_price": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "instrument": {
+          "$ref": "#/definitions/InstrumentId"
+        },
+        "lot_id": {
+          "type": "string"
+        },
+        "quantity": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "remaining_quantity": {
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "side": {
+          "$ref": "#/definitions/PositionSide"
+        }
+      },
+      "required": [
+        "account_id",
+        "created_at",
+        "entry_date",
+        "entry_price",
+        "instrument",
+        "lot_id",
+        "quantity",
+        "remaining_quantity",
+        "side"
+      ],
+      "type": "object"
+    },
     "Tick": {
       "description": "Canonical typed Tick enum for broker feeds.\n\nIndian broker feeds (Zerodha, Upstox, Fyers) deliver ticks in different shapes: - LTP only (lightweight mode) - Best Bid/Ask quote (with optional price band) - Full 5-level market depth",
       "oneOf": [
@@ -8016,6 +8202,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 13,
+  "schema_version": 14,
   "title": "tantra-core wire schema"
 }

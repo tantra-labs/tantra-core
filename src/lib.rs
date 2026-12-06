@@ -204,6 +204,9 @@ pub use wire::{TraceContext, WireEnvelope};
 /// (`decimal_wire`, gap 0010): normalised strings, integers/scientific accepted,
 /// floats rejected; schema drops the `Decimal` regex `pattern`.
 ///
+/// v14: registered `Product`, `TaxLot`, `MatchedLot` and `PositionRecord` in
+/// the generated wire schema (additive; they already derived `JsonSchema`).
+///
 /// # Bump policy
 ///
 /// Bump on ANY wire-visible change (new field, new variant, new type, ...).
@@ -212,7 +215,7 @@ pub use wire::{TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 13;
+pub const SCHEMA_VERSION: u32 = 14;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

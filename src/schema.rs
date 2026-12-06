@@ -61,6 +61,7 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<MarginalCorrelation>();
     generator.subschema_for::<MarketCapBucket>();
     generator.subschema_for::<MarketEvent>();
+    generator.subschema_for::<MatchedLot>();
     generator.subschema_for::<MetricDefinition>();
     generator.subschema_for::<MetricKeySpec>();
     generator.subschema_for::<MetricRef>();
@@ -100,12 +101,14 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<PortfolioSource>();
     generator.subschema_for::<PortfolioTotals>();
     generator.subschema_for::<PositionIntent>();
+    generator.subschema_for::<PositionRecord>();
     generator.subschema_for::<PositionSide>();
     generator.subschema_for::<PositionSizingRequest>();
     generator.subschema_for::<PositionSizingResult>();
     generator.subschema_for::<PredicateValue>();
     generator.subschema_for::<Price>();
     generator.subschema_for::<PriceBand>();
+    generator.subschema_for::<Product>();
     generator.subschema_for::<Quantity>();
     generator.subschema_for::<Reason>();
     generator.subschema_for::<ReasonGroup>();
@@ -144,6 +147,7 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<TargetLadder>();
     generator.subschema_for::<TargetLeg>();
     generator.subschema_for::<TargetTrigger>();
+    generator.subschema_for::<TaxLot>();
     generator.subschema_for::<Tick>();
     generator.subschema_for::<TickRequest>();
     generator.subschema_for::<TimeInForce>();
