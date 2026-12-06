@@ -351,6 +351,48 @@ pub fn sharpe_ratio(
     Ok((excess / std) * scale)
 }
 
+/// Annualized Sortino ratio against a minimum acceptable return `target`:
+/// `(mean(returns) - target) / downside_deviation * sqrt(annualization_factor)`.
+///
+/// Downside deviation is `sqrt(sum(min(r - target, 0)^2) / n)` over **all**
+/// `n` observations (population denominator). Requires at least two returns;
+/// a series with no observation below `target` has zero downside deviation and
+/// raises [`QuantError::DivisionByZero`].
+pub fn sortino_ratio(
+    returns: &QuantSeries,
+    target: Decimal,
+    annualization_factor: Decimal,
+) -> Result<Decimal, QuantError> {
+    if annualization_factor < Decimal::ZERO {
+        return Err(QuantError::InvalidArgument(
+            "annualization_factor must be non-negative",
+        ));
+    }
+    let n = returns.len();
+    if n < 2 {
+        return Err(QuantError::InsufficientData { needed: 2, got: n });
+    }
+    let sum_sq: Decimal = returns
+        .as_slice()
+        .iter()
+        .map(|r| {
+            let shortfall = (*r - target).min(Decimal::ZERO);
+            shortfall * shortfall
+        })
+        .sum();
+    let downside = (sum_sq / Decimal::from(n as u64))
+        .sqrt()
+        .ok_or(QuantError::DivisionByZero)?;
+    if downside.is_zero() {
+        return Err(QuantError::DivisionByZero);
+    }
+    let excess = mean(returns.as_slice()) - target;
+    let scale = annualization_factor
+        .sqrt()
+        .ok_or(QuantError::DivisionByZero)?;
+    Ok((excess / downside) * scale)
+}
+
 /// Maximum drawdown of an equity/price series, as a positive fraction
 /// (e.g. `0.25` for a 25% drawdown). Returns zero for a series that never
 /// declines from its running peak.
