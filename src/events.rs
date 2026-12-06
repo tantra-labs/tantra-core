@@ -199,8 +199,12 @@ pub enum DomainEvent {
         /// Identifier of the risk rule that triggered rejection.
         rule_id: String,
         /// Numeric value that was attempted (e.g. order notional, quantity).
+        #[serde(with = "crate::decimal_wire")]
+        #[schemars(with = "String")]
         attempted_value: Decimal,
         /// Maximum or minimum threshold allowed by the risk rule.
+        #[serde(with = "crate::decimal_wire")]
+        #[schemars(with = "String")]
         threshold_limit: Decimal,
         /// Human-readable explanation.
         message: String,

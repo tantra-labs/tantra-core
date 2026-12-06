@@ -26,8 +26,10 @@ pub struct DsrConfig {
     /// Number of independent (tested) strategy trials `N ≥ 1`.
     pub num_trials: usize,
     /// Variance of the Sharpe ratios across all tested trials.
+    #[serde(with = "crate::decimal_wire")]
     pub trial_sharpe_variance: Decimal,
     /// Significance the deflated confidence must reach (default: `0.95`).
+    #[serde(with = "crate::decimal_wire")]
     pub threshold: Decimal,
 }
 
@@ -45,14 +47,24 @@ impl Default for DsrConfig {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct DsrResult {
     /// The unadjusted observed Sharpe ratio.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub observed_sharpe: Decimal,
     /// Expected maximum Sharpe under the null hypothesis (`SR₀`).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub expected_max_sharpe: Decimal,
     /// Standard error of the observed Sharpe (skew/kurtosis adjusted).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub standard_error: Decimal,
     /// Test statistic `z = (ŜR - SR₀) / SE`.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub z_stat: Decimal,
     /// Deflated Sharpe Ratio confidence `Φ(z) ∈ [0, 1]`.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub dsr: Decimal,
     /// Whether the confidence reached the configured threshold.
     pub passed: bool,

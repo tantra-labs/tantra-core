@@ -23,10 +23,13 @@ use crate::analytics::stats::{annualized_return, sharpe_or_zero};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WalkForwardConfig {
     /// In-sample fraction of the total series (default `0.60` = 60%).
+    #[serde(with = "crate::decimal_wire")]
     pub in_sample_fraction: Decimal,
     /// Minimum acceptable walk-forward efficiency ratio (default `0.50`).
+    #[serde(with = "crate::decimal_wire")]
     pub min_wfe: Decimal,
     /// Annualization factor (default `252` trading sessions per year).
+    #[serde(with = "crate::decimal_wire")]
     pub annualization_factor: Decimal,
 }
 
@@ -44,14 +47,24 @@ impl Default for WalkForwardConfig {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct WalkForwardResult {
     /// In-sample annualized (geometric) return.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub is_annual_return: Decimal,
     /// Out-of-sample annualized (geometric) return.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub oos_annual_return: Decimal,
     /// In-sample annualized Sharpe ratio.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub is_sharpe: Decimal,
     /// Out-of-sample annualized Sharpe ratio.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub oos_sharpe: Decimal,
     /// Walk-forward efficiency: `return_OOS / return_IS`.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub wfe: Decimal,
     /// Whether the strategy passed the stability gate.
     pub passed: bool,

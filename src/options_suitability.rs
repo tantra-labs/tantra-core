@@ -148,14 +148,18 @@ pub struct OptionsCapitalCheckParts {
     /// Estimated round-trip fees.
     pub round_trip_fees: Money,
     /// Fee drag in basis points of notional.
+    #[serde(with = "crate::decimal_wire")]
     pub fee_drag_bps: Decimal,
     /// Maximum loss (non-negative magnitude).
     pub max_loss: Money,
     /// Maximum loss as percent of capital.
+    #[serde(with = "crate::decimal_wire")]
     pub max_loss_pct_of_capital: Decimal,
     /// Move needed to break even, percent.
+    #[serde(with = "crate::decimal_wire")]
     pub breakeven_move_pct: Decimal,
     /// IV-implied 1-sigma expected move, percent.
+    #[serde(with = "crate::decimal_wire")]
     pub iv_expected_move_1sigma_pct: Decimal,
     /// Theta per day (any sign).
     pub theta_per_day: Money,
@@ -170,10 +174,18 @@ pub struct OptionsCapitalCheck {
     available_capital: Money,
     required_premium_or_margin: Money,
     round_trip_fees: Money,
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     fee_drag_bps: Decimal,
     max_loss: Money,
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     max_loss_pct_of_capital: Decimal,
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     breakeven_move_pct: Decimal,
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     iv_expected_move_1sigma_pct: Decimal,
     theta_per_day: Money,
     verdict: SuitabilityVerdict,

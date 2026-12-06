@@ -629,6 +629,7 @@ struct ScreenerFilterPredicateWire {
     op: FilterOp,
     value: PredicateValue,
     #[serde(default)]
+    #[serde(with = "crate::decimal_wire::option")]
     value_upper: Option<Decimal>,
     #[serde(default)]
     relative_to: Option<RelativeTo>,

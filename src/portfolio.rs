@@ -69,12 +69,20 @@ pub struct PortfolioHolding {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct PortfolioGreeks {
     /// Price sensitivity.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub delta: Decimal,
     /// Delta's sensitivity to price.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub gamma: Decimal,
     /// Time decay.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub theta: Decimal,
     /// Sensitivity to implied volatility.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub vega: Decimal,
 }
 

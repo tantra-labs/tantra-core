@@ -19,11 +19,15 @@ pub enum SizingMethod {
     /// Risk a fixed fraction/percentage of account equity per trade (e.g. 0.01 for 1%).
     FixedFractional {
         /// Risk fraction of equity (e.g. 0.01 represents 1%).
+        #[serde(with = "crate::decimal_wire")]
+        #[schemars(with = "String")]
         risk_pct: Decimal,
     },
     /// Size inversely proportional to instrument volatility (ATR or standard deviation).
     VolatilityTarget {
         /// Target annualized volatility (e.g. 0.15 for 15%).
+        #[serde(with = "crate::decimal_wire")]
+        #[schemars(with = "String")]
         target_annual_vol: Decimal,
         /// Lookback window in bars used for volatility computation.
         lookback_bars: usize,
@@ -31,10 +35,16 @@ pub enum SizingMethod {
     /// Optimal growth sizing with damping fraction (e.g. half-Kelly).
     KellyCriterion {
         /// Kelly multiplier fraction (e.g. 0.5 for half-Kelly).
+        #[serde(with = "crate::decimal_wire")]
+        #[schemars(with = "String")]
         fraction: Decimal,
         /// Expected historical win rate in `[0, 1]`.
+        #[serde(with = "crate::decimal_wire")]
+        #[schemars(with = "String")]
         win_rate: Decimal,
         /// Payoff ratio (average win / average loss).
+        #[serde(with = "crate::decimal_wire")]
+        #[schemars(with = "String")]
         payoff_ratio: Decimal,
     },
     /// Allocate risk budget equally across all active signal candidates.
@@ -52,6 +62,8 @@ pub struct RiskBudget {
     /// Total account equity available for risk allocation.
     pub equity: Money,
     /// Default risk fraction per trade (e.g. 0.01 for 1%).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub risk_pct: Decimal,
     /// Maximum position notional cash cap, if configured.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -61,6 +73,8 @@ pub struct RiskBudget {
     pub max_position_qty: Option<Quantity>,
     /// Maximum portfolio aggregate risk percentage, if configured.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
     pub max_portfolio_risk_pct: Option<Decimal>,
     /// Instrument minimum lot size (e.g. 1 for equities, 25/50 for index derivatives).
     pub min_lot_size: Quantity,
@@ -73,6 +87,8 @@ pub struct RiskBudget {
     /// lot-rounded quantity is reduced so that `qty * entry_price / equity`
     /// never exceeds this fraction.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
     pub max_weight_pct: Option<Decimal>,
     /// Maximum fraction of 20-day average daily volume a position may consume,
     /// if configured (e.g. `0.02` for 2% of ADV20).
@@ -80,6 +96,8 @@ pub struct RiskBudget {
     /// Enforced as an additional cap inside [`calculate_position_size`]:
     /// requires the request to carry [`PositionSizingRequest::adv20`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
     pub max_adv_pct: Option<Decimal>,
 }
 
@@ -150,6 +168,8 @@ pub struct PositionSizingRequest {
     pub stop_loss: Option<Price>,
     /// Current instrument volatility (ATR or price standard deviation), if computed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
     pub current_volatility: Option<Decimal>,
     /// Available account equity.
     pub account_equity: Money,
@@ -219,6 +239,8 @@ pub struct PositionSizingResult {
     pub risk_at_stake: Money,
     /// Target portfolio weight (`allocated_notional / account_equity`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
     pub target_weight: Option<Decimal>,
     /// Whether the calculated quantity was reduced by any limit or cap.
     pub capped_by_limit: bool,

@@ -32,6 +32,7 @@ pub mod calendar;
 pub mod cashflow;
 pub mod chart_pattern;
 pub mod classification;
+pub mod decimal_wire;
 pub mod decision;
 pub mod dossier;
 pub mod error;
@@ -199,7 +200,9 @@ pub use wire::{TraceContext, WireEnvelope};
 /// `CashFlowSchedule`/`ContributionCadence`/`CashFlowEvent`,
 /// `OptionsCapitalCheck`/`SuitabilityVerdict`, `FeeEstimateRequest`/`FeeProduct`
 /// for `FeeSchedulePort` (gap 0012), and `JsonSchema` on `ValidationBlock` and
-/// its gate results (plan 0007).
+/// its gate results (plan 0007). v13: canonical `Decimal` wire format
+/// (`decimal_wire`, gap 0010): normalised strings, integers/scientific accepted,
+/// floats rejected; schema drops the `Decimal` regex `pattern`.
 ///
 /// # Bump policy
 ///
@@ -209,7 +212,7 @@ pub use wire::{TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 12;
+pub const SCHEMA_VERSION: u32 = 13;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

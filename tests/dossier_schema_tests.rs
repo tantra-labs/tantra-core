@@ -7,7 +7,7 @@ use tantra_core::{
 };
 
 fn plan() -> Value {
-    let raw = std::fs::read_to_string("schema/golden/v10/TradePlan__long_signal.json").unwrap();
+    let raw = std::fs::read_to_string("schema/golden/trade_plan_long_signal_golden.json").unwrap();
     serde_json::from_str(&raw).unwrap()
 }
 
@@ -28,8 +28,8 @@ fn receipt() -> Value {
 
 fn impact() -> Value {
     json!({
-        "total_equity_before": inr("1000000.00"),
-        "total_equity_after": inr("1000000.00"),
+        "total_equity_before": inr("1000000"),
+        "total_equity_after": inr("1000000"),
         "hhi_before": "0.25", "hhi_after": "0.26",
         "effective_n_before": "4", "effective_n_after": "3.85",
         "max_single_weight_before": "0.4", "max_single_weight_after": "0.4",

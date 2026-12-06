@@ -214,6 +214,8 @@ pub struct TimeStop {
     /// Number of bars to allow for progress.
     pub bars: u32,
     /// Minimum progress (in R) required before the time stop expires.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub min_progress_r: Decimal,
     /// Bar interval the time stop counts in.
     pub timeframe: Timeframe,
@@ -226,6 +228,8 @@ pub struct TrailSpec {
     pub rule: TrailRule,
     /// Trailing activates once the trade is `activation_after_r` multiples in
     /// profit.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub activation_after_r: Decimal,
     /// Optional breakeven trigger.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -273,6 +277,8 @@ pub struct TargetLeg {
     /// Trigger for this leg.
     pub trigger: TargetTrigger,
     /// Fraction of the position to exit at this leg, in `0..=1`.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub fraction: Decimal,
 }
 
@@ -320,10 +326,14 @@ pub struct SizingSpec {
     /// Per-trade position weight cap (`allocated_notional / equity`), if set.
     /// Overrides the account-level [`RiskBudget::max_weight_pct`] when present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
     pub max_weight_pct: Option<Decimal>,
     /// Per-trade share-of-ADV20 cap, if set. Overrides the account-level
     /// [`RiskBudget::max_adv_pct`] when present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
     pub max_adv_pct: Option<Decimal>,
 }
 
@@ -348,6 +358,8 @@ pub struct TradePlanSpec {
     pub sizing: SizingSpec,
     /// Minimum reward/risk required from the first target, if set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
     pub min_reward_risk: Option<Decimal>,
 }
 
@@ -419,10 +431,14 @@ pub struct PlannerInputs {
     pub tick_size: Price,
     /// ATR of the bar interval, when computed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
     pub atr: Option<Decimal>,
     /// Average daily range as a percentage (e.g. `2.5` means 2.5%), used by
     /// the `max_stop_distance` guard.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
     pub adr_pct: Option<Decimal>,
     /// Swing low (longs anchor stops here).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -472,6 +488,8 @@ pub struct TradePlan {
     /// Conservative (tick-snapped) initial stop price.
     pub initial_stop: Price,
     /// `|entry - initial_stop|`, the per-unit risk.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub risk_per_unit: Decimal,
     /// Sized quantity (lot-rounded).
     pub quantity: Quantity,
@@ -482,6 +500,8 @@ pub struct TradePlan {
     /// Trailing-stop configuration.
     pub trail: TrailSpec,
     /// Reward/risk of the first target.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub reward_risk: Decimal,
     /// Spec version this plan was built from.
     pub spec_version: u32,

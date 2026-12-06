@@ -16,13 +16,16 @@ use crate::analytics::stats::sharpe_or_zero;
 pub struct HoldoutConfig {
     /// Fraction of the return series reserved for the terminal holdout
     /// (default `0.30`, giving the 70/30 in-sample/holdout split).
+    #[serde(with = "crate::decimal_wire")]
     pub holdout_fraction: Decimal,
     /// Minimum allowed retention of the training Sharpe on the holdout
     /// (default `0.50` = 50%).
+    #[serde(with = "crate::decimal_wire")]
     pub min_retention_ratio: Decimal,
     /// Total distinct trials tested before this holdout look.
     pub trial_count: usize,
     /// Annualization factor (default `252` trading sessions per year).
+    #[serde(with = "crate::decimal_wire")]
     pub annualization_factor: Decimal,
 }
 
@@ -41,10 +44,16 @@ impl Default for HoldoutConfig {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct HoldoutResult {
     /// In-sample (training) Sharpe ratio.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub train_sharpe: Decimal,
     /// Out-of-sample (holdout) Sharpe ratio.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub holdout_sharpe: Decimal,
     /// Retention ratio `Sharpe_holdout / Sharpe_train`.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub retention_ratio: Decimal,
     /// Whether the watch passed the retention gate.
     pub passed: bool,

@@ -70,6 +70,7 @@ struct InstrumentRaw {
     #[serde(default)]
     country: CountryCode,
     lot_size: Quantity,
+    #[serde(with = "crate::decimal_wire")]
     tick_size: Decimal,
     #[serde(default)]
     expiry: Option<DateTime<Utc>>,
@@ -101,6 +102,8 @@ pub struct Instrument {
     /// Exchange-mandated lot size (strictly positive).
     lot_size: Quantity,
     /// Minimum price movement (strictly positive).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     tick_size: Decimal,
     /// Expiry date, for futures and options.
     #[serde(default, skip_serializing_if = "Option::is_none")]

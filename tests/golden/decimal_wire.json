@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "description": "Canonical Decimal wire vectors (tantra-core gap 0010). `input` is the JSON text a producer may send; `canonical` is the normalised string every producer must emit; `accepted:false` inputs must be rejected.",
+  "cases": [
+    {"input": "\"1.50\"", "canonical": "1.5", "accepted": true},
+    {"input": "\"1E+2\"", "canonical": "100", "accepted": true},
+    {"input": "\"-0\"", "canonical": "0", "accepted": true},
+    {"input": "\"0.10\"", "canonical": "0.1", "accepted": true},
+    {"input": "\"100.000\"", "canonical": "100", "accepted": true},
+    {"input": "\"-2.500\"", "canonical": "-2.5", "accepted": true},
+    {"input": "\"1.5e-3\"", "canonical": "0.0015", "accepted": true},
+    {"input": "\"0.00\"", "canonical": "0", "accepted": true},
+    {"input": "42", "canonical": "42", "accepted": true},
+    {"input": "-7", "canonical": "-7", "accepted": true},
+    {"input": "1.5", "canonical": null, "accepted": false},
+    {"input": "1e2", "canonical": null, "accepted": false},
+    {"input": "\"abc\"", "canonical": null, "accepted": false},
+    {"input": "true", "canonical": null, "accepted": false}
+  ]
+}

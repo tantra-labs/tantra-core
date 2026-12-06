@@ -48,24 +48,44 @@ pub struct StrikePositioning {
     /// Strike price.
     pub strike: Price,
     /// Call open interest (contracts).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub call_oi: Decimal,
     /// Put open interest (contracts).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub put_oi: Decimal,
     /// Call open-interest change vs. the previous snapshot (may be negative).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub call_oi_change: Decimal,
     /// Put open-interest change vs. the previous snapshot (may be negative).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub put_oi_change: Decimal,
     /// Call implied volatility as a fraction (e.g. `0.185` for 18.5%).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub call_iv: Decimal,
     /// Put implied volatility as a fraction.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub put_iv: Decimal,
     /// Call delta.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub call_delta: Decimal,
     /// Put delta.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub put_delta: Decimal,
     /// Call gamma.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub call_gamma: Decimal,
     /// Put gamma.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub put_gamma: Decimal,
 }
 
@@ -129,11 +149,17 @@ pub struct StrikeGamma {
     /// Strike price.
     pub strike: Price,
     /// Net gamma at this strike.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub gamma: Decimal,
     /// Open interest at this strike.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub oi: Decimal,
     /// Gamma exposure (GEX) contribution of this strike (may be negative on the
     /// put side).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub gex: Decimal,
 }
 
@@ -143,9 +169,13 @@ pub struct GammaExposure {
     /// Per-strike GEX, one entry per strike.
     pub per_strike: Vec<StrikeGamma>,
     /// Net (total) GEX across the whole chain.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub net: Decimal,
     /// The gamma flip: the strike at which cumulative GEX changes sign, or
     /// `Decimal::ZERO` when no flip is detected.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub flip: Decimal,
 }
 

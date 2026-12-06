@@ -158,6 +158,8 @@ pub struct Signal {
     /// Bar interval the signal was computed on.
     pub timeframe: Timeframe,
     /// Confidence, in `[0, 1]`.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub strength: Decimal,
     /// Strategy/algo id that generated this signal.
     pub generated_by: String,
@@ -174,6 +176,8 @@ pub struct Signal {
     pub take_profit: Option<Price>,
     /// Current or computed volatility (e.g. ATR).
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
     pub volatility_atr: Option<Decimal>,
 }
 

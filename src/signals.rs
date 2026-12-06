@@ -41,6 +41,8 @@ pub struct StrategySignal {
     /// Levels this signal is anchored to (non-empty).
     pub ref_levels: Vec<LevelId>,
     /// Confidence in `0..=100`.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub confidence: Decimal,
     /// The instrument the signal is about.
     pub instrument: InstrumentId,
@@ -119,6 +121,8 @@ pub struct PositionIntent {
     /// Maximum capital at risk.
     pub risk_cap: Money,
     /// Maximum fraction of available capital to deploy, in `0..=1`.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub max_fraction: Decimal,
 }
 

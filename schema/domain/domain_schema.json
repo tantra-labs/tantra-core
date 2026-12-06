@@ -11,7 +11,6 @@
         },
         "limit": {
           "description": "Configured limit.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "subject": {
@@ -20,7 +19,6 @@
         },
         "weight_after": {
           "description": "Weight after the proposed change.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         }
       },
@@ -277,7 +275,6 @@
         },
         "target_weight": {
           "description": "Target portfolio weight in `[0, 1]`.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -346,7 +343,6 @@
       "description": "Summary of a projected recurring-contribution plan.",
       "properties": {
         "max_drawdown_pct": {
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -369,7 +365,6 @@
           "$ref": "#/definitions/Money"
         },
         "xirr": {
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -694,7 +689,6 @@
       "properties": {
         "baseline_sharpe": {
           "description": "Baseline (1× cost) annualized Sharpe ratio.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "passed": {
@@ -703,17 +697,14 @@
         },
         "retention_2x": {
           "description": "Retention `Sharpe_2x / Sharpe_1x` (0 when the baseline is not positive).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "stress_2x_sharpe": {
           "description": "Stressed (2× cost) annualized Sharpe ratio.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "stress_3x_sharpe": {
           "description": "Severe-stress (3× cost) annualized Sharpe ratio.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         }
       },
@@ -1301,7 +1292,6 @@
           "properties": {
             "attempted_value": {
               "description": "Numeric value that was attempted (e.g. order notional, quantity).",
-              "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
               "type": "string"
             },
             "instrument": {
@@ -1325,7 +1315,6 @@
             },
             "threshold_limit": {
               "description": "Maximum or minimum threshold allowed by the risk rule.",
-              "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
               "type": "string"
             },
             "timestamp": {
@@ -1527,17 +1516,14 @@
       "properties": {
         "dsr": {
           "description": "Deflated Sharpe Ratio confidence `Φ(z) ∈ [0, 1]`.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "expected_max_sharpe": {
           "description": "Expected maximum Sharpe under the null hypothesis (`SR₀`).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "observed_sharpe": {
           "description": "The unadjusted observed Sharpe ratio.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "passed": {
@@ -1546,12 +1532,10 @@
         },
         "standard_error": {
           "description": "Standard error of the observed Sharpe (skew/kurtosis adjusted).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "z_stat": {
           "description": "Test statistic `z = (ŜR - SR₀) / SE`.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         }
       },
@@ -2394,12 +2378,10 @@
       "properties": {
         "flip": {
           "description": "The gamma flip: the strike at which cumulative GEX changes sign, or `Decimal::ZERO` when no flip is detected.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "net": {
           "description": "Net (total) GEX across the whole chain.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "per_strike": {
@@ -2422,7 +2404,6 @@
       "properties": {
         "holdout_sharpe": {
           "description": "Out-of-sample (holdout) Sharpe ratio.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "passed": {
@@ -2431,12 +2412,10 @@
         },
         "retention_ratio": {
           "description": "Retention ratio `Sharpe_holdout / Sharpe_train`.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "train_sharpe": {
           "description": "In-sample (training) Sharpe ratio.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         }
       },
@@ -2503,7 +2482,6 @@
         },
         "tick_size": {
           "description": "Minimum price movement (strictly positive).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "underlying": {
@@ -2815,7 +2793,6 @@
       "properties": {
         "correlation": {
           "description": "Correlation in `[-1, 1]`.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "instrument": {
@@ -3421,7 +3398,6 @@
       "properties": {
         "amount": {
           "description": "Exact amount",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "currency": {
@@ -3446,17 +3422,14 @@
         },
         "drawdown_95": {
           "description": "95th-percentile worst-case maximum drawdown (drawdown VaR 95%).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "drawdown_99": {
           "description": "99th-percentile worst-case maximum drawdown (drawdown VaR 99%).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "median_max_drawdown": {
           "description": "Median maximum peak-to-trough drawdown across all simulated paths.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "passed": {
@@ -3465,12 +3438,10 @@
         },
         "prob_loss": {
           "description": "Probability of a simulated path ending below its starting equity.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "prob_ruin": {
           "description": "Probability of a path hitting or breaching the ruin drawdown threshold.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "simulations_run": {
@@ -3552,22 +3523,18 @@
           "$ref": "#/definitions/Money"
         },
         "breakeven_move_pct": {
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "fee_drag_bps": {
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "iv_expected_move_1sigma_pct": {
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "max_loss": {
           "$ref": "#/definitions/Money"
         },
         "max_loss_pct_of_capital": {
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "required_premium_or_margin": {
@@ -4440,7 +4407,6 @@
         },
         "median_oos_percentile": {
           "description": "Median relative rank of the best in-sample model out-of-sample (`1.0` = always best, `0.0` = always worst).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "passed": {
@@ -4449,7 +4415,6 @@
         },
         "pbo": {
           "description": "Probability of backtest overfitting, `PBO ∈ [0, 1]`.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         }
       },
@@ -4573,7 +4538,6 @@
       "properties": {
         "adr_pct": {
           "description": "Average daily range as a percentage (e.g. `2.5` means 2.5%), used by the `max_stop_distance` guard.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -4589,7 +4553,6 @@
         },
         "atr": {
           "description": "ATR of the bar interval, when computed.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -4845,22 +4808,18 @@
       "properties": {
         "delta": {
           "description": "Price sensitivity.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "gamma": {
           "description": "Delta's sensitivity to price.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "theta": {
           "description": "Time decay.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "vega": {
           "description": "Sensitivity to implied volatility.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         }
       },
@@ -4907,19 +4866,15 @@
       "description": "Before/after portfolio concentration impact of a proposed change.",
       "properties": {
         "effective_n_after": {
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "effective_n_before": {
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "hhi_after": {
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "hhi_before": {
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "marginal_correlations": {
@@ -4930,11 +4885,9 @@
           "type": "array"
         },
         "max_single_weight_after": {
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "max_single_weight_before": {
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "sector_weights_after": {
@@ -5155,7 +5108,6 @@
         },
         "max_fraction": {
           "description": "Maximum fraction of available capital to deploy, in `0..=1`.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "quantity": {
@@ -5217,7 +5169,6 @@
         },
         "current_volatility": {
           "description": "Current instrument volatility (ATR or price standard deviation), if computed.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -5296,7 +5247,6 @@
         },
         "target_weight": {
           "description": "Target portfolio weight (`allocated_notional / account_equity`).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -5353,8 +5303,8 @@
           ]
         },
         "band_pct": {
+          "default": null,
           "description": "Band percentage if known (e.g., 0.05 for 5%, 0.10 for 10%, 0.20 for 20%)",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -5665,7 +5615,6 @@
         },
         "max_adv_pct": {
           "description": "Maximum fraction of 20-day average daily volume a position may consume, if configured (e.g. `0.02` for 2% of ADV20).\n\nEnforced as an additional cap inside [`calculate_position_size`]: requires the request to carry [`PositionSizingRequest::adv20`].",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -5673,7 +5622,6 @@
         },
         "max_portfolio_risk_pct": {
           "description": "Maximum portfolio aggregate risk percentage, if configured.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -5700,7 +5648,6 @@
         },
         "max_weight_pct": {
           "description": "Maximum position weight (`allocated_notional / equity`) cap, if configured.\n\nEnforced as an additional cap inside [`calculate_position_size`]: the lot-rounded quantity is reduced so that `qty * entry_price / equity` never exceeds this fraction.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -5713,7 +5660,6 @@
         },
         "risk_pct": {
           "description": "Default risk fraction per trade (e.g. 0.01 for 1%).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         }
       },
@@ -5910,7 +5856,6 @@
         },
         "weight": {
           "description": "Weight in `[0, 1]`.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         }
       },
@@ -5977,7 +5922,6 @@
         },
         "strength": {
           "description": "Confidence, in `[0, 1]`.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "take_profit": {
@@ -5999,7 +5943,6 @@
         },
         "volatility_atr": {
           "description": "Current or computed volatility (e.g. ATR).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -6169,7 +6112,6 @@
           "properties": {
             "risk_pct": {
               "description": "Risk fraction of equity (e.g. 0.01 represents 1%).",
-              "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
               "type": "string"
             },
             "type": {
@@ -6197,7 +6139,6 @@
             },
             "target_annual_vol": {
               "description": "Target annualized volatility (e.g. 0.15 for 15%).",
-              "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
               "type": "string"
             },
             "type": {
@@ -6220,12 +6161,10 @@
           "properties": {
             "fraction": {
               "description": "Kelly multiplier fraction (e.g. 0.5 for half-Kelly).",
-              "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
               "type": "string"
             },
             "payoff_ratio": {
               "description": "Payoff ratio (average win / average loss).",
-              "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
               "type": "string"
             },
             "type": {
@@ -6236,7 +6175,6 @@
             },
             "win_rate": {
               "description": "Expected historical win rate in `[0, 1]`.",
-              "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
               "type": "string"
             }
           },
@@ -6293,7 +6231,6 @@
       "properties": {
         "max_adv_pct": {
           "description": "Per-trade share-of-ADV20 cap, if set. Overrides the account-level [`RiskBudget::max_adv_pct`] when present.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -6301,7 +6238,6 @@
         },
         "max_weight_pct": {
           "description": "Per-trade position weight cap (`allocated_notional / equity`), if set. Overrides the account-level [`RiskBudget::max_weight_pct`] when present.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -6557,7 +6493,6 @@
       "properties": {
         "confidence": {
           "description": "Confidence in `0..=100`.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "instrument": {
@@ -6602,17 +6537,14 @@
       "properties": {
         "gamma": {
           "description": "Net gamma at this strike.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "gex": {
           "description": "Gamma exposure (GEX) contribution of this strike (may be negative on the put side).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "oi": {
           "description": "Open interest at this strike.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "strike": {
@@ -6634,52 +6566,42 @@
       "properties": {
         "call_delta": {
           "description": "Call delta.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "call_gamma": {
           "description": "Call gamma.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "call_iv": {
           "description": "Call implied volatility as a fraction (e.g. `0.185` for 18.5%).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "call_oi": {
           "description": "Call open interest (contracts).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "call_oi_change": {
           "description": "Call open-interest change vs. the previous snapshot (may be negative).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "put_delta": {
           "description": "Put delta.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "put_gamma": {
           "description": "Put gamma.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "put_iv": {
           "description": "Put implied volatility as a fraction.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "put_oi": {
           "description": "Put open interest (contracts).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "put_oi_change": {
           "description": "Put open-interest change vs. the previous snapshot (may be negative).",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "strike": {
@@ -6913,7 +6835,6 @@
       "properties": {
         "fraction": {
           "description": "Fraction of the position to exit at this leg, in `0..=1`.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "trigger": {
@@ -7302,7 +7223,6 @@
         },
         "min_progress_r": {
           "description": "Minimum progress (in R) required before the time stop expires.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "timeframe": {
@@ -7459,7 +7379,6 @@
         },
         "reward_risk": {
           "description": "Reward/risk of the first target.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "risk_at_stake": {
@@ -7468,7 +7387,6 @@
         },
         "risk_per_unit": {
           "description": "`|entry - initial_stop|`, the per-unit risk.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "side": {
@@ -7519,7 +7437,6 @@
         },
         "min_reward_risk": {
           "description": "Minimum reward/risk required from the first target, if set.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": [
             "string",
             "null"
@@ -7795,7 +7712,6 @@
       "properties": {
         "activation_after_r": {
           "description": "Trailing activates once the trade is `activation_after_r` multiples in profit.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "breakeven_after": {
@@ -8049,22 +7965,18 @@
       "properties": {
         "is_annual_return": {
           "description": "In-sample annualized (geometric) return.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "is_sharpe": {
           "description": "In-sample annualized Sharpe ratio.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "oos_annual_return": {
           "description": "Out-of-sample annualized (geometric) return.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "oos_sharpe": {
           "description": "Out-of-sample annualized Sharpe ratio.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         },
         "passed": {
@@ -8073,7 +7985,6 @@
         },
         "wfe": {
           "description": "Walk-forward efficiency: `return_OOS / return_IS`.",
-          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
           "type": "string"
         }
       },
@@ -8105,6 +8016,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 12,
+  "schema_version": 13,
   "title": "tantra-core wire schema"
 }

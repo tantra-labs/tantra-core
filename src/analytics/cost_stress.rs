@@ -20,8 +20,10 @@ pub struct CostStressConfig {
     /// One-step transaction-cost drag per period, as a fraction of capital
     /// (default `0.0002` = 2 bps). Callers may pass the exact-per-bar drag
     /// derived from `tantra-market-finance::india::costs` instead.
+    #[serde(with = "crate::decimal_wire")]
     pub cost_per_period: Decimal,
     /// Annualization factor (default `252`).
+    #[serde(with = "crate::decimal_wire")]
     pub annualization_factor: Decimal,
 }
 
@@ -38,12 +40,20 @@ impl Default for CostStressConfig {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct CostStressResult {
     /// Baseline (1× cost) annualized Sharpe ratio.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub baseline_sharpe: Decimal,
     /// Stressed (2× cost) annualized Sharpe ratio.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub stress_2x_sharpe: Decimal,
     /// Severe-stress (3× cost) annualized Sharpe ratio.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub stress_3x_sharpe: Decimal,
     /// Retention `Sharpe_2x / Sharpe_1x` (0 when the baseline is not positive).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub retention_2x: Decimal,
     /// Whether alpha stays positive under 2× cost stress.
     pub passed: bool,

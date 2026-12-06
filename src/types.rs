@@ -579,6 +579,8 @@ impl FromStr for Currency {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Money {
     /// Exact amount
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     amount: Decimal,
     /// Currency
     currency: Currency,
@@ -676,6 +678,7 @@ struct PriceBandRaw {
     upper: Price,
     reference_price: Price,
     #[serde(default)]
+    #[serde(with = "crate::decimal_wire::option")]
     band_pct: Option<Decimal>,
     #[serde(default)]
     as_of: Option<DateTime<Utc>>,
@@ -695,6 +698,9 @@ pub struct PriceBand {
     /// Previous close or baseline reference price
     reference_price: Price,
     /// Band percentage if known (e.g., 0.05 for 5%, 0.10 for 10%, 0.20 for 20%)
+    #[serde(default)]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
     band_pct: Option<Decimal>,
     /// When the exchange published this band (freshness stamp). `None` means
     /// unknown freshness; fail-closed gates treat that as stale

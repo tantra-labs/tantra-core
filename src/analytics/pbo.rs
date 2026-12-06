@@ -21,6 +21,7 @@ pub struct PboConfig {
     /// Number of sub-period slices `S` (even; default `8`).
     pub num_slices: usize,
     /// Maximum acceptable PBO (default `0.50` = 50%).
+    #[serde(with = "crate::decimal_wire")]
     pub max_acceptable_pbo: Decimal,
 }
 
@@ -37,11 +38,15 @@ impl Default for PboConfig {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct PboResult {
     /// Probability of backtest overfitting, `PBO ∈ [0, 1]`.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub pbo: Decimal,
     /// Number of symmetric cross-validation combinations evaluated.
     pub combinations_evaluated: usize,
     /// Median relative rank of the best in-sample model out-of-sample
     /// (`1.0` = always best, `0.0` = always worst).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub median_oos_percentile: Decimal,
     /// Whether PBO stayed below the acceptable threshold.
     pub passed: bool,

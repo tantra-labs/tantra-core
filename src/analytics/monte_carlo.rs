@@ -30,10 +30,13 @@ pub struct MonteCarloConfig {
     /// Deterministic seed so identical inputs replay byte-for-byte.
     pub seed: u64,
     /// Maximum acceptable 95th-percentile worst-case drawdown (default `0.30`).
+    #[serde(with = "crate::decimal_wire")]
     pub max_acceptable_drawdown_95: Decimal,
     /// Drawdown fraction at or above which a path is "ruined" (default `0.50`).
+    #[serde(with = "crate::decimal_wire")]
     pub ruin_drawdown_threshold: Decimal,
     /// Maximum acceptable probability of ruin (default `0.01` = 1%).
+    #[serde(with = "crate::decimal_wire")]
     pub max_prob_ruin: Decimal,
 }
 
@@ -58,14 +61,24 @@ pub struct MonteCarloResult {
     /// Block size used for resampling.
     pub block_size: usize,
     /// Median maximum peak-to-trough drawdown across all simulated paths.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub median_max_drawdown: Decimal,
     /// 95th-percentile worst-case maximum drawdown (drawdown VaR 95%).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub drawdown_95: Decimal,
     /// 99th-percentile worst-case maximum drawdown (drawdown VaR 99%).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub drawdown_99: Decimal,
     /// Probability of a simulated path ending below its starting equity.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub prob_loss: Decimal,
     /// Probability of a path hitting or breaching the ruin drawdown threshold.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
     pub prob_ruin: Decimal,
     /// Whether the strategy passed the tail-risk gate.
     pub passed: bool,
