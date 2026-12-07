@@ -72,7 +72,7 @@ pub use analytics::{
 pub use calendar::{SessionKind, SessionWindow, TradingCalendar};
 pub use cashflow::{
     CashFlowEvent, CashFlowKind, CashFlowSchedule, CashFlowScheduleParts, ContributionCadence,
-    MAX_INSTALLMENTS, MAX_ROLL_FORWARD_DAYS,
+    ContributionSizing, MAX_INSTALLMENTS, MAX_ROLL_FORWARD_DAYS,
 };
 pub use chart_pattern::{
     ChartPattern, MAX_PATTERN_QUALITY, PatternKind, PatternPivot, PatternStage,
@@ -212,6 +212,9 @@ pub use wire::{TraceContext, WireEnvelope};
 /// candidate `validation`/`marginal_risk_contribution`, cash-flow `path`/`twrr`/
 /// `benchmark_xirr`, and options lot/SPAN/exposure margin split.
 ///
+/// v18: cash-flow schedule basket-lot sizing (`ContributionSizing`), extended
+/// cadences, installment/contribution-end caps, `rebalance_after_sip` (gap 0014).
+///
 /// # Bump policy
 ///
 /// Bump on ANY wire-visible change (new field, new variant, new type, ...).
@@ -220,7 +223,7 @@ pub use wire::{TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 17;
+pub const SCHEMA_VERSION: u32 = 18;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

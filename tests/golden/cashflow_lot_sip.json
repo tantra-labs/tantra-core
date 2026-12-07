@@ -1,0 +1,10 @@
+{
+  "initial_capital": {"amount": "100000", "currency": "Inr"},
+  "sizing": {"kind": "basket_lots", "lots": 2},
+  "cadence": {"kind": "every_n_months", "months": 2, "day": 5},
+  "installments": 12,
+  "start_date_ist": "2026-12-01",
+  "max_installments": 6,
+  "contribution_end_date": "2027-12-31",
+  "rebalance_after_sip": true
+}

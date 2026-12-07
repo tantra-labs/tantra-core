@@ -27,6 +27,7 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<ClientOrderId>();
     generator.subschema_for::<ConnectorState>();
     generator.subschema_for::<ContributionCadence>();
+    generator.subschema_for::<ContributionSizing>();
     generator.subschema_for::<CostStressResult>();
     generator.subschema_for::<CountryCode>();
     generator.subschema_for::<Currency>();

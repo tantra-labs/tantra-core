@@ -425,6 +425,13 @@
         "cadence": {
           "$ref": "#/definitions/ContributionCadence"
         },
+        "contribution_end_date": {
+          "format": "date",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "initial_capital": {
           "$ref": "#/definitions/Money"
         },
@@ -433,8 +440,29 @@
           "minimum": 0.0,
           "type": "integer"
         },
+        "max_installments": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "periodic_amount": {
           "$ref": "#/definitions/Money"
+        },
+        "rebalance_after_sip": {
+          "type": "boolean"
+        },
+        "sizing": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ContributionSizing"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "start_date_ist": {
           "format": "date",
@@ -445,7 +473,6 @@
         "cadence",
         "initial_capital",
         "installments",
-        "periodic_amount",
         "start_date_ist"
       ],
       "type": "object"
@@ -720,6 +747,131 @@
           },
           "required": [
             "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Every `weeks` weeks from the start date (`weeks >= 1`).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "every_n_weeks"
+              ],
+              "type": "string"
+            },
+            "weeks": {
+              "description": "Week step, `>= 1`.",
+              "format": "uint8",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "weeks"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Every `months` months on IST day `day` (`months >= 1`, `day` in `1..=28`).",
+          "properties": {
+            "day": {
+              "description": "Day of month, `1..=28`.",
+              "format": "uint8",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "every_n_months"
+              ],
+              "type": "string"
+            },
+            "months": {
+              "description": "Month step, `>= 1`.",
+              "format": "uint8",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "day",
+            "kind",
+            "months"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Every `days` calendar days from the start date (`days >= 1`).",
+          "properties": {
+            "days": {
+              "description": "Day step, `>= 1`.",
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "every_n_days"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "days",
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ContributionSizing": {
+      "description": "How each periodic installment is sized.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "A fixed monetary amount per installment.",
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Money",
+              "description": "Positive amount per installment."
+            },
+            "kind": {
+              "enum": [
+                "fixed_amount"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "amount",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "`lots * basket_cost` per installment, priced by the caller at each scheduled session. `lots == 0` is a cashless rebalance.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "basket_lots"
+              ],
+              "type": "string"
+            },
+            "lots": {
+              "description": "Number of whole-basket lots.",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "lots"
           ],
           "type": "object"
         }
@@ -8441,6 +8593,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 17,
+  "schema_version": 18,
   "title": "tantra-core wire schema"
 }
