@@ -7,7 +7,10 @@
 //!
 //! Use with `#[serde(with = "crate::decimal_wire")]`,
 //! `#[serde(with = "crate::decimal_wire::option")]` or
-//! `#[serde(with = "crate::decimal_wire::vec")]`.
+//! `#[serde(with = "crate::decimal_wire::vec")]`. Nested shapes: `pair`
+//! (`(Decimal, Decimal)`), `btree_map_string` (`BTreeMap<String, Decimal>`) and
+//! `triple_vec` (`Vec<(A, B, Decimal)>`). Their JSON shape is unchanged
+//! (arrays / objects) except decimals become canonical strings.
 
 use rust_decimal::Decimal;
 use serde::de::{self, Deserializer, Visitor};
@@ -185,5 +188,106 @@ pub mod vec {
     pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<Decimal>, D::Error> {
         let v: Vec<Wrap> = Vec::deserialize(d)?;
         Ok(v.into_iter().map(|w| w.0).collect())
+    }
+}
+
+/// Deserialisation wrapper that applies the canonical decimal visitor.
+#[derive(Clone, Copy)]
+struct Wire(Decimal);
+
+impl<'de> serde::Deserialize<'de> for Wire {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        d.deserialize_any(DecimalVisitor).map(Wire)
+    }
+}
+
+/// Serialisation wrapper emitting the canonical decimal string.
+struct WireRef<'a>(&'a Decimal);
+
+impl serde::Serialize for WireRef<'_> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        serialize(self.0, s)
+    }
+}
+
+/// `(Decimal, Decimal)` variant, serialised as a 2-element array.
+pub mod pair {
+    use super::{Decimal, Wire, WireRef};
+    use serde::de::{Deserialize, Deserializer};
+    use serde::ser::{Serialize, Serializer};
+
+    /// # Errors
+    /// Propagates serializer errors.
+    pub fn serialize<S: Serializer>(p: &(Decimal, Decimal), s: S) -> Result<S::Ok, S::Error> {
+        (WireRef(&p.0), WireRef(&p.1)).serialize(s)
+    }
+
+    /// # Errors
+    /// Fails on floats, unparsable text or wrong arity.
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<(Decimal, Decimal), D::Error> {
+        let (a, b) = <(Wire, Wire)>::deserialize(d)?;
+        Ok((a.0, b.0))
+    }
+}
+
+/// `BTreeMap<String, Decimal>` variant, serialised as an object.
+pub mod btree_map_string {
+    use super::{Decimal, Wire, WireRef};
+    use serde::de::{Deserialize, Deserializer};
+    use serde::ser::{SerializeMap, Serializer};
+    use std::collections::BTreeMap;
+
+    /// # Errors
+    /// Propagates serializer errors.
+    pub fn serialize<S: Serializer>(
+        m: &BTreeMap<String, Decimal>,
+        s: S,
+    ) -> Result<S::Ok, S::Error> {
+        let mut map = s.serialize_map(Some(m.len()))?;
+        for (k, v) in m {
+            map.serialize_entry(k, &WireRef(v))?;
+        }
+        map.end()
+    }
+
+    /// # Errors
+    /// Fails on floats or unparsable text.
+    pub fn deserialize<'de, D: Deserializer<'de>>(
+        d: D,
+    ) -> Result<BTreeMap<String, Decimal>, D::Error> {
+        let m: BTreeMap<String, Wire> = BTreeMap::deserialize(d)?;
+        Ok(m.into_iter().map(|(k, v)| (k, v.0)).collect())
+    }
+}
+
+/// `Vec<(A, B, Decimal)>` variant, serialised as an array of 3-element arrays.
+pub mod triple_vec {
+    use super::{Decimal, Wire, WireRef};
+    use serde::de::{Deserialize, Deserializer};
+    use serde::ser::{Serialize, SerializeSeq, Serializer};
+
+    /// # Errors
+    /// Propagates serializer errors.
+    pub fn serialize<A: Serialize, B: Serialize, S: Serializer>(
+        v: &[(A, B, Decimal)],
+        s: S,
+    ) -> Result<S::Ok, S::Error> {
+        let mut seq = s.serialize_seq(Some(v.len()))?;
+        for (a, b, d) in v {
+            seq.serialize_element(&(a, b, WireRef(d)))?;
+        }
+        seq.end()
+    }
+
+    /// # Errors
+    /// Fails on floats, unparsable text or wrong arity.
+    pub fn deserialize<'de, A, B, D>(d: D) -> Result<Vec<(A, B, Decimal)>, D::Error>
+    where
+        A: Deserialize<'de>,
+        B: Deserialize<'de>,
+        D: Deserializer<'de>,
+    {
+        let v: Vec<(A, B, Wire)> = Vec::deserialize(d)?;
+        Ok(v.into_iter().map(|(a, b, w)| (a, b, w.0)).collect())
     }
 }

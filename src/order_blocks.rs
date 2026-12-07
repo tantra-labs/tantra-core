@@ -21,6 +21,8 @@ pub struct OrderBlock {
     /// Which side the block faces (support vs resistance).
     pub side: LevelSide,
     /// Price zone `(low, high)` with `low <= high`.
+    #[serde(with = "crate::decimal_wire::pair")]
+    #[schemars(with = "(Decimal, Decimal)")]
     pub zone: (Decimal, Decimal),
 }
 

@@ -915,6 +915,8 @@ pub struct ScreenerRow {
     /// The matching instrument.
     pub instrument: InstrumentId,
     /// Metric name → value, for every metric the request asked about.
+    #[serde(with = "crate::decimal_wire::btree_map_string")]
+    #[schemars(with = "BTreeMap<String, Decimal>")]
     pub metrics: BTreeMap<String, Decimal>,
 }
 

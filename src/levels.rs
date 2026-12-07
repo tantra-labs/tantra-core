@@ -74,6 +74,8 @@ pub struct Level {
     pub side: LevelSide,
     /// Price band `(low, high)` with `low <= high`; a degenerate band
     /// (`low == high`) denotes an exact strike/level.
+    #[serde(with = "crate::decimal_wire::pair")]
+    #[schemars(with = "(Decimal, Decimal)")]
     pub band: (Decimal, Decimal),
     /// Confluence score in `0..=4` (how many independent signals agree).
     pub score: u8,

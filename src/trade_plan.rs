@@ -454,6 +454,8 @@ pub struct PlannerInputs {
     pub day_high: Option<Price>,
     /// Latest moving-average values `(kind, period, value)`, consumed by
     /// close-based trailing rules in the trade manager slice.
+    #[serde(with = "crate::decimal_wire::triple_vec")]
+    #[schemars(with = "Vec<(MaKind, u32, Decimal)>")]
     pub ma_values: Vec<(MaKind, u32, Decimal)>,
     /// 20-day average daily volume, for liquidity caps.
     #[serde(default, skip_serializing_if = "Option::is_none")]

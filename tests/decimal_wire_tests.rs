@@ -141,3 +141,88 @@ proptest! {
         prop_assert_eq!(ser(a), ser(b));
     }
 }
+
+// ---- nested shapes (gap 0010 item 2) ----
+
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+struct Pair {
+    #[serde(with = "tantra_core::decimal_wire::pair")]
+    p: (Decimal, Decimal),
+}
+
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+struct Map {
+    #[serde(with = "tantra_core::decimal_wire::btree_map_string")]
+    m: std::collections::BTreeMap<String, Decimal>,
+}
+
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+struct Triples {
+    #[serde(with = "tantra_core::decimal_wire::triple_vec")]
+    t: Vec<(String, u32, Decimal)>,
+}
+
+fn d(s: &str) -> Decimal {
+    Decimal::from_str(s).unwrap()
+}
+
+#[test]
+fn pair_golden_round_trip_and_rejects_float() {
+    let v = Pair {
+        p: (d("1.50"), d("2.0")),
+    };
+    let j = serde_json::to_string(&v).unwrap();
+    assert_eq!(j, r#"{"p":["1.5","2"]}"#);
+    let back: Pair = serde_json::from_str(&j).unwrap();
+    assert_eq!(back.p, (d("1.5"), d("2")));
+    assert!(serde_json::from_str::<Pair>(r#"{"p":[1.5,"2"]}"#).is_err());
+    assert!(serde_json::from_str::<Pair>(r#"{"p":["1"]}"#).is_err());
+}
+
+#[test]
+fn btree_map_golden_round_trip_and_rejects_float() {
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("rsi".to_string(), d("55.50"));
+    m.insert("vol".to_string(), d("1E+2"));
+    let j = serde_json::to_string(&Map { m }).unwrap();
+    assert_eq!(j, r#"{"m":{"rsi":"55.5","vol":"100"}}"#);
+    let back: Map = serde_json::from_str(&j).unwrap();
+    assert_eq!(back.m["rsi"], d("55.5"));
+    assert!(serde_json::from_str::<Map>(r#"{"m":{"a":1.5}}"#).is_err());
+}
+
+#[test]
+fn triple_vec_golden_round_trip_and_rejects_float() {
+    let v = Triples {
+        t: vec![("ema".to_string(), 20, d("101.250"))],
+    };
+    let j = serde_json::to_string(&v).unwrap();
+    assert_eq!(j, r#"{"t":[["ema",20,"101.25"]]}"#);
+    let back: Triples = serde_json::from_str(&j).unwrap();
+    assert_eq!(
+        back,
+        Triples {
+            t: vec![("ema".to_string(), 20, d("101.25"))]
+        }
+    );
+    assert!(serde_json::from_str::<Triples>(r#"{"t":[["ema",20,1.5]]}"#).is_err());
+}
+
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+struct MaTriples {
+    #[serde(with = "tantra_core::decimal_wire::triple_vec")]
+    t: Vec<(MaKind, u32, Decimal)>,
+}
+
+#[test]
+fn triple_vec_with_ma_kind() {
+    let v = MaTriples {
+        t: vec![(MaKind::Ema, 20, d("1.50"))],
+    };
+    let j = serde_json::to_string(&v).unwrap();
+    assert_eq!(j, r#"{"t":[["ema",20,"1.5"]]}"#);
+    assert_eq!(
+        serde_json::from_str::<MaTriples>(&j).unwrap().t[0].2,
+        d("1.5")
+    );
+}
