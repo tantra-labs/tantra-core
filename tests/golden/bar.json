@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "description": "Canonical Bar wire vector (tantra-core gap 0009). timestamp is the bar OPEN time, half-open [timestamp, timestamp+interval).",
+  "valid": [
+    {"instrument": {"exchange": "NSE", "symbol": "RELIANCE"}, "interval": "m5", "open": "2450.5", "high": "2455", "low": "2449.25", "close": "2453.75", "volume": "12000", "timestamp": "2026-01-05T03:45:00Z"}
+  ],
+  "invalid": {
+    "high_below_open": {"high": "2450", "low": "2449.25", "open": "2450.5", "close": "2449.5", "volume": "1"},
+    "low_above_close": {"high": "2455", "low": "2450", "open": "2452", "close": "2449", "volume": "1"},
+    "high_below_low": {"high": "10", "low": "20", "open": "15", "close": "15", "volume": "1"},
+    "negative_volume": {"high": "2455", "low": "2449", "open": "2452", "close": "2450", "volume": "-1"}
+  }
+}

@@ -64,7 +64,7 @@
       ]
     },
     "Bar": {
-      "description": "Standard OHLCV bar / candle.",
+      "description": "Standard OHLCV bar / candle.\n\nInvariants (enforced by [`Bar::try_new`] and on deserialization): `high >= max(open, close)`, `low <= min(open, close)`, `high >= low`; `volume` is non-negative by construction of [`Quantity`].",
       "properties": {
         "close": {
           "description": "Bar closing price",
@@ -80,6 +80,10 @@
           "$ref": "#/definitions/InstrumentId",
           "description": "Canonical instrument ID"
         },
+        "interval": {
+          "$ref": "#/definitions/Timeframe",
+          "description": "Bar interval (width of the half-open window starting at `timestamp`)"
+        },
         "low": {
           "description": "Bar low price",
           "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
@@ -91,7 +95,7 @@
           "type": "string"
         },
         "timestamp": {
-          "description": "Bar start or end timestamp (UTC)",
+          "description": "Bar OPEN time, UTC; the bar covers the half-open interval `[timestamp, timestamp + interval)`.",
           "format": "date-time",
           "type": "string"
         },
@@ -105,6 +109,7 @@
         "close",
         "high",
         "instrument",
+        "interval",
         "low",
         "open",
         "timestamp",
@@ -3075,6 +3080,10 @@
               "$ref": "#/definitions/InstrumentId",
               "description": "Canonical instrument ID"
             },
+            "interval": {
+              "$ref": "#/definitions/Timeframe",
+              "description": "Bar interval (width of the half-open window starting at `timestamp`)"
+            },
             "kind": {
               "enum": [
                 "bar"
@@ -3092,7 +3101,7 @@
               "type": "string"
             },
             "timestamp": {
-              "description": "Bar start or end timestamp (UTC)",
+              "description": "Bar OPEN time, UTC; the bar covers the half-open interval `[timestamp, timestamp + interval)`.",
               "format": "date-time",
               "type": "string"
             },
@@ -3106,6 +3115,7 @@
             "close",
             "high",
             "instrument",
+            "interval",
             "kind",
             "low",
             "open",
@@ -8202,6 +8212,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 14,
+  "schema_version": 15,
   "title": "tantra-core wire schema"
 }

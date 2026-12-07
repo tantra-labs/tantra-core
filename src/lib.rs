@@ -86,7 +86,7 @@ pub use dossier::{
     ResearchDossier, ResearchDossierParts, SectorWeight, UseCaseKind, VerificationReceipt,
     VerificationReceiptParts, VerificationStatus,
 };
-pub use error::CoreError;
+pub use error::{BarViolation, CoreError};
 pub use events::{DomainEvent, ExecutionEvent, Reason, ReasonGroup, ReasonPolarity, TradingState};
 pub use ids::{AccountId, AlgoId, ClientOrderId, LotId, TransactionId};
 pub use instrument::{
@@ -215,7 +215,7 @@ pub use wire::{TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 14;
+pub const SCHEMA_VERSION: u32 = 15;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

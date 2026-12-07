@@ -51,6 +51,10 @@ pub enum CoreError {
     #[error("validation failure: {0}")]
     Validation(String),
 
+    /// OHLCV bar violates its price-ordering invariant
+    #[error("invalid bar: {0}")]
+    InvalidBar(BarViolation),
+
     /// Wire payload stamped with a schema version outside the supported window
     #[error("unsupported wire schema version {found} (supported {min}..={max})")]
     UnsupportedSchemaVersion {
@@ -61,4 +65,18 @@ pub enum CoreError {
         /// Newest supported version
         max: u32,
     },
+}
+
+/// Typed reason a [`crate::Bar`] failed validation.
+#[derive(Debug, Clone, Copy, Error, PartialEq, Eq)]
+pub enum BarViolation {
+    /// `high` is below `open` or `close`
+    #[error("high is below open or close")]
+    HighBelowBody,
+    /// `low` is above `open` or `close`
+    #[error("low is above open or close")]
+    LowAboveBody,
+    /// `high` is below `low`
+    #[error("high is below low")]
+    HighBelowLow,
 }

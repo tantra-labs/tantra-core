@@ -42,6 +42,16 @@ fn domain_schema_is_regenerated() {
     );
 }
 
+/// Documented, deliberate breaking-change exemption (tantra-core gap 0009,
+/// root plan 0019 P4.3): `Bar.interval` is newly required in v15, and the
+/// `MarketEvent` bar variant embeds Bar's fields. Only these two definition
+/// paths, and only against snapshots older than v15, are exempt.
+const BAR_INTERVAL_EXEMPT_PREFIXES: &[&str] = &[
+    "definitions/Bar/required: 'interval' is newly required",
+    "definitions/MarketEvent/variants/1:",
+];
+const BAR_INTERVAL_FIRST_VERSION: u32 = 15;
+
 fn snapshot_version(path: &Path) -> Option<u32> {
     let name = path.file_name()?.to_str()?;
     name.strip_prefix('v')?
@@ -74,6 +84,13 @@ fn frozen_snapshots_are_backward_compatible() {
             continue; // legacy hand-written shape
         }
         for v in breaking_changes(&frozen, &current) {
+            if k < BAR_INTERVAL_FIRST_VERSION
+                && BAR_INTERVAL_EXEMPT_PREFIXES
+                    .iter()
+                    .any(|p| v.starts_with(p))
+            {
+                continue;
+            }
             violations.push(format!("v{k}: {v}"));
         }
     }
