@@ -1,0 +1,74 @@
+{
+  "dossier_id": "00000000-0000-4000-8000-000000000001",
+  "use_case": "capital_deployment",
+  "question": "Where should I deploy 100000 INR?",
+  "summary": "Add RELIANCE at 5 percent.",
+  "portfolio_impact": {
+    "total_equity_before": {"amount": "1000000", "currency": "Inr"},
+    "total_equity_after": {"amount": "1000000", "currency": "Inr"},
+    "hhi_before": "0.25", "hhi_after": "0.26",
+    "effective_n_before": "4", "effective_n_after": "3.85",
+    "max_single_weight_before": "0.4", "max_single_weight_after": "0.4",
+    "sector_weights_before": [],
+    "sector_weights_after": [],
+    "instrument_weights_before": [
+      {"instrument": {"exchange": "NSE", "symbol": "TCS"}, "weight": "0.4"}
+    ],
+    "instrument_weights_after": [
+      {"instrument": {"exchange": "NSE", "symbol": "TCS"}, "weight": "0.36"},
+      {"instrument": {"exchange": "NSE", "symbol": "RELIANCE"}, "weight": "0.05"}
+    ],
+    "marginal_correlations": [],
+    "single_point_accumulation_flags": []
+  },
+  "cash_flow": {
+    "schedule": {
+      "initial_capital": {"amount": "0", "currency": "Inr"},
+      "periodic_amount": {"amount": "10000", "currency": "Inr"},
+      "cadence": {"kind": "monthly_ist_day", "day": 1},
+      "installments": 24,
+      "start_date_ist": "2026-12-01"
+    },
+    "total_contributed": {"amount": "240000", "currency": "Inr"},
+    "path": [
+      {
+        "date_ist": "2026-12-01",
+        "contributed": {"amount": "10000", "currency": "Inr"},
+        "value_p10": {"amount": "9900", "currency": "Inr"},
+        "value_p50": {"amount": "10000", "currency": "Inr"},
+        "value_p90": {"amount": "10100", "currency": "Inr"},
+        "residual_cash": {"amount": "50", "currency": "Inr"},
+        "sleeve_weights": [
+          {"instrument": {"exchange": "NSE", "symbol": "TCS"}, "weight": "1"}
+        ]
+      },
+      {
+        "date_ist": "2027-01-01",
+        "contributed": {"amount": "20000", "currency": "Inr"}
+      }
+    ],
+    "twrr": "0.12",
+    "benchmark_xirr": "0.1"
+  },
+  "candidates": [
+    {
+      "plan": "__PLAN__",
+      "rationale": "Momentum breakout",
+      "target_weight": "0.05",
+      "validation": {
+        "dsr": null, "pbo": null, "walk_forward": null, "holdout": null,
+        "monte_carlo": null, "cost_stress": null,
+        "passed": true, "warnings": []
+      },
+      "marginal_risk_contribution": "0.031"
+    }
+  ],
+  "receipt": {
+    "receipt_id": "00000000-0000-4000-8000-000000000002",
+    "lakehouse_commit_sha": "abcdef1234567",
+    "as_of_ist": "2026-11-27T15:30:00+05:30",
+    "backtest_run_ids": ["bt-001"],
+    "fee_schedule_id": "zerodha-2026-10",
+    "status": "verified"
+  }
+}

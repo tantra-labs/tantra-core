@@ -165,6 +165,21 @@ pub struct OptionsCapitalCheckParts {
     pub theta_per_day: Money,
     /// Verdict.
     pub verdict: SuitabilityVerdict,
+    /// Contract lot size (gap 0013).
+    #[serde(default)]
+    pub lot_size: Option<u32>,
+    /// Cost of one lot.
+    #[serde(default)]
+    pub lot_cost: Option<Money>,
+    /// SPAN margin component.
+    #[serde(default)]
+    pub span_margin: Option<Money>,
+    /// Exposure margin component.
+    #[serde(default)]
+    pub exposure_margin: Option<Money>,
+    /// Margin benefit from spread hedging.
+    #[serde(default)]
+    pub spread_hedge_benefit: Option<Money>,
 }
 
 /// Validated capital-suitability check for an options candidate.
@@ -189,6 +204,16 @@ pub struct OptionsCapitalCheck {
     iv_expected_move_1sigma_pct: Decimal,
     theta_per_day: Money,
     verdict: SuitabilityVerdict,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    lot_size: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    lot_cost: Option<Money>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    span_margin: Option<Money>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    exposure_margin: Option<Money>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    spread_hedge_benefit: Option<Money>,
 }
 
 impl TryFrom<OptionsCapitalCheckParts> for OptionsCapitalCheck {
@@ -227,6 +252,25 @@ impl OptionsCapitalCheck {
                 });
             }
         }
+        for (name, m) in [
+            ("lot_cost", parts.lot_cost),
+            ("span_margin", parts.span_margin),
+            ("exposure_margin", parts.exposure_margin),
+            ("spread_hedge_benefit", parts.spread_hedge_benefit),
+        ] {
+            if let Some(m) = m {
+                if m.currency() != cur {
+                    return Err(CoreError::CurrencyMismatch {
+                        left: cur,
+                        right: m.currency(),
+                    });
+                }
+                non_negative(name, m.amount())?;
+            }
+        }
+        if parts.lot_size == Some(0) {
+            return Err(CoreError::Validation("lot_size must be >= 1".into()));
+        }
         non_negative("available_capital", parts.available_capital.amount())?;
         non_negative(
             "required_premium_or_margin",
@@ -261,7 +305,33 @@ impl OptionsCapitalCheck {
             iv_expected_move_1sigma_pct: parts.iv_expected_move_1sigma_pct,
             theta_per_day: parts.theta_per_day,
             verdict: parts.verdict,
+            lot_size: parts.lot_size,
+            lot_cost: parts.lot_cost,
+            span_margin: parts.span_margin,
+            exposure_margin: parts.exposure_margin,
+            spread_hedge_benefit: parts.spread_hedge_benefit,
         })
+    }
+
+    /// Contract lot size.
+    pub fn lot_size(&self) -> Option<u32> {
+        self.lot_size
+    }
+    /// Cost of one lot.
+    pub fn lot_cost(&self) -> Option<Money> {
+        self.lot_cost
+    }
+    /// SPAN margin component.
+    pub fn span_margin(&self) -> Option<Money> {
+        self.span_margin
+    }
+    /// Exposure margin component.
+    pub fn exposure_margin(&self) -> Option<Money> {
+        self.exposure_margin
+    }
+    /// Spread hedge margin benefit.
+    pub fn spread_hedge_benefit(&self) -> Option<Money> {
+        self.spread_hedge_benefit
     }
 
     /// Available capital.

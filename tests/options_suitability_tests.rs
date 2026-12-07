@@ -32,6 +32,11 @@ fn parts(required: i64, verdict: SuitabilityVerdict) -> OptionsCapitalCheckParts
         iv_expected_move_1sigma_pct: Decimal::new(25, 1),
         theta_per_day: inr(-45),
         verdict,
+        lot_size: None,
+        lot_cost: None,
+        span_margin: None,
+        exposure_margin: None,
+        spread_hedge_benefit: None,
     }
 }
 

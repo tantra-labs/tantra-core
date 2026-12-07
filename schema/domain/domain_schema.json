@@ -259,6 +259,13 @@
           ],
           "description": "Estimated round-trip fees."
         },
+        "marginal_risk_contribution": {
+          "description": "Marginal (Euler) risk contribution (gap 0013).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "payoff": {
           "anyOf": [
             {
@@ -284,6 +291,17 @@
             "string",
             "null"
           ]
+        },
+        "validation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ValidationBlock"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Per-candidate statistical validation (gap 0013)."
         }
       },
       "required": [
@@ -347,11 +365,23 @@
       "additionalProperties": false,
       "description": "Summary of a projected recurring-contribution plan.",
       "properties": {
+        "benchmark_xirr": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "max_drawdown_pct": {
           "type": [
             "string",
             "null"
           ]
+        },
+        "path": {
+          "items": {
+            "$ref": "#/definitions/ProjectionPoint"
+          },
+          "type": "array"
         },
         "projected_terminal_value": {
           "anyOf": [
@@ -368,6 +398,12 @@
         },
         "total_contributed": {
           "$ref": "#/definitions/Money"
+        },
+        "twrr": {
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "xirr": {
           "type": [
@@ -2574,6 +2610,25 @@
         }
       ]
     },
+    "InstrumentWeight": {
+      "additionalProperties": false,
+      "description": "Weight of one instrument in a portfolio (gap 0013).",
+      "properties": {
+        "instrument": {
+          "$ref": "#/definitions/InstrumentId",
+          "description": "Instrument."
+        },
+        "weight": {
+          "description": "Weight in `[0, 1]`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "instrument",
+        "weight"
+      ],
+      "type": "object"
+    },
     "Level": {
       "description": "A single level on the intraday map.",
       "properties": {
@@ -3575,11 +3630,39 @@
         "breakeven_move_pct": {
           "type": "string"
         },
+        "exposure_margin": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "fee_drag_bps": {
           "type": "string"
         },
         "iv_expected_move_1sigma_pct": {
           "type": "string"
+        },
+        "lot_cost": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lot_size": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "max_loss": {
           "$ref": "#/definitions/Money"
@@ -3592,6 +3675,26 @@
         },
         "round_trip_fees": {
           "$ref": "#/definitions/Money"
+        },
+        "span_margin": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spread_hedge_benefit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Money"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "theta_per_day": {
           "$ref": "#/definitions/Money"
@@ -4927,6 +5030,18 @@
         "hhi_before": {
           "type": "string"
         },
+        "instrument_weights_after": {
+          "items": {
+            "$ref": "#/definitions/InstrumentWeight"
+          },
+          "type": "array"
+        },
+        "instrument_weights_before": {
+          "items": {
+            "$ref": "#/definitions/InstrumentWeight"
+          },
+          "type": "array"
+        },
         "marginal_correlations": {
           "default": [],
           "items": {
@@ -5479,6 +5594,77 @@
           "type": "string"
         }
       ]
+    },
+    "ProjectionPoint": {
+      "additionalProperties": false,
+      "description": "One period of a projected cash-flow path (gap 0013).",
+      "properties": {
+        "contributed": {
+          "$ref": "#/definitions/Money",
+          "description": "Cumulative contributed amount at this date."
+        },
+        "date_ist": {
+          "description": "Period date (IST calendar date).",
+          "format": "date",
+          "type": "string"
+        },
+        "residual_cash": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Carry-forward residual cash (unallocated remainder)."
+        },
+        "sleeve_weights": {
+          "description": "Sleeve (instrument) weights at this period.",
+          "items": {
+            "$ref": "#/definitions/InstrumentWeight"
+          },
+          "type": "array"
+        },
+        "value_p10": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Bootstrap 10th-percentile portfolio value."
+        },
+        "value_p50": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Bootstrap median portfolio value."
+        },
+        "value_p90": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Bootstrap 90th-percentile portfolio value."
+        }
+      },
+      "required": [
+        "contributed",
+        "date_ist"
+      ],
+      "type": "object"
     },
     "Reason": {
       "description": "A single structured reason attached to a decision or refusal, for audit trails and diagnostics.",
@@ -8255,6 +8441,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 16,
+  "schema_version": 17,
   "title": "tantra-core wire schema"
 }

@@ -126,6 +126,8 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<ScreenerScanResponse>();
     generator.subschema_for::<Sector>();
     generator.subschema_for::<SectorWeight>();
+    generator.subschema_for::<InstrumentWeight>();
+    generator.subschema_for::<ProjectionPoint>();
     generator.subschema_for::<SessionWindow>();
     generator.subschema_for::<Signal>();
     generator.subschema_for::<SignalDirection>();

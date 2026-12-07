@@ -81,10 +81,10 @@ pub use classification::{IndexId, Industry, MarketCapBucket, Sector};
 pub use decision::Decision;
 pub use dossier::{
     AccumulationFlag, AccumulationKind, CandidateTradeSpec, CashFlowProjectionSummary,
-    CashFlowProjectionSummaryParts, DossierId, MarginalCorrelation, PayoffCurveSpec,
-    PayoffCurveSpecParts, PayoffPoint, PortfolioImpactDelta, PortfolioImpactDeltaParts,
-    ResearchDossier, ResearchDossierParts, SectorWeight, UseCaseKind, VerificationReceipt,
-    VerificationReceiptParts, VerificationStatus,
+    CashFlowProjectionSummaryParts, DossierId, InstrumentWeight, MarginalCorrelation,
+    PayoffCurveSpec, PayoffCurveSpecParts, PayoffPoint, PortfolioImpactDelta,
+    PortfolioImpactDeltaParts, ProjectionPoint, ResearchDossier, ResearchDossierParts,
+    SectorWeight, UseCaseKind, VerificationReceipt, VerificationReceiptParts, VerificationStatus,
 };
 pub use error::{BarViolation, CoreError, SessionViolation};
 pub use events::{DomainEvent, ExecutionEvent, Reason, ReasonGroup, ReasonPolarity, TradingState};
@@ -207,6 +207,11 @@ pub use wire::{TraceContext, WireEnvelope};
 /// v14: registered `Product`, `TaxLot`, `MatchedLot` and `PositionRecord` in
 /// the generated wire schema (additive; they already derived `JsonSchema`).
 ///
+/// v17: additive optional dossier display fields (gap 0013):
+/// `InstrumentWeight`, `ProjectionPoint`, per-instrument impact weights,
+/// candidate `validation`/`marginal_risk_contribution`, cash-flow `path`/`twrr`/
+/// `benchmark_xirr`, and options lot/SPAN/exposure margin split.
+///
 /// # Bump policy
 ///
 /// Bump on ANY wire-visible change (new field, new variant, new type, ...).
@@ -215,7 +220,7 @@ pub use wire::{TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 16;
+pub const SCHEMA_VERSION: u32 = 17;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

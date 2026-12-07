@@ -23,11 +23,12 @@ show "not in dossier" for the rest:
 
 Plan 0007 froze the v12 dossier around verification and gating, not display.
 
-## How to close it
+## Done (SCHEMA_VERSION 17)
 
-Add optional fields (`#[serde(default)]`, so v12 dossiers still parse) in a v13 schema:
-`instrument_weights_before/after`, `CandidateTradeSpec::{validation, marginal_risk_contribution}`,
-`CashFlowProjectionSummary::path: Vec<ProjectionPoint { date_ist, contributed, value_p10,
-value_p50, value_p90, residual_cash }>` plus `twrr` and `benchmark_xirr`, and
-`OptionsCapitalCheck::{lot_size, lot_cost, span_margin, exposure_margin}`. Freeze goldens, then
-have the agent producers fill them and drop the web placeholders.
+All four groups landed as optional, serde-defaulted fields (v12 dossiers still parse): `InstrumentWeight` + `instrument_weights_before/after`; `CandidateTradeSpec::{validation, marginal_risk_contribution}`; `ProjectionPoint` + `CashFlowProjectionSummary::{path, twrr, benchmark_xirr}`; `OptionsCapitalCheck::{lot_size, lot_cost, span_margin, exposure_margin, spread_hedge_benefit}`. Tests: `tests/dossier_display_tests.rs`, golden `tests/golden/dossier_display_fields.json`.
+
+## Remaining
+
+1. Agent producers fill the new fields; `tantra-ui-web` drops its "not in dossier" placeholders (gap 0088).
+2. `tantra-risk/src/options_suitability_gate.rs:334` builds `OptionsCapitalCheckParts` by literal and needs the five new fields (`None`) when risk bumps its core pin.
+3. Close this gap once 1 lands.

@@ -7,7 +7,7 @@
 
 use std::fmt;
 
-use chrono::{DateTime, FixedOffset};
+use chrono::{DateTime, FixedOffset, NaiveDate};
 use rust_decimal::Decimal;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -278,6 +278,18 @@ pub struct SectorWeight {
     pub weight: Decimal,
 }
 
+/// Weight of one instrument in a portfolio (gap 0013).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct InstrumentWeight {
+    /// Instrument.
+    pub instrument: InstrumentId,
+    /// Weight in `[0, 1]`.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
+    pub weight: Decimal,
+}
+
 /// Correlation of a candidate instrument with the existing portfolio.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -354,6 +366,12 @@ pub struct PortfolioImpactDeltaParts {
     /// Sector weights after.
     #[serde(default)]
     pub sector_weights_after: Vec<SectorWeight>,
+    /// Per-instrument weights before (display; gap 0013).
+    #[serde(default)]
+    pub instrument_weights_before: Vec<InstrumentWeight>,
+    /// Per-instrument weights after (display; gap 0013).
+    #[serde(default)]
+    pub instrument_weights_after: Vec<InstrumentWeight>,
     /// Marginal correlations of candidates.
     #[serde(default)]
     pub marginal_correlations: Vec<MarginalCorrelation>,
@@ -390,6 +408,10 @@ pub struct PortfolioImpactDelta {
     sector_weights_before: Vec<SectorWeight>,
     #[serde(default)]
     sector_weights_after: Vec<SectorWeight>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    instrument_weights_before: Vec<InstrumentWeight>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    instrument_weights_after: Vec<InstrumentWeight>,
     #[serde(default)]
     marginal_correlations: Vec<MarginalCorrelation>,
     #[serde(default)]
@@ -408,6 +430,16 @@ fn check_sectors(name: &str, list: &[SectorWeight]) -> Result<(), CoreError> {
         in_unit(name, sw.weight)?;
         if list[..i].iter().any(|o| o.sector == sw.sector) {
             return Err(invalid(format!("{name} contains a duplicate sector")));
+        }
+    }
+    Ok(())
+}
+
+fn check_instrument_weights(name: &str, list: &[InstrumentWeight]) -> Result<(), CoreError> {
+    for (i, iw) in list.iter().enumerate() {
+        in_unit(name, iw.weight)?;
+        if list[..i].iter().any(|o| o.instrument == iw.instrument) {
+            return Err(invalid(format!("{name} contains a duplicate instrument")));
         }
     }
     Ok(())
@@ -440,6 +472,8 @@ impl PortfolioImpactDelta {
         }
         check_sectors("sector_weights_before", &p.sector_weights_before)?;
         check_sectors("sector_weights_after", &p.sector_weights_after)?;
+        check_instrument_weights("instrument_weights_before", &p.instrument_weights_before)?;
+        check_instrument_weights("instrument_weights_after", &p.instrument_weights_after)?;
         for c in &p.marginal_correlations {
             if c.correlation < -Decimal::ONE || c.correlation > Decimal::ONE {
                 return Err(invalid("correlation must be in [-1, 1]"));
@@ -463,6 +497,8 @@ impl PortfolioImpactDelta {
             max_single_weight_after: p.max_single_weight_after,
             sector_weights_before: p.sector_weights_before,
             sector_weights_after: p.sector_weights_after,
+            instrument_weights_before: p.instrument_weights_before,
+            instrument_weights_after: p.instrument_weights_after,
             marginal_correlations: p.marginal_correlations,
             single_point_accumulation_flags: p.single_point_accumulation_flags,
         })
@@ -507,6 +543,14 @@ impl PortfolioImpactDelta {
     /// Sector weights after.
     pub fn sector_weights_after(&self) -> &[SectorWeight] {
         &self.sector_weights_after
+    }
+    /// Per-instrument weights before.
+    pub fn instrument_weights_before(&self) -> &[InstrumentWeight] {
+        &self.instrument_weights_before
+    }
+    /// Per-instrument weights after.
+    pub fn instrument_weights_after(&self) -> &[InstrumentWeight] {
+        &self.instrument_weights_after
     }
     /// Marginal correlations.
     pub fn marginal_correlations(&self) -> &[MarginalCorrelation] {
@@ -638,6 +682,62 @@ impl PayoffCurveSpec {
     }
 }
 
+/// One period of a projected cash-flow path (gap 0013).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectionPoint {
+    /// Period date (IST calendar date).
+    pub date_ist: NaiveDate,
+    /// Cumulative contributed amount at this date.
+    pub contributed: Money,
+    /// Bootstrap 10th-percentile portfolio value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value_p10: Option<Money>,
+    /// Bootstrap median portfolio value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value_p50: Option<Money>,
+    /// Bootstrap 90th-percentile portfolio value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value_p90: Option<Money>,
+    /// Carry-forward residual cash (unallocated remainder).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub residual_cash: Option<Money>,
+    /// Sleeve (instrument) weights at this period.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sleeve_weights: Vec<InstrumentWeight>,
+}
+
+fn check_point(cur: crate::types::Currency, pt: &ProjectionPoint) -> Result<(), CoreError> {
+    for m in std::iter::once(pt.contributed)
+        .chain(pt.value_p10)
+        .chain(pt.value_p50)
+        .chain(pt.value_p90)
+        .chain(pt.residual_cash)
+    {
+        if m.currency() != cur {
+            return Err(CoreError::CurrencyMismatch {
+                left: cur,
+                right: m.currency(),
+            });
+        }
+    }
+    if pt.contributed.amount() < Decimal::ZERO
+        || pt.residual_cash.is_some_and(|m| m.amount() < Decimal::ZERO)
+    {
+        return Err(invalid(
+            "projection contributed and residual_cash must be >= 0",
+        ));
+    }
+    let q = [pt.value_p10, pt.value_p50, pt.value_p90];
+    let present: Vec<Decimal> = q.iter().flatten().map(|m| m.amount()).collect();
+    if present.windows(2).any(|w| w[0] > w[1]) {
+        return Err(invalid(
+            "projection percentiles must satisfy p10 <= p50 <= p90",
+        ));
+    }
+    check_instrument_weights("sleeve_weights", &pt.sleeve_weights)
+}
+
 /// Unvalidated input for [`CashFlowProjectionSummary`].
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -657,6 +757,17 @@ pub struct CashFlowProjectionSummaryParts {
     #[serde(default)]
     #[serde(with = "crate::decimal_wire::option")]
     pub max_drawdown_pct: Option<Decimal>,
+    /// Per-period projection path (strictly ascending dates; gap 0013).
+    #[serde(default)]
+    pub path: Vec<ProjectionPoint>,
+    /// Time-weighted rate of return, if computed.
+    #[serde(default)]
+    #[serde(with = "crate::decimal_wire::option")]
+    pub twrr: Option<Decimal>,
+    /// Benchmark XIRR over the same cash flows, if computed.
+    #[serde(default)]
+    #[serde(with = "crate::decimal_wire::option")]
+    pub benchmark_xirr: Option<Decimal>,
 }
 
 /// Summary of a projected recurring-contribution plan.
@@ -675,6 +786,16 @@ pub struct CashFlowProjectionSummary {
     #[serde(with = "crate::decimal_wire::option")]
     #[schemars(with = "Option<String>")]
     max_drawdown_pct: Option<Decimal>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    path: Vec<ProjectionPoint>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
+    twrr: Option<Decimal>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
+    benchmark_xirr: Option<Decimal>,
 }
 
 impl TryFrom<CashFlowProjectionSummaryParts> for CashFlowProjectionSummary {
@@ -714,12 +835,21 @@ impl CashFlowProjectionSummary {
         {
             return Err(invalid("max_drawdown_pct must be in [0, 100]"));
         }
+        for pt in &p.path {
+            check_point(expected.currency(), pt)?;
+        }
+        if p.path.windows(2).any(|w| w[0].date_ist >= w[1].date_ist) {
+            return Err(invalid("projection path dates must be strictly ascending"));
+        }
         Ok(Self {
             schedule: p.schedule,
             total_contributed: p.total_contributed,
             projected_terminal_value: p.projected_terminal_value,
             xirr: p.xirr,
             max_drawdown_pct: p.max_drawdown_pct,
+            path: p.path,
+            twrr: p.twrr,
+            benchmark_xirr: p.benchmark_xirr,
         })
     }
 
@@ -743,6 +873,18 @@ impl CashFlowProjectionSummary {
     pub fn max_drawdown_pct(&self) -> Option<Decimal> {
         self.max_drawdown_pct
     }
+    /// Per-period projection path.
+    pub fn path(&self) -> &[ProjectionPoint] {
+        &self.path
+    }
+    /// Time-weighted rate of return.
+    pub fn twrr(&self) -> Option<Decimal> {
+        self.twrr
+    }
+    /// Benchmark XIRR.
+    pub fn benchmark_xirr(&self) -> Option<Decimal> {
+        self.benchmark_xirr
+    }
 }
 
 /// A candidate trade proposed by a dossier.
@@ -764,6 +906,14 @@ pub struct CandidateTradeSpec {
     #[serde(with = "crate::decimal_wire::option")]
     #[schemars(with = "Option<String>")]
     pub target_weight: Option<Decimal>,
+    /// Per-candidate statistical validation (gap 0013).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub validation: Option<ValidationBlock>,
+    /// Marginal (Euler) risk contribution (gap 0013).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::decimal_wire::option")]
+    #[schemars(with = "Option<String>")]
+    pub marginal_risk_contribution: Option<Decimal>,
 }
 
 /// Unvalidated input for [`ResearchDossier`].
