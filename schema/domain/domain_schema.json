@@ -6012,18 +6012,61 @@
       ],
       "type": "object"
     },
+    "SessionKind": {
+      "description": "Kind of trading session within a trading day.",
+      "oneOf": [
+        {
+          "description": "Regular continuous trading.",
+          "enum": [
+            "regular"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Pre-open order collection / call auction.",
+          "enum": [
+            "pre_open"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Closing auction session.",
+          "enum": [
+            "closing_auction"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Special session (e.g. Muhurat trading).",
+          "enum": [
+            "special"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "SessionWindow": {
-      "description": "Session window on a trading date.",
+      "description": "Session window on a trading date, half-open `[open, close)`.",
       "properties": {
         "close": {
-          "description": "Session closing time (local exchange time).",
+          "description": "Session closing time (local exchange time), exclusive.",
           "format": "partial-date-time",
           "type": "string"
         },
+        "kind": {
+          "$ref": "#/definitions/SessionKind",
+          "default": "regular",
+          "description": "Session kind (defaults to `regular` for legacy payloads)."
+        },
         "open": {
-          "description": "Session opening time (local exchange time).",
+          "description": "Session opening time (local exchange time), inclusive.",
           "format": "partial-date-time",
           "type": "string"
+        },
+        "overnight": {
+          "default": false,
+          "description": "True when the window wraps past midnight (`close < open`); the part after midnight belongs to the next calendar date.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -8212,6 +8255,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 15,
+  "schema_version": 16,
   "title": "tantra-core wire schema"
 }

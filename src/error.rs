@@ -55,6 +55,10 @@ pub enum CoreError {
     #[error("invalid bar: {0}")]
     InvalidBar(BarViolation),
 
+    /// Trading session window violates its time-ordering invariant
+    #[error("invalid session window: {0}")]
+    InvalidSession(SessionViolation),
+
     /// Wire payload stamped with a schema version outside the supported window
     #[error("unsupported wire schema version {found} (supported {min}..={max})")]
     UnsupportedSchemaVersion {
@@ -79,4 +83,15 @@ pub enum BarViolation {
     /// `high` is below `low`
     #[error("high is below low")]
     HighBelowLow,
+}
+
+/// Typed reason a [`crate::SessionWindow`] failed validation.
+#[derive(Debug, Clone, Copy, Error, PartialEq, Eq)]
+pub enum SessionViolation {
+    /// Non-overnight window requires `open < close`
+    #[error("close must be after open for a non-overnight session")]
+    CloseNotAfterOpen,
+    /// Overnight window requires `close < open`
+    #[error("close must be before open for an overnight session")]
+    OvernightNotWrapping,
 }
