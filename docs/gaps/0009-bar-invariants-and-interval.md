@@ -12,9 +12,9 @@
 
 ## Remaining
 
-1. Per-broker normaliser golden vectors (live in the adapter/market repos).
-2. Migrate `tantra-market-store` to retire its duplicate `Bar` and adopt `interval` (root 0019 P4.3); downstream `Bar { .. }` literals need `interval`.
-3. Close this gap once 1-2 land.
+1. ~~Per-broker normaliser golden vectors, market repo~~ N/A: `tantra-market-dhan`/`-zerodha` have no bar normaliser (tick/quote only). Adapters (Python) step remains.
+2. ~~Migrate `tantra-market-store`~~ done in `tantra-market`: all `tantra_core::Bar` literals carry `interval`; `canonical::bar_to_canonical` builds via `Bar::try_new` (invariant violations skipped). The `wire::Bar` (f64, `ts_event`/`ts_init`) is retained as a legacy storage/feed type: it is not source-compatible and is consumed by `tantra-runtime-api-rest` (`market_feed::wire::Bar`), so retiring it is a runtime-side step.
+3. Close this gap once the Python adapters golden vectors and the runtime `wire::Bar` retirement land.
 
 ## Related
 
