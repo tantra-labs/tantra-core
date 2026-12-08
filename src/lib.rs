@@ -116,10 +116,11 @@ pub use portfolio::{
     PortfolioSource, PortfolioTotals, PositionRecord, TaxLot,
 };
 pub use ports::{
-    BarReader, BarRequest, ConnectorState, DatedInstrument, DepthReader, ExecutionGateway,
-    FeeEstimateRequest, FeeProduct, FeeSchedulePort, InstrumentMaster, MarketDataConnector,
-    MarketEvent, PortError, PortErrorKind, PortResult, PositionSizer, QuoteReader,
-    SubscriptionParams, TickReader, TickRequest,
+    BarReader, BarRequest, Clock, ConnectorState, DatedInstrument, DepthReader, ExecutionGateway,
+    ExecutionPort, FeeEstimateRequest, FeeProduct, FeeSchedulePort, InstrumentMaster,
+    MarketDataConnector, MarketDataPort, MarketEvent, OrderCorrelationPort, PortError,
+    PortErrorKind, PortResult, PositionSizer, QuoteReader, SessionStorePort, SubscriptionParams,
+    SubscriptionPort, TickReader, TickRequest,
 };
 pub use product::Product;
 pub use quant::{

@@ -10,6 +10,7 @@ use chrono::{DateTime, Utc};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
+use uuid::Uuid;
 
 use crate::instrument::{Instrument, InstrumentKind, VenueOrderId};
 use crate::market::{Bar, DepthLevel, Tick};
@@ -218,6 +219,62 @@ pub trait ExecutionGateway {
     fn cancel(&mut self, order_id: &VenueOrderId) -> PortResult<()>;
     /// Modify an existing order.
     fn modify(&mut self, req: &ModifyRequest) -> PortResult<OrderAck>;
+}
+
+/// Injected time source; domain crates never read the wall clock (plan 0026 Phase 1.2).
+pub trait Clock: Send + Sync {
+    /// Current UTC instant.
+    fn now(&self) -> DateTime<Utc>;
+}
+
+/// Opaque keyed session persistence (e.g. broker tokens, agent sessions). Payload bytes are caller-encoded; the
+/// port never interprets them. Sync with short critical sections; async adapters wrap it at L3.
+pub trait SessionStorePort: Send + Sync {
+    /// Load the payload stored under `namespace`/`key`, if any.
+    fn load(&self, namespace: &str, key: &str) -> PortResult<Option<Vec<u8>>>;
+    /// Store `payload` under `namespace`/`key`, overwriting any existing value.
+    fn save(&self, namespace: &str, key: &str, payload: &[u8]) -> PortResult<()>;
+    /// Remove the entry under `namespace`/`key`; a missing key is `Ok`.
+    fn clear(&self, namespace: &str, key: &str) -> PortResult<()>;
+}
+
+/// Broker-order-id -> client-order-id correlation.
+pub trait OrderCorrelationPort: Send + Sync {
+    /// Record the correlation for `account`; overwrites any existing mapping.
+    fn record(&self, account: &str, broker_order_id: &str, client_order_id: Uuid)
+    -> PortResult<()>;
+    /// Resolve the client order id for a broker order id, if known.
+    fn resolve(&self, account: &str, broker_order_id: &str) -> PortResult<Option<Uuid>>;
+    /// Remove the correlation; an absent mapping is `Ok`.
+    fn remove(&self, account: &str, broker_order_id: &str) -> PortResult<()>;
+}
+
+/// Shared-reference order execution (object-safe for `Arc<dyn ExecutionPort>`); complements the `&mut self` ExecutionGateway.
+pub trait ExecutionPort: Send + Sync {
+    /// Submit a new order.
+    fn submit(&self, req: &OrderRequest) -> PortResult<OrderAck>;
+    /// Cancel an existing order by broker/venue order ID.
+    fn cancel(&self, order_id: &VenueOrderId) -> PortResult<()>;
+    /// Modify an existing order.
+    fn modify(&self, req: &ModifyRequest) -> PortResult<OrderAck>;
+}
+
+/// Shared-reference read-side market data.
+pub trait MarketDataPort: Send + Sync {
+    /// Read historical bars.
+    fn read_bars(&self, req: &BarRequest) -> PortResult<Vec<Bar>>;
+    /// Latest quote for an instrument.
+    fn latest_quote(&self, instrument: &InstrumentId) -> PortResult<Tick>;
+    /// Current market depth for an instrument.
+    fn depth(&self, instrument: &InstrumentId) -> PortResult<Vec<DepthLevel>>;
+}
+
+/// Shared-reference live subscription control.
+pub trait SubscriptionPort: Send + Sync {
+    /// Current connector state.
+    fn state(&self) -> ConnectorState;
+    /// Subscribe using the given parameters.
+    fn subscribe(&self, params: &SubscriptionParams) -> PortResult<()>;
 }
 
 /// Hexagonal port for dynamic position sizing.
