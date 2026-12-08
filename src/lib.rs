@@ -108,8 +108,9 @@ pub use order::{
 };
 pub use order_blocks::OrderBlock;
 pub use portfolio::{
-    MatchedLot, PortfolioAccount, PortfolioGreeks, PortfolioHolding, PortfolioMode,
-    PortfolioPosition, PortfolioSnapshot, PortfolioSource, PortfolioTotals, PositionRecord, TaxLot,
+    DEFAULT_EQUITY_HOLDING_THRESHOLD_DAYS, LotClassification, MatchedLot, PortfolioAccount,
+    PortfolioGreeks, PortfolioHolding, PortfolioMode, PortfolioPosition, PortfolioSnapshot,
+    PortfolioSource, PortfolioTotals, PositionRecord, TaxLot,
 };
 pub use ports::{
     BarReader, BarRequest, ConnectorState, DatedInstrument, DepthReader, ExecutionGateway,
@@ -215,6 +216,8 @@ pub use wire::{TraceContext, WireEnvelope};
 /// v18: cash-flow schedule basket-lot sizing (`ContributionSizing`), extended
 /// cadences, installment/contribution-end caps, `rebalance_after_sip` (gap 0014).
 ///
+/// v19: additive `LotClassification` lot-classification wire type (gap 0015).
+///
 /// # Bump policy
 ///
 /// Bump on ANY wire-visible change (new field, new variant, new type, ...).
@@ -223,7 +226,7 @@ pub use wire::{TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 18;
+pub const SCHEMA_VERSION: u32 = 19;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

@@ -2980,6 +2980,31 @@
         }
       ]
     },
+    "LotClassification": {
+      "additionalProperties": false,
+      "description": "Product-aware classification of a tax lot (gap 0015; consumer: ledger gap 0020).\n\n`holding_threshold_days: None` means the lot never qualifies as long-term (intraday/speculative or slab-taxed classes); `Some(n)` means long-term when the holding period exceeds `n` days.",
+      "properties": {
+        "holding_threshold_days": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "lot_id": {
+          "type": "string"
+        },
+        "product": {
+          "$ref": "#/definitions/Product"
+        }
+      },
+      "required": [
+        "lot_id",
+        "product"
+      ],
+      "type": "object"
+    },
     "MaKind": {
       "description": "Moving-average kind used by close-based trailing exits.",
       "oneOf": [
@@ -8593,6 +8618,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 18,
+  "schema_version": 19,
   "title": "tantra-core wire schema"
 }

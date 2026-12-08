@@ -14,6 +14,7 @@ Per workspace rule `.agents/rules/gap-tracking.md`:
 | [0009](0009-bar-invariants-and-interval.md) | `Bar` lacks interval, OHLC invariants and timestamp semantics | medium | open | [0006](../plans/0006-design-review-2026-11.md) |
 | [0010](0010-decimal-wire-scale-pinning.md) | Inline `Decimal` serialization not pinned to a canonical representation (core done, v13; ffi parity vector + tuple/map fields remain) | low | open | [0006](../plans/0006-design-review-2026-11.md) |
 | [0013](0013-dossier-display-fields.md) | `ResearchDossier` lacks per-instrument weights, per-candidate validation/risk, SIP projection path and option lot/margin split | medium | open | — (consumer `tantra-ui-web` gap 0088) |
+| [0015](0015-lot-classification-wire-type.md) | No product-aware `LotClassification` wire type (per-class long-term holding threshold) | medium | done in core (schema v19) | — (consumer `tantra-ledger` 0020) |
 | [0014](0014-dynamic-lot-cashflow-schedule-and-cadences.md) | `CashFlowSchedule` lacks dynamic basket-lot sizing (`lots * sum(prices)`), extended period cadences (`3w`/`2m`/`Nd`), and separate SIP horizon vs post-SIP cashless rebalance | medium | open | — (consumers `tantra-ledger` 0027, `tantra-runtime` 0056, `tantra-ui-web` 0093) |
 
 ## Closed Gaps

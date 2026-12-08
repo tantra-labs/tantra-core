@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ids::{AccountId, LotId};
 use crate::instrument::PositionSide;
+use crate::product::Product;
 use crate::types::{InstrumentId, Money, Price, Quantity};
 
 /// Where a portfolio's numbers come from.
@@ -151,6 +152,42 @@ impl TaxLot {
     /// True once the lot has been fully matched away.
     pub fn is_exhausted(&self) -> bool {
         self.remaining_quantity.value() <= Decimal::ZERO
+    }
+}
+
+/// Default long-term holding threshold (days) for delivery equity lots.
+pub const DEFAULT_EQUITY_HOLDING_THRESHOLD_DAYS: u32 = 365;
+
+/// Product-aware classification of a tax lot (gap 0015; consumer: ledger gap 0020).
+///
+/// `holding_threshold_days: None` means the lot never qualifies as long-term
+/// (intraday/speculative or slab-taxed classes); `Some(n)` means long-term when
+/// the holding period exceeds `n` days.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct LotClassification {
+    pub lot_id: LotId,
+    pub product: Product,
+    pub holding_threshold_days: Option<u32>,
+}
+
+impl LotClassification {
+    /// Delivery equity lot with the default 365-day threshold.
+    pub fn delivery_equity(lot_id: LotId) -> Self {
+        Self {
+            lot_id,
+            product: Product::Delivery,
+            holding_threshold_days: Some(DEFAULT_EQUITY_HOLDING_THRESHOLD_DAYS),
+        }
+    }
+
+    /// True when `holding_days` strictly exceeds the threshold; never for `None`
+    /// thresholds or negative day counts.
+    pub fn is_long_term(&self, holding_days: i64) -> bool {
+        match self.holding_threshold_days {
+            Some(n) => holding_days > i64::from(n),
+            None => false,
+        }
     }
 }
 

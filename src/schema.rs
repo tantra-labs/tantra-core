@@ -151,6 +151,7 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<TargetLeg>();
     generator.subschema_for::<TargetTrigger>();
     generator.subschema_for::<TaxLot>();
+    generator.subschema_for::<LotClassification>();
     generator.subschema_for::<Tick>();
     generator.subschema_for::<TickRequest>();
     generator.subschema_for::<TimeInForce>();
