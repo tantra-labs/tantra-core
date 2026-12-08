@@ -122,6 +122,34 @@ impl JsonSchema for AlgoId {
 }
 
 impl AlgoId {
+    /// The SEBI algo-id format enforced by [`AlgoId::parse`]: 4 to 32 characters
+    /// of ASCII letters, digits, `_` or `-`.
+    ///
+    /// Brokers and the workspace's golden vectors use dashed ids
+    /// (`momentum-alpha-v1`), so the check bounds the id instead of forcing one
+    /// spelling on every caller.
+    pub const FORMAT: &'static str = "^[A-Za-z0-9_-]{4,32}$";
+
+    /// Parse and validate a SEBI algo id against [`AlgoId::FORMAT`].
+    ///
+    /// [`AlgoId::new`] stays unchecked (wire/legacy callers); use this at trust
+    /// boundaries.
+    pub fn parse(raw: impl AsRef<str>) -> Result<Self, CoreError> {
+        let raw = raw.as_ref();
+        let valid = (4..=32).contains(&raw.len())
+            && raw
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
+        if valid {
+            Ok(Self(raw.to_string()))
+        } else {
+            Err(CoreError::Validation(format!(
+                "algo_id must match format {}, got {raw}",
+                Self::FORMAT
+            )))
+        }
+    }
+
     /// `true` when the identifier is the empty string.
     #[must_use]
     pub fn is_empty(&self) -> bool {

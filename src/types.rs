@@ -155,6 +155,23 @@ impl InstrumentId {
         })
     }
 
+    /// Parse a qualified `EXCHANGE:SYMBOL` string (e.g. `"NFO:NIFTY"`).
+    ///
+    /// The exchange code and symbol are trimmed and normalized; a bare symbol,
+    /// unknown exchange, empty side or extra `:` is rejected.
+    pub fn parse_qualified(raw: &str) -> Result<Self, CoreError> {
+        let (ex, sym) = raw.split_once(':').ok_or_else(|| {
+            CoreError::Validation(format!("expected EXCHANGE:SYMBOL, got '{raw}'"))
+        })?;
+        if sym.contains(':') {
+            return Err(CoreError::Validation(format!(
+                "malformed qualified symbol '{raw}'"
+            )));
+        }
+        let exchange = ex.trim().parse::<Exchange>()?;
+        Self::try_new(exchange, sym)
+    }
+
     /// Exchange venue.
     pub const fn exchange(&self) -> Exchange {
         self.exchange

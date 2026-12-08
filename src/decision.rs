@@ -8,6 +8,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::error::CoreError;
+use crate::ids::AlgoId;
 use crate::order::OrderSide;
 use crate::types::{Price, Quantity};
 
@@ -83,27 +84,28 @@ pub enum Decision {
 }
 
 impl Decision {
-    /// The SEBI algo-id format this crate enforces: 4 to 32 characters of
-    /// letters, digits, `_` or `-`.
-    ///
-    /// Brokers and the workspace's own golden vectors use dashed ids
-    /// (`momentum-alpha-v1`), so the check bounds the id instead of forcing one
-    /// spelling on every caller.
-    pub const ALGO_ID_FORMAT: &'static str = "^[A-Za-z0-9_-]{4,32}$";
+    /// The SEBI algo-id format this crate enforces (alias of [`AlgoId::FORMAT`]).
+    pub const ALGO_ID_FORMAT: &'static str = AlgoId::FORMAT;
 
-    /// Validates a SEBI algo id against [`Decision::ALGO_ID_FORMAT`].
+    /// Validates a SEBI algo id against [`AlgoId::FORMAT`].
     fn validate_algo_id(algo_id: &str) -> Result<(), CoreError> {
-        let valid = (4..=32).contains(&algo_id.len())
-            && algo_id
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
-        if valid {
-            Ok(())
-        } else {
-            Err(CoreError::Validation(format!(
-                "algo_id must match format {}, got {algo_id}",
-                Self::ALGO_ID_FORMAT
-            )))
+        AlgoId::parse(algo_id).map(|_| ())
+    }
+
+    /// The decision's algo id as a validated [`AlgoId`].
+    ///
+    /// `Ok(None)` for decisions that carry none (`Hold`, or an unscoped
+    /// `CancelOrder`/`CancelAll`); `Err` when a present id violates
+    /// [`AlgoId::FORMAT`].
+    pub fn typed_algo_id(&self) -> Result<Option<AlgoId>, CoreError> {
+        match self {
+            Self::PlaceOrder { algo_id, .. } | Self::ModifyOrder { algo_id, .. } => {
+                AlgoId::parse(algo_id).map(Some)
+            }
+            Self::CancelOrder { algo_id, .. } | Self::CancelAll { algo_id, .. } => {
+                algo_id.as_deref().map(AlgoId::parse).transpose()
+            }
+            Self::Hold { .. } => Ok(None),
         }
     }
 
