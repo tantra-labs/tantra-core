@@ -3,7 +3,7 @@
 - **Severity**: medium
 - **Status**: open
 - **Area**: `src/cashflow.rs`
-- **Consumers**: `tantra-ledger` (gap `0027`), `tantra-runtime` (gaps `0044`, `0056`), `tantra-strategies` (gap `0021`), `tantra-ui-web` (gap `0093`)
+- **Consumers**: `tantra-ledger` (gap `0026`), `tantra-runtime` (gaps `0044`, `0056`), `tantra-strategies` (gap `0021`), `tantra-ui-web` (gap `0093`)
 
 ## Done (SCHEMA_VERSION 18)
 
@@ -11,5 +11,5 @@
 
 ## Remaining
 
-1. Consumers migrate: `periodic_amount()` now returns `Option<Money>`, `total_contributed()` errors for basket-lot schedules, and `CashFlowScheduleParts` literals need the new fields (`tantra-ledger` 0027, `tantra-runtime` 0044/0056, `tantra-strategies` 0021, `tantra-ui-web` 0093).
+1. Consumers migrate: `periodic_amount()` now returns `Option<Money>`, `total_contributed()` errors for basket-lot schedules, and `CashFlowScheduleParts` literals need the new fields (`tantra-ledger` 0026, `tantra-runtime` 0044/0056, `tantra-strategies` 0021, `tantra-ui-web` 0093).
 2. Close this gap once the consumers land.

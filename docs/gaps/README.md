@@ -17,6 +17,8 @@ Per workspace rule `.agents/rules/gap-tracking.md`:
 | [0016](0016-statutory-rates-in-core.md) | Pure statutory rate tables (segment turnover fees, MCX/CDS/SEBI rates) lived in `tantra-ledger`, forcing L1 siblings to depend on it | low | done in core (no schema bump) | — (consumer `tantra-market-finance`; root plan 0026 Phase 0.3) |
 | [0015](0015-lot-classification-wire-type.md) | No product-aware `LotClassification` wire type (per-class long-term holding threshold) | medium | done in core (schema v19) | — (consumer `tantra-ledger` 0020) |
 | [0014](0014-dynamic-lot-cashflow-schedule-and-cadences.md) | `CashFlowSchedule` lacks dynamic basket-lot sizing (`lots * sum(prices)`), extended period cadences (`3w`/`2m`/`Nd`), and separate SIP horizon vs post-SIP cashless rebalance | medium | open | — (consumers `tantra-ledger` 0027, `tantra-runtime` 0056, `tantra-ui-web` 0093) |
+| [0017](0017-taxlot-total-basis-money.md) | `TaxLot` carries per-unit `Decimal` basis, not total-basis `Money` | medium | open | — (consumer `tantra-ledger` 0021) |
+| [0018](0018-typed-place-order-decision.md) | `Decision::PlaceOrder` stringly instrument/algo-id; typed `InstrumentId`/`AlgoId` (schema v22) | medium | open | — (consumer `tantra-risk` 0012) |
 
 ## Closed Gaps
 
