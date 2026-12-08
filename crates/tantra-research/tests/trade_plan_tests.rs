@@ -4,14 +4,16 @@
 use chrono::{TimeZone, Utc};
 use rust_decimal::Decimal;
 use tantra_core::{
-    BreakevenTrigger, ChartPattern, EntryRule, Exchange, InstrumentId, Level, LevelId, LevelKind,
-    LevelMap, LevelSide, MaKind, Money, OrderSide, PatternKind, PatternPivot, PatternStage,
-    PlanError, PlanSubject, PlannerInputs, PositionSide, Quantity, RiskBudget, Signal,
-    SignalDirection, SignalHorizon, SignalKind, SizingMethod, SizingSpec, StopRule, StrategySignal,
-    TargetLadder, TargetLeg, TargetTrigger, Timeframe, TradePlanSpec, TradePlanner, TrailRule,
-    TrailSpec,
+    ChartPattern, Exchange, InstrumentId, Level, LevelId, LevelKind, LevelMap, LevelSide, Money,
+    OrderSide, PatternKind, PatternPivot, PatternStage, PositionSide, Quantity, RiskBudget, Signal,
+    SignalDirection, SignalHorizon, SignalKind, SizingMethod, StrategySignal, Timeframe,
 };
 use tantra_core::{PositionSizingRequest, calculate_position_size};
+use tantra_research::{
+    BreakevenTrigger, EntryRule, MaKind, PlanError, PlanSubject, PlannerInputs, SizingSpec,
+    StopRule, TargetLadder, TargetLeg, TargetTrigger, TradePlanSpec, TradePlanner, TrailRule,
+    TrailSpec,
+};
 
 fn dec(s: &str) -> Decimal {
     s.parse().unwrap()

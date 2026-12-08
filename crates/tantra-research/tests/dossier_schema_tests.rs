@@ -1,9 +1,10 @@
 //! Tests for the verifiable research dossier contract (gap 0011).
 
 use serde_json::{Value, json};
+use tantra_core::ValidationBlock;
 use tantra_core::schema::domain_schema;
-use tantra_core::{
-    PayoffCurveSpec, PortfolioImpactDelta, ResearchDossier, ValidationBlock, VerificationReceipt,
+use tantra_research::{
+    PayoffCurveSpec, PortfolioImpactDelta, ResearchDossier, VerificationReceipt,
 };
 
 fn plan() -> Value {
@@ -203,11 +204,17 @@ fn payoff_invariants() {
 
 #[test]
 fn schema_registers_new_types() {
+    let research = tantra_research::schema::research_schema();
+    let rdefs = &research["definitions"];
+    for name in ["ResearchDossier", "VerificationReceipt"] {
+        assert!(
+            rdefs.get(name).is_some(),
+            "missing research definition {name}"
+        );
+    }
     let schema = domain_schema();
     let defs = &schema["definitions"];
     for name in [
-        "ResearchDossier",
-        "VerificationReceipt",
         "CashFlowSchedule",
         "OptionsCapitalCheck",
         "FeeEstimateRequest",
@@ -216,7 +223,7 @@ fn schema_registers_new_types() {
         assert!(defs.get(name).is_some(), "missing definition {name}");
     }
     assert_eq!(
-        defs["ResearchDossier"]["additionalProperties"],
+        rdefs["ResearchDossier"]["additionalProperties"],
         json!(false)
     );
 }

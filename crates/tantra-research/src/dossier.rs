@@ -13,14 +13,14 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::analytics::ValidationBlock;
-use crate::cashflow::CashFlowSchedule;
-use crate::classification::Sector;
-use crate::error::CoreError;
-use crate::options_suitability::OptionsCapitalCheck;
-use crate::order::FeeBreakdown;
 use crate::trade_plan::TradePlan;
-use crate::types::{InstrumentId, Money, Price};
+use tantra_core::analytics::ValidationBlock;
+use tantra_core::cashflow::CashFlowSchedule;
+use tantra_core::classification::Sector;
+use tantra_core::error::CoreError;
+use tantra_core::options_suitability::OptionsCapitalCheck;
+use tantra_core::order::FeeBreakdown;
+use tantra_core::types::{InstrumentId, Money, Price};
 
 /// IST offset in seconds (+05:30).
 const IST_OFFSET_SECS: i32 = 19_800;
@@ -273,7 +273,7 @@ pub struct SectorWeight {
     /// Sector.
     pub sector: Sector,
     /// Weight in `[0, 1]`.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     pub weight: Decimal,
 }
@@ -285,7 +285,7 @@ pub struct InstrumentWeight {
     /// Instrument.
     pub instrument: InstrumentId,
     /// Weight in `[0, 1]`.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     pub weight: Decimal,
 }
@@ -297,7 +297,7 @@ pub struct MarginalCorrelation {
     /// Instrument.
     pub instrument: InstrumentId,
     /// Correlation in `[-1, 1]`.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     pub correlation: Decimal,
 }
@@ -325,11 +325,11 @@ pub struct AccumulationFlag {
     /// Subject (symbol, sector, or cluster label).
     pub subject: String,
     /// Weight after the proposed change.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     pub weight_after: Decimal,
     /// Configured limit.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     pub limit: Decimal,
 }
@@ -343,22 +343,22 @@ pub struct PortfolioImpactDeltaParts {
     /// Total equity after.
     pub total_equity_after: Money,
     /// Herfindahl-Hirschman index before.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     pub hhi_before: Decimal,
     /// HHI after.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     pub hhi_after: Decimal,
     /// Effective number of positions before.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     pub effective_n_before: Decimal,
     /// Effective number of positions after.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     pub effective_n_after: Decimal,
     /// Largest single weight before.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     pub max_single_weight_before: Decimal,
     /// Largest single weight after.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     pub max_single_weight_after: Decimal,
     /// Sector weights before.
     #[serde(default)]
@@ -386,22 +386,22 @@ pub struct PortfolioImpactDeltaParts {
 pub struct PortfolioImpactDelta {
     total_equity_before: Money,
     total_equity_after: Money,
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     hhi_before: Decimal,
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     hhi_after: Decimal,
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     effective_n_before: Decimal,
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     effective_n_after: Decimal,
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     max_single_weight_before: Decimal,
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     max_single_weight_after: Decimal,
     #[serde(default)]
@@ -707,7 +707,7 @@ pub struct ProjectionPoint {
     pub sleeve_weights: Vec<InstrumentWeight>,
 }
 
-fn check_point(cur: crate::types::Currency, pt: &ProjectionPoint) -> Result<(), CoreError> {
+fn check_point(cur: tantra_core::types::Currency, pt: &ProjectionPoint) -> Result<(), CoreError> {
     for m in std::iter::once(pt.contributed)
         .chain(pt.value_p10)
         .chain(pt.value_p50)
@@ -751,22 +751,22 @@ pub struct CashFlowProjectionSummaryParts {
     pub projected_terminal_value: Option<Money>,
     /// Annualized internal rate of return, if computed.
     #[serde(default)]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     pub xirr: Option<Decimal>,
     /// Maximum drawdown percent in `[0, 100]`, if computed.
     #[serde(default)]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     pub max_drawdown_pct: Option<Decimal>,
     /// Per-period projection path (strictly ascending dates; gap 0013).
     #[serde(default)]
     pub path: Vec<ProjectionPoint>,
     /// Time-weighted rate of return, if computed.
     #[serde(default)]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     pub twrr: Option<Decimal>,
     /// Benchmark XIRR over the same cash flows, if computed.
     #[serde(default)]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     pub benchmark_xirr: Option<Decimal>,
 }
 
@@ -779,21 +779,21 @@ pub struct CashFlowProjectionSummary {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     projected_terminal_value: Option<Money>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     #[schemars(with = "Option<String>")]
     xirr: Option<Decimal>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     #[schemars(with = "Option<String>")]
     max_drawdown_pct: Option<Decimal>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     path: Vec<ProjectionPoint>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     #[schemars(with = "Option<String>")]
     twrr: Option<Decimal>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     #[schemars(with = "Option<String>")]
     benchmark_xirr: Option<Decimal>,
 }
@@ -903,7 +903,7 @@ pub struct CandidateTradeSpec {
     pub payoff: Option<PayoffCurveSpec>,
     /// Target portfolio weight in `[0, 1]`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     #[schemars(with = "Option<String>")]
     pub target_weight: Option<Decimal>,
     /// Per-candidate statistical validation (gap 0013).
@@ -911,7 +911,7 @@ pub struct CandidateTradeSpec {
     pub validation: Option<ValidationBlock>,
     /// Marginal (Euler) risk contribution (gap 0013).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     #[schemars(with = "Option<String>")]
     pub marginal_risk_contribution: Option<Decimal>,
 }

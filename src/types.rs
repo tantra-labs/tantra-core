@@ -215,10 +215,9 @@ impl Price {
     /// Zero price.
     pub const ZERO: Price = Price(Decimal::ZERO);
 
-    /// Crate-internal unchecked constructor for call sites within `tantra-core`
-    /// that mathematically guarantee non-negativity.
-    #[allow(dead_code)]
-    pub(crate) const fn new(d: Decimal) -> Self {
+    /// Unchecked constructor for call sites (`tantra-core`, `tantra-research`)
+    /// that mathematically guarantee non-negativity (debug-asserted).
+    pub const fn new(d: Decimal) -> Self {
         debug_assert!(
             !d.is_sign_negative() || d.is_zero(),
             "Price cannot be negative"
@@ -360,10 +359,9 @@ impl Quantity {
     /// Zero quantity.
     pub const ZERO: Quantity = Quantity(Decimal::ZERO);
 
-    /// Crate-internal unchecked constructor for call sites within `tantra-core`
-    /// that mathematically guarantee non-negativity.
-    #[allow(dead_code)]
-    pub(crate) const fn new(d: Decimal) -> Self {
+    /// Unchecked constructor for call sites (`tantra-core`, `tantra-research`)
+    /// that mathematically guarantee non-negativity (debug-asserted).
+    pub const fn new(d: Decimal) -> Self {
         debug_assert!(
             !d.is_sign_negative() || d.is_zero(),
             "Quantity cannot be negative"

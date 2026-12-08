@@ -14,10 +14,10 @@ use schemars::JsonSchema;
 use serde::de::value::MapAccessDeserializer;
 use serde::{Deserialize, Deserializer, Serialize};
 
-use crate::classification::{IndexId, Industry, MarketCapBucket, Sector};
-use crate::error::CoreError;
-use crate::signal::Timeframe;
-use crate::types::InstrumentId;
+use tantra_core::classification::{IndexId, Industry, MarketCapBucket, Sector};
+use tantra_core::error::CoreError;
+use tantra_core::signal::Timeframe;
+use tantra_core::types::InstrumentId;
 
 /// Reporting or sampling period for a screener metric.
 ///
@@ -629,7 +629,7 @@ struct ScreenerFilterPredicateWire {
     op: FilterOp,
     value: PredicateValue,
     #[serde(default)]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     value_upper: Option<Decimal>,
     #[serde(default)]
     relative_to: Option<RelativeTo>,
@@ -915,7 +915,7 @@ pub struct ScreenerRow {
     /// The matching instrument.
     pub instrument: InstrumentId,
     /// Metric name → value, for every metric the request asked about.
-    #[serde(with = "crate::decimal_wire::btree_map_string")]
+    #[serde(with = "tantra_core::decimal_wire::btree_map_string")]
     #[schemars(with = "BTreeMap<String, Decimal>")]
     pub metrics: BTreeMap<String, Decimal>,
 }

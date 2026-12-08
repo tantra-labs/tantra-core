@@ -5,13 +5,13 @@ use std::str::FromStr;
 use rust_decimal::Decimal;
 use schemars::schema_for;
 use tantra_core::classification::{IndexId, Industry, MarketCapBucket, Sector};
-use tantra_core::screener::{
+use tantra_core::signal::Timeframe;
+use tantra_core::types::{Exchange, InstrumentId};
+use tantra_research::screener::{
     ClassificationFilter, FilterOp, LogicalOp, MetricDefinition, MetricKeySpec, MetricPeriod,
     MetricRef, PredicateValue, RelativeStat, RelativeTo, ScreenerFilterGroup, ScreenerFilterItem,
     ScreenerFilterPredicate, ScreenerScanRequest, ScreenerScanResponse,
 };
-use tantra_core::signal::Timeframe;
-use tantra_core::types::{Exchange, InstrumentId};
 
 fn dec(s: &str) -> Decimal {
     Decimal::from_str(s).unwrap()

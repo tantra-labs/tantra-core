@@ -3,13 +3,13 @@
 use chrono::{TimeZone, Utc};
 use proptest::prelude::*;
 use rust_decimal::Decimal;
-use tantra_core::{
-    EntryRule, Exchange, InstrumentId, Money, OrderSide, PlanSubject, PlannerInputs, Quantity,
-    RiskBudget, SizingMethod, SizingSpec, StopRule, TargetLadder, TargetLeg, TargetTrigger,
-    TradePlanSpec, TradePlanner, TrailRule, TrailSpec,
-};
+use tantra_core::{Exchange, InstrumentId, Money, OrderSide, Quantity, RiskBudget, SizingMethod};
 use tantra_core::{PositionSide, Price};
 use tantra_core::{PositionSizingRequest, calculate_position_size};
+use tantra_research::{
+    EntryRule, PlanSubject, PlannerInputs, SizingSpec, StopRule, TargetLadder, TargetLeg,
+    TargetTrigger, TradePlanSpec, TradePlanner, TrailRule, TrailSpec,
+};
 
 fn ts() -> chrono::DateTime<Utc> {
     Utc.timestamp_opt(1_700_000_000, 0).unwrap()
@@ -30,7 +30,7 @@ fn plan_long(
     risk_pct: Decimal,
     min_lot: u64,
     budget_tweaks: &dyn Fn(RiskBudget) -> RiskBudget,
-) -> Option<tantra_core::TradePlan> {
+) -> Option<tantra_research::TradePlan> {
     if !(entry > Decimal::ZERO && stop > Decimal::ZERO && stop < entry) {
         return None;
     }

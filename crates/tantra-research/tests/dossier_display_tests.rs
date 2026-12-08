@@ -1,7 +1,8 @@
 //! Tests for the additive dossier display fields (gap 0013, schema v17).
 
 use serde_json::{Value, json};
-use tantra_core::{OptionsCapitalCheck, ResearchDossier};
+use tantra_core::OptionsCapitalCheck;
+use tantra_research::ResearchDossier;
 
 fn golden() -> Value {
     let plan: Value = serde_json::from_str(
@@ -47,7 +48,7 @@ fn v12_dossier_without_new_fields_still_parses() {
 #[test]
 fn v12_options_check_without_new_fields_still_parses() {
     let raw = std::fs::read_to_string(
-        "schema/golden/v12/OptionsCapitalCheck__refused_small_capital.json",
+        "../../schema/golden/v12/OptionsCapitalCheck__refused_small_capital.json",
     )
     .unwrap();
     let v: Value = serde_json::from_str(&raw).unwrap();
@@ -73,7 +74,7 @@ fn populated_golden_round_trips() {
 fn options_check_extra_fields_round_trip() {
     let mut v: Value = serde_json::from_str(
         &std::fs::read_to_string(
-            "schema/golden/v12/OptionsCapitalCheck__refused_small_capital.json",
+            "../../schema/golden/v12/OptionsCapitalCheck__refused_small_capital.json",
         )
         .unwrap(),
     )
@@ -164,6 +165,6 @@ fn rejects_invalid_projection_paths() {
 
 #[test]
 fn schema_registers_new_types() {
-    let s = tantra_core::schema::domain_schema().to_string();
+    let s = tantra_research::schema::research_schema().to_string();
     assert!(s.contains("ProjectionPoint") && s.contains("InstrumentWeight"));
 }

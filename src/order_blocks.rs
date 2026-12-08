@@ -3,7 +3,7 @@
 //! An order block is a footprint-candle imbalance zone with a direction,
 //! feeding the [`crate::LevelMap`] and downstream planner inputs. Stop/trail
 //! mechanics are delegated to the trade-plan slice (plan 0005,
-//! `src/trade_plan.rs`) and do not live here.
+//! `tantra-research` trade_plan) and do not live here.
 
 use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;

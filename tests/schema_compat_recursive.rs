@@ -11,8 +11,8 @@ use serde_json::{Value, json};
 use tantra_core::schema::{breaking_changes, domain_schema};
 use tantra_core::{
     CashFlowSchedule, CoreError, Decision, LevelMap, MIN_SUPPORTED_SCHEMA_VERSION,
-    OptionChainSnapshot, OptionsCapitalCheck, PriceBand, ResearchDossier, SCHEMA_VERSION, Tick,
-    TraceContext, TradePlan, WireEnvelope,
+    OptionChainSnapshot, OptionsCapitalCheck, PriceBand, SCHEMA_VERSION, Tick, TraceContext,
+    WireEnvelope,
 };
 
 const SCHEMA_PATH: &str = "schema/domain/domain_schema.json";
@@ -50,6 +50,61 @@ const BAR_INTERVAL_EXEMPT_PREFIXES: &[&str] = &[
     "definitions/Bar/required: 'interval' is newly required",
     "definitions/MarketEvent/variants/1:",
 ];
+/// Definitions intentionally removed from the domain schema in v21: the types
+/// moved to the `tantra-research` crate (plan 0026 Phase 1.1) and are now
+/// covered by `tantra_research::schema::research_schema()`. Only an exact
+/// "definition removed" violation against a pre-v21 snapshot is exempt.
+const MOVED_TO_RESEARCH_V21: &[&str] = &[
+    "AccumulationFlag",
+    "AccumulationKind",
+    "BreakevenTrigger",
+    "CandidateTradeSpec",
+    "CashFlowProjectionSummary",
+    "ClassificationFilter",
+    "EntryRule",
+    "FilterOp",
+    "InstrumentWeight",
+    "LogicalOp",
+    "MaKind",
+    "MarginalCorrelation",
+    "MetricDefinition",
+    "MetricKeySpec",
+    "MetricPeriod",
+    "PayoffCurveSpec",
+    "PayoffPoint",
+    "PlannedTarget",
+    "PlannerInputs",
+    "PlanSubject",
+    "PortfolioImpactDelta",
+    "PredicateValue",
+    "ProjectionPoint",
+    "RelativeStat",
+    "RelativeTo",
+    "ResearchDossier",
+    "ScreenerFilterGroup",
+    "ScreenerFilterItem",
+    "ScreenerFilterPredicate",
+    "ScreenerRow",
+    "ScreenerScanRequest",
+    "ScreenerScanResponse",
+    "SectorWeight",
+    "SizingSpec",
+    "SortSpec",
+    "StopRule",
+    "TargetLadder",
+    "TargetLeg",
+    "TargetTrigger",
+    "TimeStop",
+    "TradePlan",
+    "TradePlanSpec",
+    "TrailRule",
+    "TrailSpec",
+    "UseCaseKind",
+    "VerificationReceipt",
+    "VerificationStatus",
+];
+const MOVED_TO_RESEARCH_VERSION: u32 = 21;
+
 const BAR_INTERVAL_FIRST_VERSION: u32 = 15;
 
 fn snapshot_version(path: &Path) -> Option<u32> {
@@ -88,6 +143,13 @@ fn frozen_snapshots_are_backward_compatible() {
                 && BAR_INTERVAL_EXEMPT_PREFIXES
                     .iter()
                     .any(|p| v.starts_with(p))
+            {
+                continue;
+            }
+            if k < MOVED_TO_RESEARCH_VERSION
+                && MOVED_TO_RESEARCH_V21
+                    .iter()
+                    .any(|n| v == format!("definitions/{n}: definition removed"))
             {
                 continue;
             }
@@ -391,8 +453,6 @@ fn golden_corpus_deserializes() {
                 "Decision" => check::<Decision>(&value, rt, &name),
                 "LevelMap" => check::<LevelMap>(&value, rt, &name),
                 "OptionChainSnapshot" => check::<OptionChainSnapshot>(&value, rt, &name),
-                "TradePlan" => check::<TradePlan>(&value, rt, &name),
-                "ResearchDossier" => check::<ResearchDossier>(&value, rt, &name),
                 "CashFlowSchedule" => check::<CashFlowSchedule>(&value, rt, &name),
                 "OptionsCapitalCheck" => check::<OptionsCapitalCheck>(&value, rt, &name),
                 other => panic!("{name}: unknown golden type '{other}'"),

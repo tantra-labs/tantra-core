@@ -14,15 +14,17 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use crate::chart_pattern::{ChartPattern, PatternStage};
-use crate::error::CoreError;
-use crate::instrument::PositionSide;
-use crate::levels::{LevelId, LevelMap};
-use crate::order::OrderSide;
-use crate::signal::{Signal, SignalDirection, Timeframe};
-use crate::signals::StrategySignal;
-use crate::sizing::{PositionSizingRequest, RiskBudget, SizingMethod, calculate_position_size};
-use crate::types::{InstrumentId, Money, Price, Quantity};
+use tantra_core::chart_pattern::{ChartPattern, PatternStage};
+use tantra_core::error::CoreError;
+use tantra_core::instrument::PositionSide;
+use tantra_core::levels::{LevelId, LevelMap};
+use tantra_core::order::OrderSide;
+use tantra_core::signal::{Signal, SignalDirection, Timeframe};
+use tantra_core::signals::StrategySignal;
+use tantra_core::sizing::{
+    PositionSizingRequest, RiskBudget, SizingMethod, calculate_position_size,
+};
+use tantra_core::types::{InstrumentId, Money, Price, Quantity};
 
 /// Chase guard: a market entry may not chase price more than this multiple of
 /// ATR away from the subject's reference (e.g. a signal's recommended entry or
@@ -214,7 +216,7 @@ pub struct TimeStop {
     /// Number of bars to allow for progress.
     pub bars: u32,
     /// Minimum progress (in R) required before the time stop expires.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     pub min_progress_r: Decimal,
     /// Bar interval the time stop counts in.
@@ -228,7 +230,7 @@ pub struct TrailSpec {
     pub rule: TrailRule,
     /// Trailing activates once the trade is `activation_after_r` multiples in
     /// profit.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     pub activation_after_r: Decimal,
     /// Optional breakeven trigger.
@@ -277,7 +279,7 @@ pub struct TargetLeg {
     /// Trigger for this leg.
     pub trigger: TargetTrigger,
     /// Fraction of the position to exit at this leg, in `0..=1`.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     pub fraction: Decimal,
 }
@@ -326,13 +328,13 @@ pub struct SizingSpec {
     /// Per-trade position weight cap (`allocated_notional / equity`), if set.
     /// Overrides the account-level [`RiskBudget::max_weight_pct`] when present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     #[schemars(with = "Option<String>")]
     pub max_weight_pct: Option<Decimal>,
     /// Per-trade share-of-ADV20 cap, if set. Overrides the account-level
     /// [`RiskBudget::max_adv_pct`] when present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     #[schemars(with = "Option<String>")]
     pub max_adv_pct: Option<Decimal>,
 }
@@ -358,7 +360,7 @@ pub struct TradePlanSpec {
     pub sizing: SizingSpec,
     /// Minimum reward/risk required from the first target, if set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     #[schemars(with = "Option<String>")]
     pub min_reward_risk: Option<Decimal>,
 }
@@ -431,13 +433,13 @@ pub struct PlannerInputs {
     pub tick_size: Price,
     /// ATR of the bar interval, when computed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     #[schemars(with = "Option<String>")]
     pub atr: Option<Decimal>,
     /// Average daily range as a percentage (e.g. `2.5` means 2.5%), used by
     /// the `max_stop_distance` guard.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(with = "crate::decimal_wire::option")]
+    #[serde(with = "tantra_core::decimal_wire::option")]
     #[schemars(with = "Option<String>")]
     pub adr_pct: Option<Decimal>,
     /// Swing low (longs anchor stops here).
@@ -454,7 +456,7 @@ pub struct PlannerInputs {
     pub day_high: Option<Price>,
     /// Latest moving-average values `(kind, period, value)`, consumed by
     /// close-based trailing rules in the trade manager slice.
-    #[serde(with = "crate::decimal_wire::triple_vec")]
+    #[serde(with = "tantra_core::decimal_wire::triple_vec")]
     #[schemars(with = "Vec<(MaKind, u32, Decimal)>")]
     pub ma_values: Vec<(MaKind, u32, Decimal)>,
     /// 20-day average daily volume, for liquidity caps.
@@ -490,7 +492,7 @@ pub struct TradePlan {
     /// Conservative (tick-snapped) initial stop price.
     pub initial_stop: Price,
     /// `|entry - initial_stop|`, the per-unit risk.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     pub risk_per_unit: Decimal,
     /// Sized quantity (lot-rounded).
@@ -502,7 +504,7 @@ pub struct TradePlan {
     /// Trailing-stop configuration.
     pub trail: TrailSpec,
     /// Reward/risk of the first target.
-    #[serde(with = "crate::decimal_wire")]
+    #[serde(with = "tantra_core::decimal_wire")]
     #[schemars(with = "String")]
     pub reward_risk: Decimal,
     /// Spec version this plan was built from.

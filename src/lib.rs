@@ -15,10 +15,9 @@
 //! - Canonical [`OrderRequest`], [`OrderAck`], [`FillReport`]
 //! - Safe, closed, strictly-validated AI [`Decision`]
 //! - Scrip-wise [`PriceBand`] limits for Indian market microstructure
-//! - Converged recursive Screener DSL ([`ScreenerFilterGroup`], [`ScreenerFilterPredicate`], [`PredicateValue`], [`ClassificationFilter`])
 //! - Canonical dynamic position sizing grammar ([`SizingMethod`], [`RiskBudget`], [`PositionSizingRequest`], [`PositionSizingResult`])
 //! - Statistical overfitting & tail-risk validation gates (`analytics::ValidationBlock` — DSR, PBO, walk-forward, holdout, block-bootstrap Monte Carlo, cost stress)
-//! - Verifiable research dossier, recurring cash-flow schedule, and options capital-suitability contracts ([`ResearchDossier`], [`CashFlowSchedule`], [`OptionsCapitalCheck`])
+//! - Recurring cash-flow schedule and options capital-suitability contracts ([`CashFlowSchedule`], [`OptionsCapitalCheck`])
 //! - Tactical DDD first-class aggregate events ([`DomainEvent`])
 //! - Redacted, zeroize-on-drop [`SecretString`] for credentials and tokens
 //! - Zero-dependency W3C distributed trace context carrier ([`TraceContext`])
@@ -34,7 +33,6 @@ pub mod chart_pattern;
 pub mod classification;
 pub mod decimal_wire;
 pub mod decision;
-pub mod dossier;
 pub mod error;
 pub mod events;
 pub mod ids;
@@ -52,12 +50,10 @@ pub mod ports;
 pub mod product;
 pub mod quant;
 pub mod schema;
-pub mod screener;
 pub mod secret;
 pub mod signal;
 pub mod signals;
 pub mod sizing;
-pub mod trade_plan;
 pub mod types;
 pub mod wire;
 
@@ -81,13 +77,6 @@ pub use chart_pattern::{
 };
 pub use classification::{IndexId, Industry, MarketCapBucket, Sector};
 pub use decision::Decision;
-pub use dossier::{
-    AccumulationFlag, AccumulationKind, CandidateTradeSpec, CashFlowProjectionSummary,
-    CashFlowProjectionSummaryParts, DossierId, InstrumentWeight, MarginalCorrelation,
-    PayoffCurveSpec, PayoffCurveSpecParts, PayoffPoint, PortfolioImpactDelta,
-    PortfolioImpactDeltaParts, ProjectionPoint, ResearchDossier, ResearchDossierParts,
-    SectorWeight, UseCaseKind, VerificationReceipt, VerificationReceiptParts, VerificationStatus,
-};
 pub use error::{BarViolation, CoreError, SessionViolation};
 pub use events::{DomainEvent, ExecutionEvent, Reason, ReasonGroup, ReasonPolarity, TradingState};
 pub use ids::{AccountId, AlgoId, ClientOrderId, LotId, TransactionId};
@@ -128,11 +117,6 @@ pub use quant::{
     log_returns, max_drawdown, realized_volatility, rolling_mean, rolling_stdev, sharpe_ratio,
     simple_returns, sortino_ratio, tracking_error,
 };
-pub use screener::{
-    ClassificationFilter, FilterOp, LogicalOp, MetricDefinition, MetricKeySpec, MetricPeriod,
-    MetricRef, PredicateValue, RelativeStat, RelativeTo, ScreenerFilterGroup, ScreenerFilterItem,
-    ScreenerFilterPredicate, ScreenerRow, ScreenerScanRequest, ScreenerScanResponse, SortSpec,
-};
 pub use secret::SecretString;
 pub use signal::{
     Signal, SignalDirection, SignalHorizon, SignalScanRequest, SignalScanResponse, Timeframe,
@@ -140,11 +124,6 @@ pub use signal::{
 pub use signals::{PositionIntent, SignalKind, StrategySignal};
 pub use sizing::{
     PositionSizingRequest, PositionSizingResult, RiskBudget, SizingMethod, calculate_position_size,
-};
-pub use trade_plan::{
-    BreakevenTrigger, EntryRule, MAX_EXTENSION_ATR, MaKind, PlanError, PlanSubject, PlannedTarget,
-    PlannerInputs, SizingSpec, StopRule, TargetLadder, TargetLeg, TargetTrigger, TimeStop,
-    TradePlan, TradePlanSpec, TradePlanner, TrailRule, TrailSpec,
 };
 pub use types::{
     CountryCode, Currency, Exchange, InstrumentId, MinorUnit, Money, Price, PriceBand, Quantity,
@@ -224,6 +203,8 @@ pub use wire::{TraceContext, WireEnvelope};
 ///
 /// v20: additive `PerformanceSummary` / `TradeSummary` / `EquitySummary` wire DTOs (plan 0026 Phase 0.2).
 ///
+/// v21: trade_plan/screener/dossier moved to tantra-research (plan 0026 Phase 1.1); their schemas are no longer part of tantra-core's domain schema.
+///
 /// # Bump policy
 ///
 /// Bump on ANY wire-visible change (new field, new variant, new type, ...).
@@ -232,7 +213,7 @@ pub use wire::{TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 20;
+pub const SCHEMA_VERSION: u32 = 21;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

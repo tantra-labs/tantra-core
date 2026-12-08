@@ -10,11 +10,13 @@ use rust_decimal::Decimal;
 use serde_json::Value;
 use tantra_core::Price;
 use tantra_core::{
-    EntryRule, Exchange, InstrumentId, Level, LevelId, LevelKind, LevelMap, LevelSide, Money,
-    OrderSide, PlanSubject, PlannerInputs, Quantity, RiskBudget, Signal, SignalDirection,
-    SignalHorizon, SignalKind, SizingMethod, SizingSpec, StopRule, StrategySignal, TargetLadder,
-    TargetLeg, TargetTrigger, Timeframe, TradePlan, TradePlanSpec, TradePlanner, TrailRule,
-    TrailSpec,
+    Exchange, InstrumentId, Level, LevelId, LevelKind, LevelMap, LevelSide, Money, OrderSide,
+    Quantity, RiskBudget, Signal, SignalDirection, SignalHorizon, SignalKind, SizingMethod,
+    StrategySignal, Timeframe,
+};
+use tantra_research::{
+    EntryRule, PlanSubject, PlannerInputs, SizingSpec, StopRule, TargetLadder, TargetLeg,
+    TargetTrigger, TradePlan, TradePlanSpec, TradePlanner, TrailRule, TrailSpec,
 };
 
 fn ts() -> chrono::DateTime<Utc> {
