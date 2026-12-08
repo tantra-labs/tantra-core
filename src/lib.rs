@@ -38,6 +38,7 @@ pub mod dossier;
 pub mod error;
 pub mod events;
 pub mod ids;
+pub mod india_charges;
 pub mod instrument;
 pub mod levels;
 pub mod market;
@@ -244,5 +245,6 @@ pub const REST_API_VERSION: &str = "v2";
 
 // Re-export foundational external crates for version consistency
 pub use chrono;
+pub use india_charges::{segments, statutory};
 pub use rust_decimal;
 pub use uuid;
