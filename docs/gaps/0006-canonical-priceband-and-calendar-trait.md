@@ -35,7 +35,7 @@ Circuit-band logic exists twice with different validity rules. A calendar change
 
 ## Remaining consumer steps
 
-1. `tantra-market-finance`: delete its `PriceBand` (`rules.rs`), use core's; make `MarketCalendar` a supertrait/blanket impl over `TradingCalendar`; re-point tests.
+1. DONE (tantra-market `tantra-market-compute`): `PriceBand` duplicate deleted, core's re-exported; `MarketCalendar` is now `MarketCalendar: TradingCalendar` (adds only `session()`/`is_settlement_day`; core owns holiday/trading-day arithmetic, `trading_days_between` is now core's half-open `[from, to)`), tests re-pointed. Originally: delete its `PriceBand` (`rules.rs`), use core's; make `MarketCalendar` a supertrait/blanket impl over `TradingCalendar`; re-point tests.
 2. `tantra-agent-chat-tools`: make `CalendarReader` an adapter over `Arc<dyn TradingCalendar>` wired in the runtime composition root.
 3. `tantra-runtime-api-rest`: drop the `RuntimeNseCalendar` shims (`experimental_analysis.rs`).
 
