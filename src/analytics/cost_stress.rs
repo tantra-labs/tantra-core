@@ -19,7 +19,7 @@ use crate::analytics::stats::sharpe_or_zero;
 pub struct CostStressConfig {
     /// One-step transaction-cost drag per period, as a fraction of capital
     /// (default `0.0002` = 2 bps). Callers may pass the exact-per-bar drag
-    /// derived from `tantra-market-finance::india::costs` instead.
+    /// derived from `tantra-market-compute::finance::india::costs` instead.
     #[serde(with = "crate::decimal_wire")]
     pub cost_per_period: Decimal,
     /// Annualization factor (default `252`).

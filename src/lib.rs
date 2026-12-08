@@ -164,7 +164,7 @@ pub use wire::{TraceContext, WireEnvelope};
 ///
 /// v7: added `FillReport::fee`/`fee_breakdown` (`FeeBreakdown`) — the
 /// contract for per-fill transaction costs; the statutory calculation
-/// itself lives in `tantra-market-finance::india::costs`.
+/// itself lives in `tantra-market-compute::finance::india::costs`.
 ///
 /// v8: added dynamic position sizing contracts (`SizingMethod`, `RiskBudget`,
 /// `PositionSizingRequest`, `PositionSizingResult`, `PositionSizer`), enriched

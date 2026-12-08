@@ -9,7 +9,7 @@
 //!
 //! Jurisdiction-specific rules (such as SEBI/AMFI rank cutoffs, NSE 4-level
 //! hierarchy validation, and editorial themes) live in `tantra-data` /
-//! `tantra-market-finance`, keeping L0 domain-pure.
+//! `tantra-market-compute`, keeping L0 domain-pure.
 
 use std::fmt;
 use std::str::FromStr;
@@ -297,7 +297,7 @@ impl<'de> Deserialize<'de> for IndexId {
 /// Jurisdiction-neutral market capitalization bucket (`large`, `mid`, `small`, `micro`).
 ///
 /// Jurisdiction-specific cutoff logic (such as SEBI/AMFI rank cutoffs) lives
-/// outside L0 in `tantra-data` / `tantra-market-finance`.
+/// outside L0 in `tantra-data` / `tantra-market-compute`.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
 )]

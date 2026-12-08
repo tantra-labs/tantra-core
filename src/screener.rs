@@ -1,7 +1,7 @@
 //! Converged screener / scan wire contracts (Plan 0004 Phase B).
 //!
 //! Unifies the platform's screener DSL into one recursive, `Decimal`-safe AST
-//! shared by `tantra-core`, `tantra-runtime-api`, `tantra-market-indicators`,
+//! shared by `tantra-core`, `tantra-runtime-api`, `tantra-market-compute`,
 //! `tantra-ui`, and `tantra-ffi` (Python SDK). Zero floats (`f32`/`f64`) ever
 //! appear in wire structs or `PredicateValue` deserialization.
 

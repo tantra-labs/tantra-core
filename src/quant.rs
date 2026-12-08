@@ -1,7 +1,7 @@
 //! Canonical quant transform primitives: returns, volatility, rolling stats.
 //!
 //! This is the single canonical home for the pure, zero-I/O numeric transforms
-//! that downstream crates (`tantra-market-indicators`, `tantra-agent-analytics`,
+//! that downstream crates (`tantra-market-compute`, `tantra-agent-analytics`,
 //! `tantra-runtime-backtest`, and the future `tantra-ledger-allocation`
 //! covariance/return inputs) have historically each re-derived locally:
 //!

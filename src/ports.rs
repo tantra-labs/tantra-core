@@ -325,7 +325,7 @@ pub struct FeeEstimateRequest {
 
 /// Pure, object-safe statutory fee estimation port.
 ///
-/// Implemented once in L2 `tantra-market-finance` (tantra-market gap 0017);
+/// Implemented once in L2 `tantra-market-compute` (tantra-market gap 0017);
 /// L1/L3/L5 depend only on this port (tantra-core gap 0012).
 pub trait FeeSchedulePort: Send + Sync {
     /// Stable identifier of the fee schedule (e.g. `"zerodha-2026-10"`),
