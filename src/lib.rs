@@ -46,6 +46,7 @@ pub mod options;
 pub mod options_suitability;
 pub mod order;
 pub mod order_blocks;
+pub mod performance;
 pub mod portfolio;
 pub mod ports;
 pub mod product;
@@ -108,6 +109,7 @@ pub use order::{
     OrderRequest, OrderSide, OrderStatus, OrderType, RejectReason, TimeInForce,
 };
 pub use order_blocks::OrderBlock;
+pub use performance::{EquitySummary, PerformanceSummary, TradeSummary};
 pub use portfolio::{
     DEFAULT_EQUITY_HOLDING_THRESHOLD_DAYS, LotClassification, MatchedLot, PortfolioAccount,
     PortfolioGreeks, PortfolioHolding, PortfolioMode, PortfolioPosition, PortfolioSnapshot,
@@ -219,6 +221,8 @@ pub use wire::{TraceContext, WireEnvelope};
 ///
 /// v19: additive `LotClassification` lot-classification wire type (gap 0015).
 ///
+/// v20: additive `PerformanceSummary` / `TradeSummary` / `EquitySummary` wire DTOs (plan 0026 Phase 0.2).
+///
 /// # Bump policy
 ///
 /// Bump on ANY wire-visible change (new field, new variant, new type, ...).
@@ -227,7 +231,7 @@ pub use wire::{TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 19;
+pub const SCHEMA_VERSION: u32 = 20;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

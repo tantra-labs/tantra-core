@@ -1910,6 +1910,75 @@
         }
       ]
     },
+    "EquitySummary": {
+      "additionalProperties": false,
+      "description": "Equity-curve statistics.",
+      "properties": {
+        "annualized_return": {
+          "description": "Annualised return (dimensionless).",
+          "format": "double",
+          "type": "number"
+        },
+        "annualized_volatility": {
+          "description": "Annualised volatility (dimensionless).",
+          "format": "double",
+          "type": "number"
+        },
+        "calmar": {
+          "description": "Calmar ratio; `None` when undefined.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_drawdown": {
+          "description": "Maximum drawdown in currency units.",
+          "type": "string"
+        },
+        "max_drawdown_pct": {
+          "description": "Maximum drawdown as a fraction of peak equity (dimensionless).",
+          "format": "double",
+          "type": "number"
+        },
+        "n_periods": {
+          "description": "Number of return periods observed.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sharpe": {
+          "description": "Sharpe ratio; `None` when undefined.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sortino": {
+          "description": "Sortino ratio; `None` when undefined.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "total_return": {
+          "description": "Total return over the window (dimensionless).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "annualized_return",
+        "annualized_volatility",
+        "max_drawdown",
+        "max_drawdown_pct",
+        "n_periods",
+        "total_return"
+      ],
+      "type": "object"
+    },
     "Exchange": {
       "description": "Supported exchanges in the Indian market.\n\nThis is the canonical [`Exchange`] vocabulary: downstream bounded contexts (`tantra-ledger`, `tantra-market`, `tantra-exec`) must never redefine their own exchange enums, only re-use this one.",
       "oneOf": [
@@ -4753,6 +4822,25 @@
         "median_oos_percentile",
         "passed",
         "pbo"
+      ],
+      "type": "object"
+    },
+    "PerformanceSummary": {
+      "additionalProperties": false,
+      "description": "Trade plus equity performance summary.",
+      "properties": {
+        "equity": {
+          "$ref": "#/definitions/EquitySummary",
+          "description": "Equity-curve statistics."
+        },
+        "trades": {
+          "$ref": "#/definitions/TradeSummary",
+          "description": "Closed-trade statistics."
+        }
+      },
+      "required": [
+        "equity",
+        "trades"
       ],
       "type": "object"
     },
@@ -8082,6 +8170,98 @@
       ],
       "type": "object"
     },
+    "TradeSummary": {
+      "additionalProperties": false,
+      "description": "Closed-trade statistics.",
+      "properties": {
+        "avg_loss": {
+          "default": null,
+          "description": "Mean losing PnL; `None` when no losses.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "avg_win": {
+          "default": null,
+          "description": "Mean winning PnL; `None` when no wins.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expectancy": {
+          "description": "Mean PnL per trade.",
+          "type": "string"
+        },
+        "gross_loss": {
+          "description": "Sum of losing PnL (absolute value).",
+          "type": "string"
+        },
+        "gross_profit": {
+          "description": "Sum of winning PnL.",
+          "type": "string"
+        },
+        "n_flat": {
+          "description": "Trades with zero PnL.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_losses": {
+          "description": "Trades with negative PnL.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_trades": {
+          "description": "Number of closed trades.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_wins": {
+          "description": "Trades with positive PnL.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "profit_factor": {
+          "description": "Gross profit over gross loss (dimensionless); `None` when undefined.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "total_fees": {
+          "description": "Total fees paid.",
+          "type": "string"
+        },
+        "total_pnl": {
+          "description": "Net PnL over all trades.",
+          "type": "string"
+        },
+        "win_rate": {
+          "description": "Fraction of winning trades (dimensionless).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "expectancy",
+        "gross_loss",
+        "gross_profit",
+        "n_flat",
+        "n_losses",
+        "n_trades",
+        "n_wins",
+        "total_fees",
+        "total_pnl",
+        "win_rate"
+      ],
+      "type": "object"
+    },
     "TradingState": {
       "description": "Global or per-algo trading status.",
       "oneOf": [
@@ -8618,6 +8798,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 19,
+  "schema_version": 20,
   "title": "tantra-core wire schema"
 }

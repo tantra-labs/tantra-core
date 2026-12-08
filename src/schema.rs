@@ -168,6 +168,7 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<ValidationBlock>();
     generator.subschema_for::<VenueOrderId>();
     generator.subschema_for::<VerificationReceipt>();
+    generator.subschema_for::<PerformanceSummary>();
     generator.subschema_for::<VerificationStatus>();
     generator.subschema_for::<WalkForwardResult>();
     generator.subschema_for::<WireEnvelope<serde_json::Value>>();
