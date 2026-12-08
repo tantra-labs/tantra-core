@@ -215,3 +215,52 @@ pub trait TradingCalendar: Send + Sync {
         d
     }
 }
+
+/// Forwards every [`TradingCalendar`] method (including overridable provided
+/// ones) through a pointer type so `Arc<dyn TradingCalendar>` and `&C` satisfy
+/// `C: TradingCalendar` bounds in downstream blanket impls.
+macro_rules! forward_trading_calendar {
+    ($($ptr:ty),+) => {$(
+        impl<T: TradingCalendar + ?Sized> TradingCalendar for $ptr {
+            fn is_trading_day(&self, date: NaiveDate) -> bool {
+                (**self).is_trading_day(date)
+            }
+            fn is_holiday(&self, date: NaiveDate) -> bool {
+                (**self).is_holiday(date)
+            }
+            #[allow(deprecated)]
+            fn session_for_date(&self, date: NaiveDate) -> Option<SessionWindow> {
+                (**self).session_for_date(date)
+            }
+            fn sessions_for_date(&self, date: NaiveDate) -> Vec<SessionWindow> {
+                (**self).sessions_for_date(date)
+            }
+            fn holidays(&self) -> Vec<NaiveDate> {
+                (**self).holidays()
+            }
+            fn timezone_offset(&self) -> FixedOffset {
+                (**self).timezone_offset()
+            }
+            fn venue_tz(&self) -> &'static str {
+                (**self).venue_tz()
+            }
+            fn is_market_open(&self, utc_time: DateTime<Utc>) -> bool {
+                (**self).is_market_open(utc_time)
+            }
+            fn next_trading_day(&self, date: NaiveDate) -> NaiveDate {
+                (**self).next_trading_day(date)
+            }
+            fn prev_trading_day(&self, date: NaiveDate) -> NaiveDate {
+                (**self).prev_trading_day(date)
+            }
+            fn trading_days_between(&self, from: NaiveDate, to: NaiveDate) -> u32 {
+                (**self).trading_days_between(from, to)
+            }
+            fn add_trading_days(&self, date: NaiveDate, n: i32) -> NaiveDate {
+                (**self).add_trading_days(date, n)
+            }
+        }
+    )+};
+}
+
+forward_trading_calendar!(std::sync::Arc<T>, &T, Box<T>);

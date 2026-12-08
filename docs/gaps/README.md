@@ -9,7 +9,7 @@ Per workspace rule `.agents/rules/gap-tracking.md`:
 
 | # | Title | Severity | Status | Plan |
 |---|---|---|---|---|
-| [0006](0006-canonical-priceband-and-calendar-trait.md) | Duplicated `PriceBand` and calendar traits across four repos | medium | open | [0006](../plans/0006-design-review-2026-11.md) |
+| [0006](0006-canonical-priceband-and-calendar-trait.md) | Duplicated `PriceBand` and calendar traits across four repos | medium | provider done | [0006](../plans/0006-design-review-2026-11.md) |
 | [0007](0007-calendar-session-model.md) | `TradingCalendar` fixed offset, single unvalidated session, no day navigation | medium | open | [0006](../plans/0006-design-review-2026-11.md) |
 | [0009](0009-bar-invariants-and-interval.md) | `Bar` lacks interval, OHLC invariants and timestamp semantics | medium | open | [0006](../plans/0006-design-review-2026-11.md) |
 | [0010](0010-decimal-wire-scale-pinning.md) | Inline `Decimal` serialization not pinned to a canonical representation (core done, v13; ffi parity vector + tuple/map fields remain) | low | open | [0006](../plans/0006-design-review-2026-11.md) |

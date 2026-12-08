@@ -1,6 +1,6 @@
 # 0006 — Duplicated `PriceBand` and calendar traits across four repos
 
-**Status**: open
+**Status**: provider done, awaiting consumers (market-finance PriceBand removal, agent CalendarReader, runtime RuntimeNseCalendar shims)
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: duplication · **Severity**: medium
 **Plan**: [0006](../plans/0006-design-review-2026-11.md)
 
@@ -27,6 +27,17 @@ Circuit-band logic exists twice with different validity rules. A calendar change
 4. Land the calendar session-model change ([0007](0007-calendar-session-model.md)) before consumers migrate, so they bind to the final trait shape.
 
 **Verification**: re-point the existing market-finance tests; add a trait-object test where `Arc<dyn TradingCalendar>` is used from all three consumers; `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `make check`, `make test`, `make prod` in each touched repo.
+
+## Provider side done (no schema change)
+
+- `PriceBand` (validated, `contains`, `as_of`) is the single definition; market-finance must re-use it.
+- `TradingCalendar` now has forwarding impls for `Arc<T>`, `&T`, `Box<T>` (`T: ?Sized`), so `Arc<dyn TradingCalendar>` satisfies `C: TradingCalendar` bounds and `impl<T: TradingCalendar + ?Sized> MarketCalendar for T` works downstream. Tests: `tests/calendar_shared_surface_tests.rs`.
+
+## Remaining consumer steps
+
+1. `tantra-market-finance`: delete its `PriceBand` (`rules.rs`), use core's; make `MarketCalendar` a supertrait/blanket impl over `TradingCalendar`; re-point tests.
+2. `tantra-agent-chat-tools`: make `CalendarReader` an adapter over `Arc<dyn TradingCalendar>` wired in the runtime composition root.
+3. `tantra-runtime-api-rest`: drop the `RuntimeNseCalendar` shims (`experimental_analysis.rs`).
 
 ## Related
 
