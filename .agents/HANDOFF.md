@@ -1,45 +1,23 @@
 # HANDOFF — tantra-core
 
-**Status**: Tier 0 complete; plan 0001 + analytics gates merged. Docs rewritten
-this change.
+**Status**: **Wave 1 provider-side COMPLETE (2026-12-09)** — `SCHEMA_VERSION = 21` (`schema/compatibility/v7..v21` frozen, `make schema-check` + `wasm32` green); `tantra-research` extracted (`5b298a5`, Plan `0026` Ph 1.1); ISP ports (`f49252e`, Ph 1.2), statutory tables (`95d84db`, Ph 0.3, gap `0016` closed `4bd751e`), `PerformanceSummary` (`0e548b7`, Ph 0.2), and `LotClassification` (gap `0015` closed) landed.
 
 ## Phase / Slice Status
-- **Tier 0 (COMPLETE)**: Shared Kernel implemented (migration + plan 0001 +
-  analytics gates). Modules: `types`, `ids`, `error`, `instrument`, `market`,
-  `order`, `decision`, `events`, `wire`, `calendar`, `portfolio`, `screener`,
-  `signal`, `ports`, `sizing`, `quant`, `analytics/`. `schema/` golden +
-  compatibility vectors. `cargo test --profile prod` green.
-- **Docs (COMPLETE, this change)**: `docs/roadmap/` dismantled. Completed
-  milestones folded into `docs/design/` (architecture status + module
-  references); only remaining item (call-site consolidation) stays as gap 0001
-  tracked by plan 0002. Added `code-ids.md` and `code-wire-contracts.md` so
-  every module in `src/` maps to a design doc. Corrected `code-events.md`
-  (`OrderEventKind` = Acked/Filled/Rejected/Cancelled; `TraceContext` does
-  derive serde + JsonSchema) and `code-decision.md` (`validate()` requires
-  `algo_id` on `CancelOrder` too).
+
+- **Closed in Wave 1**: `0016` (`4bd751e`, statutory rates moved to core & `tantra-market-compute` migrated), `0015` (`8fafbff` + `tantra-ledger` `383f2e1` `LotClassification`). Earlier (`0001`–`0005`, `0008`, `0011`–`0012`) in [`docs/gaps/README.md`](../docs/gaps/README.md#closed-gaps).
+- **Provider-done, consumer-pending (`v13`–`v21`)**: `0006` (`f175b39`, market `c3d3097`; `tantra-agent` `0029` & `tantra-runtime` `0058` remain), `0007` (`96157f2`, v16), `0009` (`5562006`, v15, market `9b395ae`; adapters `0020` & runtime `wire::Bar` remain), `0010` (`5bb0003`, v13; `tantra-ffi` `0016` parity vector remains), `0013` (`8cfcad4`, v17; agent `0029`, risk literal, web `0088` remain), `0014` (`6757ca1`, v18; runtime `0044`/`0056`, strategies `0021`, web `0093` remain).
+- **Plan `0026` Ph 0–1**: Ph 0.2 (`0e548b7`), Ph 0.3 (`95d84db`), Ph 1.1 (`5b298a5` `crates/tantra-research`), Ph 1.2 (`f49252e` `Clock`, `SessionStorePort`, `OrderCorrelationPort`, `ExecutionPort`, `MarketDataPort`, `SubscriptionPort`).
+- **Deferred breaking/follow-up gaps**: [`0017`](../docs/gaps/0017-taxlot-total-basis-money.md) (`TaxLot` total-basis `Money`) and [`0018`](../docs/gaps/0018-typed-place-order-decision.md) (`Decision::PlaceOrder` typed `InstrumentId`/`AlgoId`, schema v22; additive helpers `2201db6` landed).
 
 ## Decisions & Discoveries
-- Zero-floats: `rust_decimal` `maths` feature keeps `ln`/`sqrt` pure `Decimal`
-  (no `f64` intermediates, even in `quant.rs`).
-- Zero-I/O purity + zero inline tests in `src/` verified.
-- Wire contracts: `SCHEMA_VERSION = 12` (N-2 window), `REST_API_VERSION = "v2"`
-  (`API_VERSION = "v1"` legacy alias); `schema/domain/domain_schema.json` is
-  generated (`make schema`), never hand-edited; freeze on every bump (`make schema-freeze`).
-- Gap 0001 + plan 0002 closed 2026-11-14: the Phase A audit found **no 1:1 delegation
-  sites** (`tantra-market-indicators` streaming f64, `tantra-agent-analytics` statistical
-  f64 vs `tantra_core::quant` batch Decimal); verdict + matrix in `code-quant.md`. Delegation
-  remains a revisit-on-future-consumer item, not a rewrite.
+
+- Zero-floats: `rust_decimal` `maths` keeps `ln`/`sqrt` pure `Decimal`; `libm` handles `erf`/`erfc`. Zero-I/O, zero wall-clock, zero `uuid/v4`, zero inline `#[cfg(test)]` in `src/`.
+- `schema/domain/domain_schema.json` is generated (`make schema`), never hand-edited; every `SCHEMA_VERSION` bump must freeze `schema/compatibility/v<N>_domain_schema.json` + golden corpus (`make schema-freeze`) and keep N-2 compatibility.
 
 ## Immediate Next Step
-- Plan 0007 (gaps 0011/0012, `f09f7ef`) landed: `ResearchDossier`/`VerificationReceipt`,
-  `CashFlowSchedule`, `OptionsCapitalCheck`, `FeeSchedulePort`, schema v12. Downstream
-  consumers (root plan 0024 Phase 1+): tantra-market gap 0017 implements `FeeSchedulePort`;
-  tantra-ffi gap 0012 regenerates wheel schema for v12. Remaining open core gaps:
-  0006, 0007, 0009, 0010 (plan 0006).
+
+- **Wave 3/4 consumer coordination**: Once `tantra-runtime` (`0058`, `0056`) and `tantra-ffi` (`0016`) migrate onto `v13`–`v21`, execute breaking `v22` changes for `0017` (`TaxLot` total-basis `Money`), `0018` (typed `Decision::PlaceOrder`), and Plan `0006` R5 (`DatasetId`/`TradeId`/`VenueOrderId` `try_new`), then close remaining gaps `0006`–`0014`.
 
 ## Operating Invariants
-- Canonical profile `prod`: `cargo build/check/test --profile prod`.
-- Tests in `tests/` parallel to `src/`; no in-file `#[test]` blocks.
-- `cargo fmt --check`, `cargo clippy --workspace --all-targets --profile prod -- -D warnings`, `cargo test --workspace --profile prod` green.
-- Docs reflect the actual source tree (`docs/design/` per module; `docs/gaps/`
-  per stub; `docs/plans/` per roadmap item).
+
+- Canonical profile `prod`: `cargo fmt --check`, `cargo clippy --workspace --all-targets --profile prod -- -D warnings`, `cargo test --workspace --profile prod`, `cargo check --workspace --target wasm32-unknown-unknown --profile prod`, `make schema-check`.
