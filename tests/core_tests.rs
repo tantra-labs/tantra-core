@@ -831,14 +831,14 @@ impl TradingCalendar for MockTradingCalendar {
         self.holidays.contains(&date)
     }
 
-    fn session_for_date(&self, date: chrono::NaiveDate) -> Option<SessionWindow> {
+    fn sessions_for_date(&self, date: chrono::NaiveDate) -> Vec<SessionWindow> {
         if self.is_trading_day(date) {
-            Some(SessionWindow::new(
+            vec![SessionWindow::new(
                 chrono::NaiveTime::from_hms_opt(9, 15, 0).unwrap(),
                 chrono::NaiveTime::from_hms_opt(15, 30, 0).unwrap(),
-            ))
+            )]
         } else {
-            None
+            vec![]
         }
     }
 

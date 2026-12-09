@@ -24,8 +24,8 @@ impl TradingCalendar for WeekdayCal {
     fn is_holiday(&self, date: NaiveDate) -> bool {
         self.holidays.contains(&date)
     }
-    fn session_for_date(&self, _date: NaiveDate) -> Option<SessionWindow> {
-        None
+    fn sessions_for_date(&self, _date: NaiveDate) -> Vec<SessionWindow> {
+        vec![]
     }
     fn holidays(&self) -> Vec<NaiveDate> {
         self.holidays.clone()

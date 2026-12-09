@@ -25,13 +25,6 @@ impl TradingCalendar for TableCal {
     fn is_holiday(&self, date: NaiveDate) -> bool {
         self.holidays.contains(&date)
     }
-    fn session_for_date(&self, date: NaiveDate) -> Option<SessionWindow> {
-        if self.is_trading_day(date) {
-            self.sessions.first().copied()
-        } else {
-            None
-        }
-    }
     fn sessions_for_date(&self, date: NaiveDate) -> Vec<SessionWindow> {
         if self.is_trading_day(date) {
             self.sessions.clone()
@@ -47,18 +40,21 @@ impl TradingCalendar for TableCal {
     }
 }
 
-/// Implements ONLY the pre-0007 required methods.
-struct LegacyCal;
-impl TradingCalendar for LegacyCal {
+/// Implements only `sessions_for_date` so we verify the `session_for_date` shim delegates to it.
+struct ShimCal;
+impl TradingCalendar for ShimCal {
     fn is_trading_day(&self, date: NaiveDate) -> bool {
         !matches!(date.weekday(), Weekday::Sat | Weekday::Sun)
     }
     fn is_holiday(&self, _date: NaiveDate) -> bool {
         false
     }
-    fn session_for_date(&self, date: NaiveDate) -> Option<SessionWindow> {
-        self.is_trading_day(date)
-            .then(|| SessionWindow::new(t(9, 15), t(15, 30)))
+    fn sessions_for_date(&self, date: NaiveDate) -> Vec<SessionWindow> {
+        if self.is_trading_day(date) {
+            vec![SessionWindow::new(t(9, 15), t(15, 30))]
+        } else {
+            vec![]
+        }
     }
     fn holidays(&self) -> Vec<NaiveDate> {
         vec![]
@@ -76,8 +72,8 @@ impl TradingCalendar for NeverOpen {
     fn is_holiday(&self, _: NaiveDate) -> bool {
         true
     }
-    fn session_for_date(&self, _: NaiveDate) -> Option<SessionWindow> {
-        None
+    fn sessions_for_date(&self, _: NaiveDate) -> Vec<SessionWindow> {
+        vec![]
     }
     fn holidays(&self) -> Vec<NaiveDate> {
         vec![]
@@ -189,14 +185,19 @@ fn overnight_spills_into_next_calendar_day() {
 }
 
 #[test]
-fn legacy_impl_still_works() {
-    let cal = LegacyCal;
+fn shim_delegates_to_sessions_for_date() {
+    let cal = ShimCal;
     let fri = d(2026, 12, 4);
     assert_eq!(
         cal.sessions_for_date(fri),
         vec![SessionWindow::new(t(9, 15), t(15, 30))]
     );
+    assert_eq!(
+        cal.session_for_date(fri),
+        Some(SessionWindow::new(t(9, 15), t(15, 30)))
+    );
     assert!(cal.sessions_for_date(d(2026, 12, 5)).is_empty());
+    assert_eq!(cal.session_for_date(d(2026, 12, 5)), None);
     assert_eq!(cal.venue_tz(), "UTC");
     assert_eq!(cal.next_trading_day(fri), d(2026, 12, 7));
     // 09:15 IST = 03:45 UTC

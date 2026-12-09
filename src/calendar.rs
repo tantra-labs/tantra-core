@@ -105,15 +105,14 @@ pub trait TradingCalendar: Send + Sync {
     /// Check if a date is a declared market holiday.
     fn is_holiday(&self, date: NaiveDate) -> bool;
 
+    /// All session windows (pre-open, regular, auction, special) starting on
+    /// `date`.
+    fn sessions_for_date(&self, date: NaiveDate) -> Vec<SessionWindow>;
+
     /// Get the applicable single session window for a date, if any.
     #[deprecated(note = "use `sessions_for_date`; kept as a shim for one release")]
-    fn session_for_date(&self, date: NaiveDate) -> Option<SessionWindow>;
-
-    /// All session windows (pre-open, regular, auction, special) starting on
-    /// `date`. Default delegates to the legacy [`Self::session_for_date`].
-    fn sessions_for_date(&self, date: NaiveDate) -> Vec<SessionWindow> {
-        #[allow(deprecated)]
-        self.session_for_date(date).into_iter().collect()
+    fn session_for_date(&self, date: NaiveDate) -> Option<SessionWindow> {
+        self.sessions_for_date(date).into_iter().next()
     }
 
     /// Declared holiday dates as a flat list.

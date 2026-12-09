@@ -1,6 +1,5 @@
 //! Gap 0006 core side: one `PriceBand` and one calendar surface that
 //! downstream traits can blanket-impl over (`Arc<dyn TradingCalendar>`).
-#![allow(deprecated)]
 
 use std::sync::Arc;
 
@@ -16,9 +15,6 @@ impl TradingCalendar for Nse {
     }
     fn is_holiday(&self, _: NaiveDate) -> bool {
         false
-    }
-    fn session_for_date(&self, _: NaiveDate) -> Option<SessionWindow> {
-        None
     }
     fn sessions_for_date(&self, date: NaiveDate) -> Vec<SessionWindow> {
         if self.is_trading_day(date) {
