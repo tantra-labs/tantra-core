@@ -1,7 +1,7 @@
 # 0006 — tantra-core design review (2026-11): value-object invariants, wire-schema evolution & canonical types
 
 **Status**: In progress (2026-11-25 — Phase A #1–#2 / gaps 0003, 0005 closed)
-**Scope**: `tantra-core` · **Umbrella**: root `docs/plans/0021-workspace-design-review-2026-11.md`
+**Scope**: `tantra-core` · **Umbrella**: root plan 0027 (which replaced 0021)
 
 ## 0. Executive Summary & Objective
 
@@ -16,11 +16,11 @@ This plan makes the kernel self-validating, makes wire evolution CI-enforced, an
 | 0003 (closed — see [gaps README](../gaps/README.md#closed-gaps)) | Value objects constructible in invalid states | design-flaw | high (closed 2026-11-24) |
 | 0004 (closed `7926c59`) | Wire-schema compatibility gate (v7/v8 only, top-level keys) | deployment | high |
 | 0005 (closed — see [gaps README](../gaps/README.md#closed-gaps)) | `PortError` stringly-typed, no `unavailable`, `cancel(&str)` | design-flaw | medium (closed 2026-11-25) |
-| [0006](../gaps/0006-canonical-priceband-and-calendar-trait.md) | Duplicated `PriceBand` and calendar traits | duplication | medium |
+| [0006](../gaps/README.md#closed-gaps) | Duplicated `PriceBand` and calendar traits | duplication | medium |
 | [0007](../gaps/0007-calendar-session-model.md) | Calendar session model (fixed offset, single window) | design-flaw | medium |
 | 0008 | `Money::notional` hard-codes INR — **closed 2026-11-26** (see [gaps index](../gaps/README.md)) | design-flaw | medium |
-| [0009](../gaps/0009-bar-invariants-and-interval.md) | `Bar` interval, OHLC invariants, timestamp semantics | design-flaw | medium |
-| [0010](../gaps/0010-decimal-wire-scale-pinning.md) | Decimal wire representation not pinned | deployment | medium |
+| [0009](../gaps/README.md#closed-gaps) | `Bar` interval, OHLC invariants, timestamp semantics | design-flaw | medium |
+| [0010](../gaps/README.md#closed-gaps) | Decimal wire representation not pinned | deployment | medium |
 
 Plan-only items (no standalone gap doc):
 
