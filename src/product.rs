@@ -32,6 +32,12 @@ pub enum Product {
 }
 
 impl Product {
+    /// Serde default for payloads that carry no product: v22 and older wire
+    /// data had no product field and everything was booked as delivery.
+    pub const fn legacy_default() -> Self {
+        Product::Delivery
+    }
+
     /// Whether the product results in Demat settlement (T+1).
     pub fn requires_settlement(self) -> bool {
         matches!(self, Self::Delivery | Self::Mtf)

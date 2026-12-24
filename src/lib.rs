@@ -207,6 +207,8 @@ pub use wire::{TraceContext, WireEnvelope};
 ///
 /// v22: `TaxLot.cost_basis` (optional on the wire), `Decision::PlaceOrder.instrument` (replaces `symbol`, legacy key still read), `AlgoId`-typed decision algo ids, `FeeEstimateRequest.commodity_class`/`CommodityClass` (plan 0008).
 ///
+/// v23: `OrderRequest.product` and `FillReport.product` (default delivery when absent; plan 0009).
+///
 /// # Bump policy
 ///
 /// Bump on ANY wire-visible change (new field, new variant, new type, ...).
@@ -215,7 +217,7 @@ pub use wire::{TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 22;
+pub const SCHEMA_VERSION: u32 = 23;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

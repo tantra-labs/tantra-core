@@ -1,0 +1,11 @@
+{
+  "client_order_id": "01234567-89ab-4cde-8123-456789abcdef",
+  "instrument": { "exchange": "NSE", "symbol": "RELIANCE" },
+  "side": "BUY",
+  "order_type": { "type": "market" },
+  "quantity": "100",
+  "tif": "DAY",
+  "algo_id": "ALGO-GOLDEN",
+  "correlation_id": "01234567-89ab-4cde-8123-456789abcdef",
+  "product": "intraday"
+}

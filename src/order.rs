@@ -2,6 +2,7 @@
 
 use crate::error::CoreError;
 use crate::ids::{AlgoId, ClientOrderId};
+use crate::product::Product;
 use crate::types::{InstrumentId, Money, Price, Quantity};
 use crate::wire::TraceContext;
 use chrono::{DateTime, Utc};
@@ -181,6 +182,10 @@ pub struct OrderRequest {
     /// Optional W3C distributed trace context
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace_context: Option<TraceContext>,
+    /// Product the order is placed under (plan 0009). Absent on v22 and older
+    /// payloads, which read as [`Product::Delivery`].
+    #[serde(default = "Product::legacy_default")]
+    pub product: Product,
 }
 
 impl OrderRequest {
@@ -211,7 +216,14 @@ impl OrderRequest {
             client_id: None,
             correlation_id: Some(client_order_id.as_uuid()),
             trace_context: None,
+            product: Product::Delivery,
         }
+    }
+
+    /// Set the product the order is placed under (default [`Product::Delivery`]; plan 0009).
+    pub fn with_product(mut self, product: Product) -> Self {
+        self.product = product;
+        self
     }
 
     /// Attach a client or account ID.
@@ -353,6 +365,10 @@ pub struct FillReport {
     /// Optional W3C distributed trace context
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace_context: Option<TraceContext>,
+    /// Product the fill was booked under (plan 0009). Absent on v22 and older
+    /// payloads, which read as [`Product::Delivery`].
+    #[serde(default = "Product::legacy_default")]
+    pub product: Product,
 }
 
 impl FillReport {
@@ -390,7 +406,14 @@ impl FillReport {
             fee: Money::zero_inr(),
             fee_breakdown: None,
             trace_context: None,
+            product: Product::Delivery,
         }
+    }
+
+    /// Set the product the fill was booked under (default [`Product::Delivery`]; plan 0009).
+    pub fn with_product(mut self, product: Product) -> Self {
+        self.product = product;
+        self
     }
 
     /// Returns correlation ID or falls back to client_order_id.
