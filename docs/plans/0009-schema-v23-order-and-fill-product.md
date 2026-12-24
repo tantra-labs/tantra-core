@@ -1,6 +1,6 @@
 # 0009 — Schema v23: orders and fills carry their product
 
-**Status**: Proposed (2026-12-24). Root plan 0027 step 10 (runtime gap 0058, product type of holdings); operator chose to do this schema change now rather than wait for a later batch.
+**Status**: In progress (2026-12-24): phases 1–4 done (runtime `98144c5`, ledger `0825e33` for phase 4); phase 5 (agent, ffi, ui literals) left. Root plan 0027 step 10 (runtime gap 0058, product type of holdings); operator chose to do this schema change now rather than wait for a later batch.
 
 ## 0. Executive Summary & Objective
 
