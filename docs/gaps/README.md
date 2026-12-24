@@ -10,13 +10,13 @@ Per workspace rule `.agents/rules/gap-tracking.md`:
 | # | Title | Severity | Status | Plan |
 |---|---|---|---|---|
 | [0007](0007-calendar-session-model.md) | Old single-session calendar call; shared IST trading-day vectors | low | open (narrowed 2026-12-21) | [0006](../plans/0006-design-review-2026-11.md) |
-| [0017](0017-taxlot-total-basis-money.md) | `TaxLot` carries per-unit `Decimal` basis, not total-basis `Money` | medium | open | — (consumer `tantra-ledger` 0021) |
-| [0018](0018-typed-place-order-decision.md) | `Decision::PlaceOrder` stringly instrument/algo-id; typed `InstrumentId`/`AlgoId` (schema v22) | medium | open | — (consumer `tantra-risk` 0012) |
 
 ## Closed Gaps
 
 | # | Title | Closed In |
 |---|---|---|
+| 0018 | `Decision::PlaceOrder` stringly instrument/algo-id | 2026-12-24: `5d0336f` (schema v22, plan 0008): `PlaceOrder.instrument: InstrumentId` (object or `EXCHANGE:SYMBOL` string; legacy `symbol` key reads as NSE), every decision `algo_id` is a checked `AlgoId`; schema exemption `PLACE_ORDER_INSTRUMENT_V22`; consumers: ledger `c7a3fea`, risk `96d8303`, market `58a5688`, agent `f9bd181`, exec `028f4c7`, runtime `ec093ba`, ffi `33d1b6f`, ui `ce23dc6`. Re-keying risk on `AlgoId`: risk 0012 (root plan 0027 step 10). |
+| 0017 | `TaxLot` per-unit basis, no total-basis `Money` | 2026-12-24: `5d0336f` (schema v22, plan 0008): `TaxLot.cost_basis: Money` (total of the original quantity; legacy lots read `entry_price * quantity`, overflow is a read error), exact `basis_of`/`remaining_basis`/`matched_basis`; consumers: ledger `c7a3fea`, risk `96d8303`, market `58a5688`, agent `f9bd181`, exec `028f4c7`, runtime `ec093ba`, ffi `33d1b6f`, ui `ce23dc6`. Exact demerger split and cash-in-lieu: ledger 0021 (step 10). |
 | 0014 | `CashFlowSchedule` lacks basket-lot sizing, cadences and SIP horizon | Closed 2026-12-21: landed in schema v18. Consumers are tracked where the work is: `tantra-runtime` gaps 0044 and 0056, `tantra-ui-web` gap 0093. |
 | 0013 | `ResearchDossier` lacks display fields | Closed 2026-12-21: all fields landed in schema v17 and `tantra-risk` builds them. Producers do not fill them yet: `tantra-agent` gap 0029. |
 | 0010 | Inline `Decimal` serialization not pinned to a canonical form | Closed 2026-12-21: schema v13; Python parity test over `tests/golden/decimal_wire.json` in `tantra-ffi` `c2d2f99`. |

@@ -16,13 +16,13 @@ references + implementation record); the only remaining roadmap item
 
 | # | Title | Target Scope | Status |
 |---|---|---|---|
-| [0008](0008-schema-v22.md) | Schema v22: lot cost basis, typed `PlaceOrder`, commodity class in fee requests | `tantra-core` + 7 consumer repos | Ready for Implementation (2026-12-24) — gaps 0017, 0018, market 0019 item 1; root plan 0027 step 9 |
 | [0006](0006-design-review-2026-11.md) | tantra-core design review (2026-11): value-object invariants, wire-schema evolution & canonical types | `tantra-core` | Proposed (2026-11-23) — gaps 0003–0010 + R1–R5 |
 
 ## Implemented Plans
 
 | # | Title | Target Scope | Implemented In |
 |---|---|---|---|
+| 0008 | Schema v22: lot cost basis, typed `PlaceOrder`, commodity class in fee requests | `tantra-core` + 8 consumer repos | Implemented 2026-12-24 (root plan 0027 step 9): core `5d0336f` (v22 frozen); consumers: ledger `c7a3fea`, risk `96d8303`, market `58a5688`, agent `f9bd181`, exec `028f4c7`, runtime `ec093ba`, ffi `33d1b6f`, ui `ce23dc6`. Gaps 0017, 0018 closed; market 0019 item 1 done (item 2 stays). Plan doc cleaned up. |
 | 0007 | Verifiable Research Dossier, `CashFlowSchedule`, `OptionsCapitalCheck` & `FeeSchedulePort` Wire Contracts | `src/dossier.rs`, `src/cashflow.rs`, `src/options_suitability.rs`, `src/ports.rs`, `src/schema.rs` | Implemented 2026-11-28 (root plan `0024` Phase 0, L0): `f09f7ef` — gaps 0011 + 0012 closed; `SCHEMA_VERSION` v12 frozen with golden corpus. Plan doc cleaned up. |
 | 0005 | Trade Planner & Trade Manager (entry/SL/TSL/scale-out/sizing, named presets) | `tantra-core`, `tantra-ledger-oms`, `tantra-runtime-config` | Implemented 2026-11-17 (root plan `0008` P1–P3): **P1** `src/trade_plan.rs` + `src/chart_pattern.rs` + `TradePlanner` + `RiskBudget` weight/ADV (`SCHEMA_VERSION` v10); **P2** `TradeManager` state machine (`tantra-ledger-oms/src/trade_manager.rs`, 15 tests + proptest); **P3** canonical TOML presets (`tantra-runtime-config/src/presets.rs`, 5 tests incl. golden vectors). Downstream P3b/P4–P7 tracked in sibling repos; plan doc cleaned up 2026-11-24. |
 | 0003 | Intraday Level-Map, Options-Positioning & Signal Domain Types (Elephant Edge EE+) | `src/levels.rs`, `src/options.rs`, `src/order_blocks.rs`, `src/signals.rs` | Closed 2026-11-17 (T12.1): `LevelKind`/`LevelSide`/`Level`/`LevelMap`/`LevelId`, `OptionChainSnapshot`/`StrikePositioning`/`GammaExposure` + `gamma_flip_strike`, `OrderBlock`, `SignalKind`/`StrategySignal` (→`Signal`)/`PositionIntent`; `SCHEMA_VERSION` v9; tests + golden vectors. Stop/trail live in plan 0005 `src/trade_plan.rs` (reconciliation). |
