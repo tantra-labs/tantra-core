@@ -157,6 +157,12 @@ impl AlgoId {
     }
 }
 
+impl std::borrow::Borrow<str> for AlgoId {
+    fn borrow(&self) -> &str {
+        &self.0
+    }
+}
+
 impl PartialEq<str> for AlgoId {
     fn eq(&self, other: &str) -> bool {
         self.0 == other
