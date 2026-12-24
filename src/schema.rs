@@ -36,6 +36,7 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<FeeBreakdown>();
     generator.subschema_for::<FeeEstimateRequest>();
     generator.subschema_for::<FeeProduct>();
+    generator.subschema_for::<CommodityClass>();
     generator.subschema_for::<FillReport>();
     generator.subschema_for::<GammaExposure>();
     generator.subschema_for::<HoldoutResult>();

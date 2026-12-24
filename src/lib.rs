@@ -105,11 +105,11 @@ pub use portfolio::{
     PortfolioSource, PortfolioTotals, PositionRecord, TaxLot,
 };
 pub use ports::{
-    BarReader, BarRequest, Clock, ConnectorState, DatedInstrument, DepthReader, ExecutionGateway,
-    ExecutionPort, FeeEstimateRequest, FeeProduct, FeeSchedulePort, InstrumentMaster,
-    MarketDataConnector, MarketDataPort, MarketEvent, OrderCorrelationPort, PortError,
-    PortErrorKind, PortResult, PositionSizer, QuoteReader, SessionStorePort, SubscriptionParams,
-    SubscriptionPort, TickReader, TickRequest,
+    BarReader, BarRequest, Clock, CommodityClass, ConnectorState, DatedInstrument, DepthReader,
+    ExecutionGateway, ExecutionPort, FeeEstimateRequest, FeeProduct, FeeSchedulePort,
+    InstrumentMaster, MarketDataConnector, MarketDataPort, MarketEvent, OrderCorrelationPort,
+    PortError, PortErrorKind, PortResult, PositionSizer, QuoteReader, SessionStorePort,
+    SubscriptionParams, SubscriptionPort, TickReader, TickRequest,
 };
 pub use product::Product;
 pub use quant::{
@@ -205,6 +205,8 @@ pub use wire::{TraceContext, WireEnvelope};
 ///
 /// v21: trade_plan/screener/dossier moved to tantra-research (plan 0026 Phase 1.1); their schemas are no longer part of tantra-core's domain schema.
 ///
+/// v22: `TaxLot.cost_basis` (optional on the wire), `Decision::PlaceOrder.instrument` (replaces `symbol`, legacy key still read), `AlgoId`-typed decision algo ids, `FeeEstimateRequest.commodity_class`/`CommodityClass` (plan 0008).
+///
 /// # Bump policy
 ///
 /// Bump on ANY wire-visible change (new field, new variant, new type, ...).
@@ -213,7 +215,7 @@ pub use wire::{TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 21;
+pub const SCHEMA_VERSION: u32 = 22;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

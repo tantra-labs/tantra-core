@@ -44,6 +44,7 @@ fn req(side: OrderSide) -> FeeEstimateRequest {
         price: Price::try_new(Decimal::from(1000)).unwrap(),
         quantity: Quantity::try_new(Decimal::from(10)).unwrap(),
         product: FeeProduct::Delivery,
+        commodity_class: None,
     }
 }
 

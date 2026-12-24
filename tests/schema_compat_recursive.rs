@@ -105,6 +105,14 @@ const MOVED_TO_RESEARCH_V21: &[&str] = &[
 ];
 const MOVED_TO_RESEARCH_VERSION: u32 = 21;
 
+/// Documented, deliberate breaking-change exemption (tantra-core gap 0018 /
+/// plan 0008): v22 replaces `Decision::PlaceOrder.symbol` with
+/// `instrument` (the deserialiser still accepts the legacy `symbol` key), so
+/// the `PlaceOrder` variant (index 0) differs from pre-v22 snapshots. Only this
+/// variant path, and only against snapshots older than v22, is exempt.
+const PLACE_ORDER_INSTRUMENT_V22: &[&str] = &["definitions/Decision/variants/0:"];
+const PLACE_ORDER_INSTRUMENT_VERSION: u32 = 22;
+
 const BAR_INTERVAL_FIRST_VERSION: u32 = 15;
 
 fn snapshot_version(path: &Path) -> Option<u32> {
@@ -143,6 +151,11 @@ fn frozen_snapshots_are_backward_compatible() {
                 && BAR_INTERVAL_EXEMPT_PREFIXES
                     .iter()
                     .any(|p| v.starts_with(p))
+            {
+                continue;
+            }
+            if k < PLACE_ORDER_INSTRUMENT_VERSION
+                && PLACE_ORDER_INSTRUMENT_V22.iter().any(|p| v.starts_with(p))
             {
                 continue;
             }

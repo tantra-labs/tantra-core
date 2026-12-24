@@ -305,6 +305,17 @@ pub enum FeeProduct {
     Carryforward,
 }
 
+/// Commodity sub-class for MCX fee schedules (tantra-core plan 0008).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum CommodityClass {
+    /// Notified agricultural commodity derivatives on MCX: exempt from CTT (0%), SEBI turnover fee ₹1/crore (1e-7), and MCX agri futures exchange rate 0.00175% (₹1.75/lakh, MCX/F&A/631/2024 agri slab).
+    Agri,
+    /// Non-agricultural commodities (bullion, energy, base metals; conservative default).
+    #[default]
+    NonAgri,
+}
+
 /// One leg to cost: instrument, kind, side, price, quantity, product.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -321,6 +332,10 @@ pub struct FeeEstimateRequest {
     pub quantity: Quantity,
     /// Product/segment driving statutory rates.
     pub product: FeeProduct,
+    /// Commodity sub-class for MCX legs; `None` means the schedule's default
+    /// ([`CommodityClass::NonAgri`]). Ignored for non-commodity instruments.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub commodity_class: Option<CommodityClass>,
 }
 
 /// Pure, object-safe statutory fee estimation port.

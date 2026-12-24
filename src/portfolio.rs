@@ -5,10 +5,11 @@
 //! ledger-internal engine state.
 
 use chrono::{DateTime, NaiveDate, Utc};
-use rust_decimal::Decimal;
+use rust_decimal::{Decimal, RoundingStrategy};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::error::CoreError;
 use crate::ids::{AccountId, LotId};
 use crate::instrument::PositionSide;
 use crate::product::Product;
@@ -135,7 +136,12 @@ pub struct PortfolioSnapshot {
 
 /// A FIFO tax lot: the canonical cost-basis record for strict FIFO settlement
 /// accounting (root gap 0014; single owner, re-exported by `tantra-ledger`).
+///
+/// `cost_basis` is the total basis of the original `quantity` (schema v22). It
+/// is optional on the wire: legacy payloads without it deserialise to
+/// `entry_price * quantity` in the instrument's venue currency.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(try_from = "TaxLotRaw")]
 pub struct TaxLot {
     pub lot_id: LotId,
     pub account_id: AccountId,
@@ -146,12 +152,130 @@ pub struct TaxLot {
     pub remaining_quantity: Quantity,
     pub entry_date: NaiveDate,
     pub created_at: DateTime<Utc>,
+    /// Total cost basis of the original `quantity`.
+    #[schemars(with = "Option<Money>")]
+    pub cost_basis: Money,
+}
+
+/// Wire form of [`TaxLot`] with `cost_basis` optional (legacy payloads).
+#[derive(Deserialize)]
+struct TaxLotRaw {
+    lot_id: LotId,
+    account_id: AccountId,
+    instrument: InstrumentId,
+    side: PositionSide,
+    entry_price: Price,
+    quantity: Quantity,
+    remaining_quantity: Quantity,
+    entry_date: NaiveDate,
+    created_at: DateTime<Utc>,
+    #[serde(default)]
+    cost_basis: Option<Money>,
+}
+
+impl TryFrom<TaxLotRaw> for TaxLot {
+    type Error = CoreError;
+
+    fn try_from(raw: TaxLotRaw) -> Result<Self, CoreError> {
+        let cost_basis = match raw.cost_basis {
+            Some(basis) => basis,
+            None => {
+                let amount = raw
+                    .entry_price
+                    .value()
+                    .checked_mul(raw.quantity.value())
+                    .ok_or_else(|| {
+                        CoreError::Validation(format!("cost basis of lot {} overflows", raw.lot_id))
+                    })?;
+                Money::new(amount, raw.instrument.exchange().currency())
+            }
+        };
+        Ok(Self {
+            lot_id: raw.lot_id,
+            account_id: raw.account_id,
+            instrument: raw.instrument,
+            side: raw.side,
+            entry_price: raw.entry_price,
+            quantity: raw.quantity,
+            remaining_quantity: raw.remaining_quantity,
+            entry_date: raw.entry_date,
+            created_at: raw.created_at,
+            cost_basis,
+        })
+    }
 }
 
 impl TaxLot {
     /// True once the lot has been fully matched away.
     pub fn is_exhausted(&self) -> bool {
         self.remaining_quantity.value() <= Decimal::ZERO
+    }
+
+    /// Cost basis attributable to `q` units of this lot:
+    /// `cost_basis * q / quantity`, rounded half-even to the currency's minor
+    /// unit. When `q == quantity` it is `cost_basis` itself, unrounded, so the
+    /// parts of a lot always add up to its exact total; zero when `q` is zero
+    /// (or the lot quantity is zero).
+    ///
+    /// # Errors
+    /// `q` greater than the lot quantity, or decimal overflow.
+    pub fn basis_of(&self, q: Quantity) -> Result<Money, CoreError> {
+        let currency = self.cost_basis.currency();
+        let total = self.quantity.value();
+        if q.value() > total {
+            return Err(CoreError::Validation(format!(
+                "quantity {q} exceeds lot quantity {}",
+                self.quantity
+            )));
+        }
+        if q.value().is_zero() || total.is_zero() {
+            return Ok(Money::zero(currency));
+        }
+        if q == self.quantity {
+            return Ok(self.cost_basis);
+        }
+        let amount = self
+            .cost_basis
+            .amount()
+            .checked_mul(q.value())
+            .and_then(|n| n.checked_div(total))
+            .ok_or_else(|| CoreError::Validation(format!("cost basis of {q} units overflows")))?;
+        Ok(Money::new(amount, currency).quantize(RoundingStrategy::MidpointNearestEven))
+    }
+
+    /// Cost basis of the not-yet-matched part of the lot.
+    ///
+    /// # Errors
+    /// As [`TaxLot::basis_of`].
+    pub fn remaining_basis(&self) -> Result<Money, CoreError> {
+        self.basis_of(self.remaining_quantity)
+    }
+
+    /// Basis consumed by matching `m` units out of the remaining quantity:
+    /// `basis_of(remaining) - basis_of(remaining - m)`.
+    ///
+    /// Because every step is a difference of the same monotone function of the
+    /// remaining quantity, the matched bases over any sequence of matches that
+    /// exhausts the lot telescope to `basis_of(quantity) - basis_of(0)`, i.e.
+    /// exactly `cost_basis` with no rounding drift.
+    ///
+    /// # Errors
+    /// `m` not positive or greater than the remaining quantity.
+    pub fn matched_basis(&self, m: Quantity) -> Result<Money, CoreError> {
+        if !m.is_positive() {
+            return Err(CoreError::Validation(
+                "matched quantity must be positive".into(),
+            ));
+        }
+        let left =
+            Quantity::try_new(self.remaining_quantity.value() - m.value()).map_err(|_| {
+                CoreError::Validation(format!(
+                    "matched quantity {m} exceeds remaining {}",
+                    self.remaining_quantity
+                ))
+            })?;
+        self.basis_of(self.remaining_quantity)?
+            .checked_sub(self.basis_of(left)?)
     }
 }
 

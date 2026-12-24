@@ -16,6 +16,7 @@ fn lot(remaining: i64) -> TaxLot {
         remaining_quantity: Quantity::try_new(Decimal::from(remaining)).unwrap(),
         entry_date: NaiveDate::from_ymd_opt(2026, 1, 1).unwrap(),
         created_at: Utc.timestamp_opt(0, 0).unwrap(),
+        cost_basis: Money::inr(Decimal::new(2500500, 2)),
     }
 }
 

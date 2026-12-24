@@ -311,6 +311,25 @@
       ],
       "type": "object"
     },
+    "CommodityClass": {
+      "description": "Commodity sub-class for MCX fee schedules (tantra-core plan 0008).",
+      "oneOf": [
+        {
+          "description": "Notified agricultural commodity derivatives on MCX: exempt from CTT (0%), SEBI turnover fee ₹1/crore (1e-7), and MCX agri futures exchange rate 0.00175% (₹1.75/lakh, MCX/F&A/631/2024 agri slab).",
+          "enum": [
+            "agri"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Non-agricultural commodities (bullion, energy, base metals; conservative default).",
+          "enum": [
+            "non_agri"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "ConnectorState": {
       "description": "Connection status of a market-data connector.",
       "oneOf": [
@@ -701,7 +720,7 @@
       "type": "object"
     },
     "Decision": {
-      "description": "Closed enum representing all permissible strategy decisions.\n\nNOTE: Uses `deny_unknown_fields` to prevent LLMs from injecting hallucinations or extra unauthorized parameters. This is the closed decision grammar",
+      "description": "Closed enum representing all permissible strategy decisions.\n\nNOTE: Uses `deny_unknown_fields` to prevent LLMs from injecting hallucinations or extra unauthorized parameters. This is the closed decision grammar\n\nDeserialisation goes through a private wire form ([`DecisionWire`]) so the legacy `PlaceOrder.symbol` key, the `EXCHANGE:SYMBOL` string form of `instrument` and the [`AlgoId::FORMAT`] check are handled at the boundary (tantra-core plan 0008, schema v22).",
       "oneOf": [
         {
           "additionalProperties": false,
@@ -716,6 +735,10 @@
             "algo_id": {
               "description": "Mandatory algo ID for SEBI audit trail",
               "type": "string"
+            },
+            "instrument": {
+              "$ref": "#/definitions/InstrumentId",
+              "description": "Instrument to trade. Accepts the object form, the qualified string `\"NSE:RELIANCE\"`, or the legacy `symbol` key (bare symbol means NSE)."
             },
             "price_limit": {
               "description": "Limit price ceiling (optional; if None, market order requested)",
@@ -740,18 +763,14 @@
             "side": {
               "$ref": "#/definitions/OrderSide",
               "description": "Order side"
-            },
-            "symbol": {
-              "description": "Symbol to trade (e.g. \"RELIANCE\")",
-              "type": "string"
             }
           },
           "required": [
             "action",
             "algo_id",
+            "instrument",
             "qty",
-            "side",
-            "symbol"
+            "side"
           ],
           "type": "object"
         },
@@ -1904,6 +1923,17 @@
       "additionalProperties": false,
       "description": "One leg to cost: instrument, kind, side, price, quantity, product.",
       "properties": {
+        "commodity_class": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CommodityClass"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Commodity sub-class for MCX legs; `None` means the schedule's default ([`CommodityClass::NonAgri`]). Ignored for non-commodity instruments."
+        },
         "instrument": {
           "$ref": "#/definitions/InstrumentId",
           "description": "Instrument being traded."
@@ -5616,10 +5646,21 @@
       ]
     },
     "TaxLot": {
-      "description": "A FIFO tax lot: the canonical cost-basis record for strict FIFO settlement accounting (root gap 0014; single owner, re-exported by `tantra-ledger`).",
+      "description": "A FIFO tax lot: the canonical cost-basis record for strict FIFO settlement accounting (root gap 0014; single owner, re-exported by `tantra-ledger`).\n\n`cost_basis` is the total basis of the original `quantity` (schema v22). It is optional on the wire: legacy payloads without it deserialise to `entry_price * quantity` in the instrument's venue currency.",
       "properties": {
         "account_id": {
           "type": "string"
+        },
+        "cost_basis": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Total cost basis of the original `quantity`."
         },
         "created_at": {
           "format": "date-time",
@@ -6331,6 +6372,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 21,
+  "schema_version": 22,
   "title": "tantra-core wire schema"
 }

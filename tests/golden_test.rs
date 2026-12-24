@@ -61,14 +61,15 @@ fn test_golden_vector_decision_placeorder() {
     let decision: Decision = serde_json::from_str(&json).unwrap();
     match decision {
         Decision::PlaceOrder {
-            symbol,
+            instrument,
             side,
             qty,
             price_limit,
             algo_id,
             ..
         } => {
-            assert_eq!(symbol, "RELIANCE");
+            assert_eq!(instrument.symbol(), "RELIANCE");
+            assert_eq!(instrument.exchange(), tantra_core::Exchange::Nse);
             assert_eq!(side, OrderSide::Buy);
             assert!(qty.is_positive());
             assert!(!algo_id.is_empty());

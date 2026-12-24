@@ -1,6 +1,9 @@
 {
   "action": "place_order",
-  "symbol": "RELIANCE",
+  "instrument": {
+    "exchange": "NSE",
+    "symbol": "RELIANCE"
+  },
   "side": "BUY",
   "qty": "100",
   "price_limit": "2450.50",

@@ -43,14 +43,11 @@ fn decision_typed_algo_id() {
         r#"{"action":"place_order","symbol":"TCS","side":"BUY","qty":"1","algo_id":"algo-1234"}"#,
     )
     .unwrap();
-    assert_eq!(d.typed_algo_id().unwrap(), Some(AlgoId::new("algo-1234")));
+    assert_eq!(d.typed_algo_id(), Some(AlgoId::new("algo-1234")));
     let hold = Decision::Hold { reason: None };
-    assert_eq!(hold.typed_algo_id().unwrap(), None);
-    let all = Decision::CancelAll {
-        algo_id: Some("x".into()),
-        reason: None,
-    };
-    assert!(all.typed_algo_id().is_err());
+    assert_eq!(hold.typed_algo_id(), None);
+    // A malformed algo id is now rejected at deserialisation.
+    assert!(Decision::from_json_str(r#"{"action":"cancel_all","algo_id":"x"}"#).is_err());
 }
 
 proptest! {
