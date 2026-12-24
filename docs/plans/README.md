@@ -16,6 +16,7 @@ references + implementation record); the only remaining roadmap item
 
 | # | Title | Target Scope | Status |
 |---|---|---|---|
+| [0008](0008-schema-v22.md) | Schema v22: lot cost basis, typed `PlaceOrder`, commodity class in fee requests | `tantra-core` + 7 consumer repos | Ready for Implementation (2026-12-24) — gaps 0017, 0018, market 0019 item 1; root plan 0027 step 9 |
 | [0006](0006-design-review-2026-11.md) | tantra-core design review (2026-11): value-object invariants, wire-schema evolution & canonical types | `tantra-core` | Proposed (2026-11-23) — gaps 0003–0010 + R1–R5 |
 
 ## Implemented Plans
