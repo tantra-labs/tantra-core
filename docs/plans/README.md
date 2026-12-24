@@ -16,6 +16,7 @@ references + implementation record); the only remaining roadmap item
 
 | # | Title | Target Scope | Status |
 |---|---|---|---|
+| [0009](0009-schema-v23-order-and-fill-product.md) | Schema v23: orders and fills carry their product | `tantra-core` (+ ledger, risk, exec, runtime, agent, ffi, ui consumers) | Proposed (2026-12-24); root plan 0027 step 10 |
 | [0006](0006-design-review-2026-11.md) | tantra-core design review (2026-11): value-object invariants, wire-schema evolution & canonical types | `tantra-core` | Proposed (2026-11-23) — gaps 0003–0010 + R1–R5 |
 
 ## Implemented Plans
