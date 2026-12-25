@@ -1,5 +1,4 @@
 //! Contract tests for the session model and day navigation (gap 0007).
-#![allow(deprecated)]
 
 use chrono::{DateTime, Datelike, FixedOffset, NaiveDate, NaiveTime, TimeZone, Utc, Weekday};
 use proptest::prelude::*;
@@ -40,9 +39,9 @@ impl TradingCalendar for TableCal {
     }
 }
 
-/// Implements only `sessions_for_date` so we verify the `session_for_date` shim delegates to it.
-struct ShimCal;
-impl TradingCalendar for ShimCal {
+/// Implements only the required methods, so the trait's provided methods are exercised.
+struct MinimalCal;
+impl TradingCalendar for MinimalCal {
     fn is_trading_day(&self, date: NaiveDate) -> bool {
         !matches!(date.weekday(), Weekday::Sat | Weekday::Sun)
     }
@@ -185,19 +184,18 @@ fn overnight_spills_into_next_calendar_day() {
 }
 
 #[test]
-fn shim_delegates_to_sessions_for_date() {
-    let cal = ShimCal;
+fn provided_methods_build_on_sessions_for_date() {
+    let cal = MinimalCal;
     let fri = d(2026, 12, 4);
     assert_eq!(
         cal.sessions_for_date(fri),
         vec![SessionWindow::new(t(9, 15), t(15, 30))]
     );
     assert_eq!(
-        cal.session_for_date(fri),
-        Some(SessionWindow::new(t(9, 15), t(15, 30)))
+        cal.sessions_for_date(fri).first(),
+        Some(&SessionWindow::new(t(9, 15), t(15, 30)))
     );
     assert!(cal.sessions_for_date(d(2026, 12, 5)).is_empty());
-    assert_eq!(cal.session_for_date(d(2026, 12, 5)), None);
     assert_eq!(cal.venue_tz(), "UTC");
     assert_eq!(cal.next_trading_day(fri), d(2026, 12, 7));
     // 09:15 IST = 03:45 UTC
@@ -265,5 +263,32 @@ proptest! {
         let r = SessionWindow::try_new(o, c, SessionKind::Regular, overnight);
         let valid = if overnight { c < o } else { o < c };
         prop_assert_eq!(r.is_ok(), valid);
+    }
+}
+
+/// Shared vectors (gap 0007): which IST day an instant belongs to. The same file is read by
+/// `tantra-risk` and the `tantra-ffi` pytest suite.
+#[test]
+fn ist_trading_day_golden_vectors() {
+    #[derive(serde::Deserialize)]
+    struct Case {
+        label: String,
+        instant: DateTime<Utc>,
+        ist_date: NaiveDate,
+    }
+    #[derive(serde::Deserialize)]
+    struct Golden {
+        cases: Vec<Case>,
+    }
+    let g: Golden = serde_json::from_str(include_str!("golden/ist_trading_day.json")).unwrap();
+    assert!(g.cases.len() >= 10);
+    let ist = FixedOffset::east_opt(19_800).unwrap();
+    for c in g.cases {
+        assert_eq!(
+            c.instant.with_timezone(&ist).date_naive(),
+            c.ist_date,
+            "{}",
+            c.label
+        );
     }
 }

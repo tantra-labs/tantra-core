@@ -107,9 +107,9 @@ pub use portfolio::{
 pub use ports::{
     BarReader, BarRequest, Clock, CommodityClass, ConnectorState, DatedInstrument, DepthReader,
     ExecutionGateway, ExecutionPort, FeeEstimateRequest, FeeProduct, FeeSchedulePort,
-    InstrumentMaster, MarketDataConnector, MarketDataPort, MarketEvent, OrderCorrelationPort,
-    PortError, PortErrorKind, PortResult, PositionSizer, QuoteReader, SessionStorePort,
-    SubscriptionParams, SubscriptionPort, TickReader, TickRequest,
+    MarketDataConnector, MarketDataPort, MarketEvent, OrderCorrelationPort, PortError,
+    PortErrorKind, PortResult, PositionSizer, QuoteReader, SessionStorePort, SubscriptionParams,
+    SubscriptionPort, TickReader, TickRequest,
 };
 pub use product::Product;
 pub use quant::{

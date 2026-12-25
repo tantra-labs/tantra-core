@@ -203,14 +203,6 @@ pub trait MarketDataConnector {
     fn poll(&mut self) -> PortResult<Vec<MarketEvent>>;
 }
 
-/// Instrument master-data lookup.
-pub trait InstrumentMaster {
-    /// Look up an instrument's dated reference data.
-    fn lookup(&self, id: &InstrumentId) -> PortResult<DatedInstrument>;
-    /// Search instruments by symbol prefix.
-    fn search(&self, symbol_prefix: &str) -> PortResult<Vec<InstrumentId>>;
-}
-
 /// Order execution against a broker or simulator.
 pub trait ExecutionGateway {
     /// Submit a new order.

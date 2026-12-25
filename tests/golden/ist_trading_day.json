@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "description": "Which IST day an instant belongs to (tantra-core gap 0007). `instant` is RFC 3339 UTC; `ist_date` is its calendar date at UTC+05:30, the day risk counters and day-scoped state roll on. Holidays and weekends do not move it: the day of an instant is the same whether or not the market opens. Read by tantra-core, tantra-risk (`RiskEngine::trading_day`) and the tantra-ffi pytest suite.",
+  "cases": [
+    {"label": "last second before IST midnight", "instant": "2026-12-04T18:29:59Z", "ist_date": "2026-12-04"},
+    {"label": "IST midnight", "instant": "2026-12-04T18:30:00Z", "ist_date": "2026-12-05"},
+    {"label": "UTC midnight is 05:30 IST", "instant": "2026-12-05T00:00:00Z", "ist_date": "2026-12-05"},
+    {"label": "market open 09:15 IST", "instant": "2026-12-04T03:45:00Z", "ist_date": "2026-12-04"},
+    {"label": "market close 15:30 IST", "instant": "2026-12-04T10:00:00Z", "ist_date": "2026-12-04"},
+    {"label": "Saturday", "instant": "2026-12-05T06:00:00Z", "ist_date": "2026-12-05"},
+    {"label": "holiday (Republic Day) starts at IST midnight", "instant": "2026-01-25T18:30:00Z", "ist_date": "2026-01-26"},
+    {"label": "holiday (Republic Day) at 09:15 IST", "instant": "2026-01-26T03:45:00Z", "ist_date": "2026-01-26"},
+    {"label": "month end, before IST midnight", "instant": "2026-01-31T18:29:59Z", "ist_date": "2026-01-31"},
+    {"label": "month end, IST midnight", "instant": "2026-01-31T18:30:00Z", "ist_date": "2026-02-01"},
+    {"label": "leap day", "instant": "2028-02-28T18:30:00Z", "ist_date": "2028-02-29"},
+    {"label": "year end, before IST midnight", "instant": "2026-12-31T18:29:59Z", "ist_date": "2026-12-31"},
+    {"label": "year end, IST midnight", "instant": "2026-12-31T18:30:00Z", "ist_date": "2027-01-01"}
+  ]
+}

@@ -109,12 +109,6 @@ pub trait TradingCalendar: Send + Sync {
     /// `date`.
     fn sessions_for_date(&self, date: NaiveDate) -> Vec<SessionWindow>;
 
-    /// Get the applicable single session window for a date, if any.
-    #[deprecated(note = "use `sessions_for_date`; kept as a shim for one release")]
-    fn session_for_date(&self, date: NaiveDate) -> Option<SessionWindow> {
-        self.sessions_for_date(date).into_iter().next()
-    }
-
     /// Declared holiday dates as a flat list.
     fn holidays(&self) -> Vec<NaiveDate>;
 
@@ -226,10 +220,6 @@ macro_rules! forward_trading_calendar {
             }
             fn is_holiday(&self, date: NaiveDate) -> bool {
                 (**self).is_holiday(date)
-            }
-            #[allow(deprecated)]
-            fn session_for_date(&self, date: NaiveDate) -> Option<SessionWindow> {
-                (**self).session_for_date(date)
             }
             fn sessions_for_date(&self, date: NaiveDate) -> Vec<SessionWindow> {
                 (**self).sessions_for_date(date)

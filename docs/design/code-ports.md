@@ -52,9 +52,10 @@ pub enum ConnectorState {
 
 ## Instrument & Execution Ports
 
+Instrument reference data is served by the async `tantra_market_store::ports::InstrumentMaster` (L2, used as `Arc<dyn InstrumentMaster>`); core keeps no sync copy (market gap 0015).
+
 | Trait | Method | Purpose |
 |-------|--------|---------|
-| `InstrumentMaster` | `lookup(&InstrumentId) -> PortResult<DatedInstrument>`, `search(&str) -> PortResult<Vec<InstrumentId>>` | Dated instrument reference data |
 | `ExecutionGateway` | `submit(&OrderRequest) -> PortResult<OrderAck>`, `cancel(&str) -> PortResult<()>`, `modify(&ModifyRequest) -> PortResult<OrderAck>` | Order execution |
 
 ## Position Sizing Port

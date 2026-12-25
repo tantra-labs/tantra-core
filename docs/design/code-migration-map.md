@@ -6,7 +6,7 @@ Every Tier 0 deliverable has landed in `tantra-core` and is verified:
 2. **Value objects & domain primitives** — `src/types.rs` (`Exchange`, `InstrumentId`, `Price`, `Quantity`, `Money`, `PriceBand`, `Currency`, `CountryCode`, `MinorUnit`), `src/classification.rs` (`Sector`, `Industry`, `IndexId`, `MarketCapBucket`)
 3. **Wire contracts** — `src/instrument.rs`, `src/market.rs`, `src/order.rs` (incl. `FeeBreakdown`), `src/portfolio.rs`, `src/screener.rs`, `src/signal.rs`, `src/calendar.rs`
 4. **AI `Decision` & `DomainEvent`s** — `src/decision.rs`, `src/events.rs`, `src/wire.rs` (`TraceContext`)
-5. **Hexagonal ports** — `src/ports.rs` (`BarReader`, `TickReader`, `OrderBookReader`, `QuoteReader`, `DepthReader`, `InstrumentMaster`, `MarketDataConnector`, `ExecutionGateway`, `PositionSizer`)
+5. **Hexagonal ports** — `src/ports.rs` (`BarReader`, `TickReader`, `OrderBookReader`, `QuoteReader`, `DepthReader`, `MarketDataConnector`, `ExecutionGateway`, `PositionSizer`)
 6. **Sizing & statistical gates** — `src/sizing.rs`, `src/analytics/` (`dsr`, `pbo`, `walk_forward`, `holdout`, `monte_carlo`, `cost_stress`, `ValidationBlock`)
 7. **Quant transform primitives** — `src/quant.rs` (plan 0001: 12 transform functions + `QuantSeries` + `QuantError`, 33 golden-vector tests, property tests)
 
