@@ -10,7 +10,6 @@ Per workspace rule `.agents/rules/gap-tracking.md`:
 | # | Title | Severity | Status | Plan |
 |---|---|---|---|---|
 | [0019](0019-signal-and-portfolio-adjustment-contracts.md) | Consolidate DDD signal, trade-intent, and stop-invalidation contracts | medium | open (2026-12-24) | root [0027](../../../docs/plans/0027-backlog-burn-down.md) step 39 |
-| [0007](0007-calendar-session-model.md) | Old single-session calendar call; shared IST trading-day vectors | low | open (narrowed 2026-12-21) | [0006](../plans/0006-design-review-2026-11.md) |
 
 ## Closed Gaps
 
