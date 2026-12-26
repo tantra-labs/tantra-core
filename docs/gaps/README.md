@@ -10,6 +10,7 @@ Per workspace rule `.agents/rules/gap-tracking.md`:
 | # | Title | Severity | Status | Plan |
 |---|---|---|---|---|
 | [0019](0019-signal-and-portfolio-adjustment-contracts.md) | Consolidate DDD signal, trade-intent, and stop-invalidation contracts | medium | open (2026-12-24) | root [0027](../../../docs/plans/0027-backlog-burn-down.md) step 39 |
+| [0020](0020-id-newtype-invariants-and-isin.md) | Private inners on `DatasetId`/`TradeId`/`VenueOrderId` and `Isin::try_new` | low | open (2026-12-26) | root [0027](../../../docs/plans/0027-backlog-burn-down.md) §4 |
 
 ## Closed Gaps
 
