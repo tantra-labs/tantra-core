@@ -9,13 +9,13 @@ Per workspace rule `.agents/rules/gap-tracking.md`:
 
 | # | Title | Severity | Status | Plan |
 |---|---|---|---|---|
-| [0019](0019-signal-and-portfolio-adjustment-contracts.md) | Consolidate DDD signal, trade-intent, and stop-invalidation contracts | medium | open (2026-12-24) | root [0027](../../../docs/plans/0027-backlog-burn-down.md) step 39 |
 | [0020](0020-id-newtype-invariants-and-isin.md) | Private inners on `DatasetId`/`TradeId`/`VenueOrderId` and `Isin::try_new` | low | open (2026-12-26) | root [0027](../../../docs/plans/0027-backlog-burn-down.md) §4 |
 
 ## Closed Gaps
 
 | # | Title | Closed In |
 |---|---|---|
+| 0019 | Consolidate DDD signal, trade-intent, and stop-invalidation contracts | Closed 2026-12-27 (root plan 0027 step 39): reconciled `src/signal.rs` & `src/signals.rs` (`Signal::try_new`, `StrategySignal::try_new`/`generated_by`, `PositionIntent::try_new`, `StopInvalidationMode`, `StopEdgeKind`, `PartialTranche`, `PartialLadderSpec`), removed `ELEPHANT_EDGE_SIGNAL_GENERATOR`, wired `PositionSizingRequest::from_intent` & `PositionSizer::calculate_size_for_intent`, bumped `SCHEMA_VERSION` to 24 and froze `v24_domain_schema.json`. |
 | 0007 | Old single-session calendar call; shared IST trading-day vectors | 2026-12-25: `d31593e` removed `session_for_date` and added `tests/golden/ist_trading_day.json`; read by risk `ba5489b` and ffi `c9dc042` |
 | 0018 | `Decision::PlaceOrder` stringly instrument/algo-id | 2026-12-24: `5d0336f` (schema v22, plan 0008): `PlaceOrder.instrument: InstrumentId` (object or `EXCHANGE:SYMBOL` string; legacy `symbol` key reads as NSE), every decision `algo_id` is a checked `AlgoId`; schema exemption `PLACE_ORDER_INSTRUMENT_V22`; consumers: ledger `c7a3fea`, risk `96d8303`, market `58a5688`, agent `f9bd181`, exec `028f4c7`, runtime `ec093ba`, ffi `33d1b6f`, ui `ce23dc6`. Re-keying risk on `AlgoId`: risk 0012 (root plan 0027 step 10). |
 | 0017 | `TaxLot` per-unit basis, no total-basis `Money` | 2026-12-24: `5d0336f` (schema v22, plan 0008): `TaxLot.cost_basis: Money` (total of the original quantity; legacy lots read `entry_price * quantity`, overflow is a read error), exact `basis_of`/`remaining_basis`/`matched_basis`; consumers: ledger `c7a3fea`, risk `96d8303`, market `58a5688`, agent `f9bd181`, exec `028f4c7`, runtime `ec093ba`, ffi `33d1b6f`, ui `ce23dc6`. Exact demerger split and cash-in-lieu: ledger 0021 (step 10). |

@@ -67,6 +67,8 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<OrderSide>();
     generator.subschema_for::<OrderStatus>();
     generator.subschema_for::<OrderType>();
+    generator.subschema_for::<PartialLadderSpec>();
+    generator.subschema_for::<PartialTranche>();
     generator.subschema_for::<PatternKind>();
     generator.subschema_for::<PatternPivot>();
     generator.subschema_for::<PatternStage>();
@@ -104,6 +106,8 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<SignalScanRequest>();
     generator.subschema_for::<SignalScanResponse>();
     generator.subschema_for::<SizingMethod>();
+    generator.subschema_for::<StopEdgeKind>();
+    generator.subschema_for::<StopInvalidationMode>();
     generator.subschema_for::<StrategySignal>();
     generator.subschema_for::<StrikeGamma>();
     generator.subschema_for::<StrikePositioning>();

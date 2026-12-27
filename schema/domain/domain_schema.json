@@ -3856,6 +3856,57 @@
         }
       ]
     },
+    "PartialLadderSpec": {
+      "additionalProperties": false,
+      "description": "Multi-tranche entry and exit ladder specification.",
+      "properties": {
+        "entry_tranches": {
+          "description": "Entry tranches (sum of `allocation_fraction` <= 1).",
+          "items": {
+            "$ref": "#/definitions/PartialTranche"
+          },
+          "type": "array"
+        },
+        "exit_tranches": {
+          "description": "Exit tranches (sum of `allocation_fraction` <= 1, `r_multiple` strictly increasing).",
+          "items": {
+            "$ref": "#/definitions/PartialTranche"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "entry_tranches",
+        "exit_tranches"
+      ],
+      "type": "object"
+    },
+    "PartialTranche": {
+      "additionalProperties": false,
+      "description": "A single entry or exit tranche in a partial execution ladder.",
+      "properties": {
+        "allocation_fraction": {
+          "description": "Fraction of total position allocated to this tranche, in `(0, 1]`.",
+          "type": "string"
+        },
+        "label": {
+          "description": "Human-readable tranche label (e.g. `\"E1\"`, `\"T1\"`).",
+          "type": "string"
+        },
+        "r_multiple": {
+          "description": "Optional target R-multiple (strictly positive when present).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "allocation_fraction",
+        "label"
+      ],
+      "type": "object"
+    },
     "PatternKind": {
       "description": "Kind of a chart pattern.",
       "oneOf": [
@@ -4429,6 +4480,14 @@
     "PositionIntent": {
       "description": "A validated intent to open or adjust a position.",
       "properties": {
+        "entry_price": {
+          "description": "Optional planned entry price.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "instrument": {
           "$ref": "#/definitions/InstrumentId",
           "description": "The instrument."
@@ -4436,6 +4495,17 @@
         "max_fraction": {
           "description": "Maximum fraction of available capital to deploy, in `0..=1`.",
           "type": "string"
+        },
+        "partial_ladder": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PartialLadderSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional partial entry/exit ladder specification."
         },
         "quantity": {
           "description": "Intended quantity (strictly positive).",
@@ -4449,6 +4519,36 @@
         "side": {
           "$ref": "#/definitions/OrderSide",
           "description": "Intended side."
+        },
+        "stop_edge": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/StopEdgeKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional stop edge semantic kind."
+        },
+        "stop_invalidation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/StopInvalidationMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional stop invalidation mode."
+        },
+        "stop_loss": {
+          "description": "Optional planned stop-loss price.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -4571,6 +4671,17 @@
         "sizing_method": {
           "$ref": "#/definitions/SizingMethod",
           "description": "Dynamic position sizing model."
+        },
+        "stop_invalidation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/StopInvalidationMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Stop invalidation mode (touch, close, or sweep shield), if specified."
         },
         "stop_loss": {
           "description": "Stop loss price, if defined.",
@@ -5132,7 +5243,7 @@
       ]
     },
     "SignalKind": {
-      "description": "Kind of EE+ strategy signal.",
+      "description": "Kind of strategy signal.",
       "oneOf": [
         {
           "description": "Price breaking out of a level band.",
@@ -5344,12 +5455,105 @@
         }
       ]
     },
+    "StopEdgeKind": {
+      "description": "Semantic anchor for where a stop-loss price is placed.",
+      "oneOf": [
+        {
+          "description": "Opposite edge of the triggering zone.",
+          "enum": [
+            "zone_opposite_edge"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Back edge of the whole zone.",
+          "enum": [
+            "whole_zone_back_edge"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Explicit user/strategy-supplied price.",
+          "enum": [
+            "explicit_price"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "StopInvalidationMode": {
+      "description": "How a stop-loss level is evaluated for invalidation.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Stop triggers immediately when price touches the stop level.",
+          "properties": {
+            "mode": {
+              "enum": [
+                "touch"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Stop triggers only on bar close beyond the stop level.",
+          "properties": {
+            "mode": {
+              "enum": [
+                "close"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Stop is shielded against intrabar sweeps for `probation_bars` bars.",
+          "properties": {
+            "mode": {
+              "enum": [
+                "sweep_shield"
+              ],
+              "type": "string"
+            },
+            "probation_bars": {
+              "description": "Number of probation bars (must be >= 1).",
+              "format": "uint8",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "mode",
+            "probation_bars"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "StrategySignal": {
-      "description": "An EE+ strategy signal anchored to one or more levels on the level map.",
+      "description": "A strategy signal anchored to one or more levels on the level map.",
       "properties": {
         "confidence": {
           "description": "Confidence in `0..=100`.",
           "type": "string"
+        },
+        "generated_by": {
+          "description": "Optional strategy/generator identifier (e.g. `\"elephant_edge\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "instrument": {
           "$ref": "#/definitions/InstrumentId",
@@ -6392,6 +6596,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 23,
+  "schema_version": 24,
   "title": "tantra-core wire schema"
 }

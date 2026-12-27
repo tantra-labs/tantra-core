@@ -10,6 +10,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::CoreError;
 use crate::instrument::PositionSide;
+use crate::order::OrderSide;
+use crate::signal::{PositionIntent, StopInvalidationMode};
 use crate::types::{InstrumentId, Money, Price, Quantity};
 
 /// Permissible dynamic position sizing models.
@@ -182,6 +184,9 @@ pub struct PositionSizingRequest {
     /// Required to enforce [`RiskBudget::max_adv_pct`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub adv20: Option<Quantity>,
+    /// Stop invalidation mode (touch, close, or sweep shield), if specified.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stop_invalidation: Option<StopInvalidationMode>,
 }
 
 impl PositionSizingRequest {
@@ -204,6 +209,34 @@ impl PositionSizingRequest {
             risk_budget,
             sizing_method,
             adv20: None,
+            stop_invalidation: None,
+        }
+    }
+
+    /// Construct a sizing request from a [`PositionIntent`] and execution context.
+    #[must_use]
+    pub fn from_intent(
+        intent: &PositionIntent,
+        entry_price: Price,
+        account_equity: Money,
+        risk_budget: RiskBudget,
+        sizing_method: SizingMethod,
+    ) -> Self {
+        let side = match intent.side {
+            OrderSide::Buy => PositionSide::Long,
+            OrderSide::Sell => PositionSide::Short,
+        };
+        Self {
+            instrument: intent.instrument.clone(),
+            side,
+            entry_price,
+            stop_loss: intent.stop_loss,
+            current_volatility: None,
+            account_equity,
+            risk_budget,
+            sizing_method,
+            adv20: None,
+            stop_invalidation: intent.stop_invalidation,
         }
     }
 
@@ -222,6 +255,12 @@ impl PositionSizingRequest {
     /// Attach a current volatility estimate.
     pub fn with_volatility(mut self, volatility: Decimal) -> Self {
         self.current_volatility = Some(volatility);
+        self
+    }
+
+    /// Attach a stop invalidation mode.
+    pub fn with_stop_invalidation(mut self, mode: StopInvalidationMode) -> Self {
+        self.stop_invalidation = Some(mode);
         self
     }
 }

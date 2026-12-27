@@ -15,9 +15,9 @@ use uuid::Uuid;
 use crate::instrument::{Instrument, InstrumentKind, VenueOrderId};
 use crate::market::{Bar, DepthLevel, Tick};
 use crate::order::{FeeBreakdown, ModifyRequest, OrderAck, OrderRequest, OrderSide};
-use crate::signal::Timeframe;
-use crate::sizing::{PositionSizingRequest, PositionSizingResult};
-use crate::types::{InstrumentId, Price, Quantity};
+use crate::signal::{PositionIntent, Timeframe};
+use crate::sizing::{PositionSizingRequest, PositionSizingResult, RiskBudget, SizingMethod};
+use crate::types::{InstrumentId, Money, Price, Quantity};
 
 pub use crate::calendar::{SessionWindow, TradingCalendar};
 
@@ -283,6 +283,25 @@ pub trait PositionSizer: Send + Sync {
         &self,
         request: &PositionSizingRequest,
     ) -> Result<PositionSizingResult, PortError>;
+
+    /// Calculate position sizing directly from a [`PositionIntent`].
+    fn calculate_size_for_intent(
+        &self,
+        intent: &PositionIntent,
+        entry_price: Price,
+        account_equity: Money,
+        risk_budget: RiskBudget,
+        sizing_method: SizingMethod,
+    ) -> Result<PositionSizingResult, PortError> {
+        let request = PositionSizingRequest::from_intent(
+            intent,
+            entry_price,
+            account_equity,
+            risk_budget,
+            sizing_method,
+        );
+        self.calculate_size(&request)
+    }
 }
 
 /// Product/segment that drives Indian statutory charge rates.
