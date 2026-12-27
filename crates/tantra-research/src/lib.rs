@@ -10,6 +10,7 @@
 pub mod dossier;
 pub mod schema;
 pub mod screener;
+pub mod trade_manager;
 pub mod trade_plan;
 
 pub use dossier::{
@@ -24,6 +25,7 @@ pub use screener::{
     MetricRef, PredicateValue, RelativeStat, RelativeTo, ScreenerFilterGroup, ScreenerFilterItem,
     ScreenerFilterPredicate, ScreenerRow, ScreenerScanRequest, ScreenerScanResponse, SortSpec,
 };
+pub use trade_manager::{BarSnapshot, TradeAction, TradeManager, list_presets, preset_spec};
 pub use trade_plan::{
     BreakevenTrigger, EntryRule, MAX_EXTENSION_ATR, MaKind, PlanError, PlanSubject, PlannedTarget,
     PlannerInputs, SizingSpec, StopRule, TargetLadder, TargetLeg, TargetTrigger, TimeStop,
