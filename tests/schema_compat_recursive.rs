@@ -181,6 +181,7 @@ fn frozen_snapshots_are_backward_compatible() {
 /// registered in `schema::register_all`, but cannot appear in `definitions`.
 const INLINE_ONLY: &[&str] = &[
     "DatasetId",
+    "HolderId",
     "IndexId",
     "Industry",
     "MetricRef",

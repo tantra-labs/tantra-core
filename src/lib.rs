@@ -33,6 +33,7 @@ pub mod chart_pattern;
 pub mod classification;
 pub mod decimal_wire;
 pub mod decision;
+pub mod egress;
 pub mod error;
 pub mod events;
 pub mod ids;
@@ -51,6 +52,7 @@ pub mod product;
 pub mod quant;
 pub mod schema;
 pub mod secret;
+pub mod session;
 pub mod settings;
 pub mod signal;
 pub mod signals;
@@ -78,6 +80,7 @@ pub use chart_pattern::{
 };
 pub use classification::{IndexId, Industry, MarketCapBucket, Sector};
 pub use decision::Decision;
+pub use egress::{EgressCheck, EgressConfig, EgressError};
 pub use error::{BarViolation, CoreError, SessionViolation};
 pub use events::{DomainEvent, ExecutionEvent, Reason, ReasonGroup, ReasonPolarity, TradingState};
 pub use ids::{AccountId, AlgoId, ClientOrderId, LotId, TransactionId};
@@ -119,6 +122,9 @@ pub use quant::{
     simple_returns, sortino_ratio, tracking_error,
 };
 pub use secret::SecretString;
+pub use session::{
+    HolderId, LeaseError, LeaseGrant, SessionKey, SessionLease, run_session_lease_contract,
+};
 pub use signal::{
     PartialLadderSpec, PartialTranche, PositionIntent, Signal, SignalDirection, SignalHorizon,
     SignalKind, SignalScanRequest, SignalScanResponse, StopEdgeKind, StopInvalidationMode,

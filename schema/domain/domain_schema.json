@@ -2312,6 +2312,27 @@
         }
       ]
     },
+    "LeaseGrant": {
+      "description": "Fencing-token lease grant issued by a [`SessionLease`] coordinator.\n\nOrdered lexicographically by `(epoch, expires_at)` so higher fencing epochs always sort greater than earlier ones.",
+      "properties": {
+        "epoch": {
+          "description": "Monotonically increasing fencing epoch for this session key.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "expires_at": {
+          "description": "UTC instant at which the lease expires unless renewed.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "epoch",
+        "expires_at"
+      ],
+      "type": "object"
+    },
     "Level": {
       "description": "A single level on the intraday map.",
       "properties": {
@@ -5049,6 +5070,24 @@
         "equity",
         "min_lot_size",
         "risk_pct"
+      ],
+      "type": "object"
+    },
+    "SessionKey": {
+      "description": "Identifies a broker API session slot without ever holding the raw secret.",
+      "properties": {
+        "api_key_id": {
+          "description": "Non-secret identifier for the API key (never the raw key or secret).",
+          "type": "string"
+        },
+        "broker": {
+          "description": "Broker identifier (e.g. `\"zerodha\"`, `\"dhan\"`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "api_key_id",
+        "broker"
       ],
       "type": "object"
     },

@@ -39,9 +39,11 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<CommodityClass>();
     generator.subschema_for::<FillReport>();
     generator.subschema_for::<GammaExposure>();
+    generator.subschema_for::<HolderId>();
     generator.subschema_for::<HoldoutResult>();
     generator.subschema_for::<IndexId>();
     generator.subschema_for::<Industry>();
+    generator.subschema_for::<LeaseGrant>();
     generator.subschema_for::<Instrument>();
     generator.subschema_for::<InstrumentId>();
     generator.subschema_for::<InstrumentKind>();
@@ -98,6 +100,7 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<RejectReason>();
     generator.subschema_for::<RiskBudget>();
     generator.subschema_for::<Sector>();
+    generator.subschema_for::<SessionKey>();
     generator.subschema_for::<SessionWindow>();
     generator.subschema_for::<Signal>();
     generator.subschema_for::<SignalDirection>();
