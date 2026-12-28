@@ -141,6 +141,47 @@ impl TryFrom<InstrumentIdRaw> for InstrumentId {
 }
 
 impl InstrumentId {
+    /// NSE/BSE cash-equity series suffixes carried by reference-data symbols.
+    pub const EQUITY_SERIES_SUFFIXES: [&'static str; 4] = ["-EQ", "-BE", "-BZ", "-SM"];
+
+    /// Series-free listing id for cash equities.
+    ///
+    /// For `Nse`/`Bse` symbols ending in a series suffix (see
+    /// [`Self::EQUITY_SERIES_SUFFIXES`]) with a non-empty stem, returns a copy
+    /// with the suffix removed. The exchange, token and ISIN are preserved, so
+    /// `NSE:RELIANCE-EQ` and `BSE:RELIANCE-EQ` map to distinct ids. All other
+    /// ids (indices, derivatives, hyphenated names) are returned unchanged.
+    /// Idempotent.
+    #[must_use]
+    pub fn canonical_listing(&self) -> InstrumentId {
+        if matches!(self.exchange, Exchange::Nse | Exchange::Bse) {
+            for suffix in Self::EQUITY_SERIES_SUFFIXES {
+                if let Some(stem) = self.symbol.strip_suffix(suffix) {
+                    if !stem.is_empty() {
+                        return InstrumentId {
+                            exchange: self.exchange,
+                            symbol: stem.to_string(),
+                            token: self.token.clone(),
+                            isin: self.isin.clone(),
+                        };
+                    }
+                }
+            }
+        }
+        self.clone()
+    }
+
+    /// True when [`Self::canonical_listing`] would not change this id.
+    #[must_use]
+    pub fn is_canonical_listing(&self) -> bool {
+        self.canonical_listing() == *self
+    }
+
+    /// Like [`Self::try_new`] but yields the series-free listing id.
+    pub fn try_new_listing(exchange: Exchange, symbol: impl AsRef<str>) -> Result<Self, CoreError> {
+        Self::try_new(exchange, symbol).map(|id| id.canonical_listing())
+    }
+
     /// Create a validated, normalized instrument ID with exchange and symbol.
     ///
     /// Trims surrounding whitespace and normalizes ASCII letters to uppercase.
