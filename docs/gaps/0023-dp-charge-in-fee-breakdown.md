@@ -1,30 +1,15 @@
 # Gap 0023 — DP charge missing from `FeeBreakdown` and `IndiaFeeSchedule`
 
-- **Status**: Open (2026-12-30)
-- **Plan**: root [`0036`](../../../docs/plans/0036-portfolio-fees-and-fy-capital-gains.md)
-- **Target Scope**: `tantra-core`, `tantra-runtime` (`/fees/estimate`, rebalance leg fees), `tantra-ui-web`
+- **Status**: partially closed (2026-12-30)
+- **Plan**: root [`0036`](../../../docs/plans/0036-portfolio-fees-and-fy-capital-gains.md), scheduled in root `0027` step 50
+- **Target Scope**: `tantra-runtime` (`/fees/estimate`, rebalance leg fees), `tantra-ui-web`
 
-## Problem
+## Done
 
-Indian delivery sells pay a depository participant (DP) charge: a flat amount per
-ISIN per sell day (typically ₹13.50 + 18% GST at discount brokers). `FeeBreakdown`
-has no field for it and `IndiaFeeSchedule` never charges it, so recorded fees,
-rebalance fee estimates and capital-gains charges understate every sell by about ₹16.
+- `FeeBreakdown.dp_charges` (DP incl. its GST; serde default zero; in `total()`), schema v28 (`3c1e093`).
+- `IndiaFeeSchedule` charges DP (default ₹13.50 + 18% GST = ₹15.93, `with_dp_charge`) on delivery sells, and `estimate_batch_fees` charges it once per instrument per batch (tantra-market `55222e3`).
 
-It is not a per-order percentage: two sells of the same stock on one day pay it once,
-so it cannot be folded into an existing per-leg field.
+## Remaining
 
-## Required Changes
-
-1. Add `dp_charges: Money` to `FeeBreakdown` (serde default zero for stored documents) and
-   include it in `total()`.
-2. Give `IndiaFeeSchedule` a configurable DP charge and GST on it; charge it on a delivery
-   sell leg, with a way for batch callers (rebalance, `/fees/estimate`) to charge it once
-   per instrument per day.
-3. Regenerate the runtime OpenAPI and clients; add the column to the UI's fee breakdown and
-   CSVs.
-
-## Verification
-
-Golden vector for one delivery sell (DP + GST), and a batch of two same-day sells of one
-ISIN charging DP once.
+1. Runtime `/fees/estimate` and rebalance leg fees call `estimate_batch_fees` for same-day legs; runtime backtest/summary fee structs carry `dp_charges`; regenerate OpenAPI and clients (runtime plan 0020 / gap 0078).
+2. Add the DP column to the UI fee breakdown and CSVs (`tantra-ui-web`).
