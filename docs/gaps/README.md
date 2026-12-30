@@ -12,6 +12,7 @@ Per workspace rule `.agents/rules/gap-tracking.md`:
 | [0020](0020-id-newtype-invariants-and-isin.md) | Private inners on `DatasetId`/`TradeId`/`VenueOrderId` and `Isin::try_new` | low | open (2026-12-26) | root [0027](../../../docs/plans/0027-backlog-burn-down.md) §4 |
 | [0021](0021-livermore-market-key-and-pyramid-preset.md) | Livermore Market Key DTOs & `livermore_pyramid` `TradeManager` preset | medium | open (2026-12-28) | root [0034](../../../docs/plans/0034-livermore-market-key-and-pivotal-trading.md) (`0027` §4) |
 | [0022](0022-declarative-strategy-builder-ir.md) | Declarative Strategy Builder IR (`StrategyBuilderSpec`) | medium | open (2026-12-28) | root [0035](../../../docs/plans/0035-ai-autonomous-strategy-builder-and-recommendation.md) (`0027` §4) |
+| [0023](0023-dp-charge-in-fee-breakdown.md) | DP charge missing from `FeeBreakdown` and `IndiaFeeSchedule` | medium | open (2026-12-30) | root [0036](../../../docs/plans/0036-portfolio-fees-and-fy-capital-gains.md) |
 
 ## Closed Gaps
 
