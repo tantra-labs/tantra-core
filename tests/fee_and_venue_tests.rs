@@ -11,6 +11,7 @@ fn breakdown_with_gst(gst: Money) -> FeeBreakdown {
         gst,
         stamp_duty: Money::inr(Decimal::ONE),
         sebi_charges: Money::inr(Decimal::ONE),
+        dp_charges: Money::inr(Decimal::ZERO),
     }
 }
 

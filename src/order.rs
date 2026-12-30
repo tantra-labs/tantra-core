@@ -643,6 +643,13 @@ pub struct FeeBreakdown {
     pub stamp_duty: Money,
     /// SEBI turnover fees.
     pub sebi_charges: Money,
+    /// Depository participant charge incl. its GST (delivery sells; once per ISIN per day; gap 0023).
+    #[serde(default = "zero_inr_money")]
+    pub dp_charges: Money,
+}
+
+fn zero_inr_money() -> Money {
+    Money::zero(crate::types::Currency::Inr)
 }
 
 impl FeeBreakdown {
@@ -656,6 +663,7 @@ impl FeeBreakdown {
             gst: z,
             stamp_duty: z,
             sebi_charges: z,
+            dp_charges: z,
         }
     }
 
@@ -672,6 +680,7 @@ impl FeeBreakdown {
             gst: self.gst.checked_add(other.gst)?,
             stamp_duty: self.stamp_duty.checked_add(other.stamp_duty)?,
             sebi_charges: self.sebi_charges.checked_add(other.sebi_charges)?,
+            dp_charges: self.dp_charges.checked_add(other.dp_charges)?,
         })
     }
 
@@ -686,7 +695,8 @@ impl FeeBreakdown {
             .checked_add(self.exchange_charges)?
             .checked_add(self.gst)?
             .checked_add(self.stamp_duty)?
-            .checked_add(self.sebi_charges)
+            .checked_add(self.sebi_charges)?
+            .checked_add(self.dp_charges)
     }
 }
 

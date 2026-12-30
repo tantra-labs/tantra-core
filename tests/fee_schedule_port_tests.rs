@@ -32,6 +32,7 @@ impl FeeSchedulePort for FlatFees {
             gst: Money::inr(brokerage * Decimal::new(18, 2)),
             stamp_duty: z,
             sebi_charges: z,
+            dp_charges: z,
         })
     }
 }

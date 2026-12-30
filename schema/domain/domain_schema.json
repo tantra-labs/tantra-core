@@ -2207,6 +2207,14 @@
           "$ref": "#/definitions/Money",
           "description": "Broker commission."
         },
+        "dp_charges": {
+          "$ref": "#/definitions/Money",
+          "default": {
+            "amount": "0",
+            "currency": "Inr"
+          },
+          "description": "Depository participant charge incl. its GST (delivery sells; once per ISIN per day; gap 0023)."
+        },
         "exchange_charges": {
           "$ref": "#/definitions/Money",
           "description": "Exchange transaction charges."
@@ -7566,6 +7574,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 27,
+  "schema_version": 28,
   "title": "tantra-core wire schema"
 }

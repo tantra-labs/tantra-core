@@ -481,6 +481,7 @@ fn test_fee_breakdown_total_and_with_fee_breakdown() {
         gst: Money::inr(Decimal::from_str("3.87").unwrap()),
         stamp_duty: Money::inr(Decimal::from_str("1.00").unwrap()),
         sebi_charges: Money::inr(Decimal::from_str("0.10").unwrap()),
+        dp_charges: Money::inr(Decimal::ZERO),
     };
     assert_eq!(
         breakdown.total().unwrap(),
