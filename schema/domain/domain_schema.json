@@ -3978,6 +3978,14 @@
             "null"
           ]
         },
+        "disclosed_quantity": {
+          "description": "Disclosed (iceberg-visible) quantity; must be > 0 and <= `quantity` when set (gap 0024).",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "instrument": {
           "$ref": "#/definitions/InstrumentId",
           "description": "Instrument to trade"
@@ -4021,6 +4029,10 @@
             }
           ],
           "description": "Optional W3C distributed trace context"
+        },
+        "variety": {
+          "$ref": "#/definitions/OrderVariety",
+          "description": "Order variety (structure/route); absent on v25 and older payloads, which read as `Regular` (gap 0024)."
         }
       },
       "required": [
@@ -7163,6 +7175,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 25,
+  "schema_version": 26,
   "title": "tantra-core wire schema"
 }

@@ -318,9 +318,39 @@ pub struct OrderRequest {
     /// payloads, which read as [`Product::Delivery`].
     #[serde(default = "Product::legacy_default")]
     pub product: Product,
+    /// Order variety (structure/route); absent on v25 and older payloads, which read as `Regular` (gap 0024).
+    #[serde(default, skip_serializing_if = "is_regular_variety")]
+    pub variety: OrderVariety,
+    /// Disclosed (iceberg-visible) quantity; must be > 0 and <= `quantity` when set (gap 0024).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub disclosed_quantity: Option<Quantity>,
+}
+
+fn is_regular_variety(v: &OrderVariety) -> bool {
+    *v == OrderVariety::Regular
 }
 
 impl OrderRequest {
+    /// Validate the disclosed quantity: when set it must be > 0 and <= `quantity`.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidOrderSpec`] when the disclosed quantity is zero or exceeds `quantity`.
+    pub fn validate_disclosed(&self) -> Result<(), CoreError> {
+        if let Some(d) = self.disclosed_quantity {
+            if d.value().is_zero() {
+                return Err(CoreError::InvalidOrderSpec(
+                    "disclosed_quantity must be > 0".into(),
+                ));
+            }
+            if d > self.quantity {
+                return Err(CoreError::InvalidOrderSpec(
+                    "disclosed_quantity must be <= quantity".into(),
+                ));
+            }
+        }
+        Ok(())
+    }
+
     /// Create an order request with an explicit `client_order_id`.
     ///
     /// This is the only constructor: callers own id generation (deterministic
@@ -349,6 +379,8 @@ impl OrderRequest {
             correlation_id: Some(client_order_id.as_uuid()),
             trace_context: None,
             product: Product::Delivery,
+            variety: OrderVariety::Regular,
+            disclosed_quantity: None,
         }
     }
 
