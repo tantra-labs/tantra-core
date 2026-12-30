@@ -160,6 +160,7 @@ pub struct DatedInstrument {
 /// An event pushed by a [`MarketDataConnector`] to its subscribers.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case")]
+#[allow(clippy::large_enum_variant)] // Tick carries optional SessionStats inline; boxing would break the public wire/API shape.
 pub enum MarketEvent {
     /// A tick (LTP, quote, or depth).
     Tick(Tick),

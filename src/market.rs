@@ -20,6 +20,50 @@ pub struct DepthLevel {
     pub orders_count: Option<u32>,
 }
 
+/// Session statistics carried by broker quote / full / OI / prev-close packets.
+///
+/// Every field is optional: a packet fills only what the broker sent and
+/// consumers merge successive packets.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct SessionStats {
+    /// Session open price
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub open: Option<Price>,
+    /// Session high price
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub high: Option<Price>,
+    /// Session low price
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub low: Option<Price>,
+    /// Session close price (as reported by the feed)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub close: Option<Price>,
+    /// Previous session close price
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prev_close: Option<Price>,
+    /// Average traded price
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub atp: Option<Price>,
+    /// Cumulative traded volume
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub volume: Option<Quantity>,
+    /// Last traded quantity
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_qty: Option<Quantity>,
+    /// Total buy quantity pending in the book
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_buy_qty: Option<Quantity>,
+    /// Total sell quantity pending in the book
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_sell_qty: Option<Quantity>,
+    /// Open interest
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub oi: Option<Quantity>,
+    /// Previous session open interest
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prev_oi: Option<Quantity>,
+}
+
 /// Canonical typed Tick enum for broker feeds.
 ///
 /// Indian broker feeds (Zerodha, Upstox, Fyers) deliver ticks in different shapes:
@@ -78,6 +122,23 @@ pub enum Tick {
         exchange_ts: DateTime<Utc>,
         /// Local ingestion receive timestamp
         receive_ts: DateTime<Utc>,
+        /// Session statistics / open interest carried by full packets
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stats: Option<SessionStats>,
+    },
+    /// Session statistics / OI / prev-close packet; any field may be absent
+    /// and consumers merge successive packets.
+    Stats {
+        /// Canonical instrument ID
+        instrument: InstrumentId,
+        /// Last traded price (if the packet carried one)
+        last_price: Option<Price>,
+        /// Session statistics
+        stats: SessionStats,
+        /// Exchange timestamp
+        exchange_ts: DateTime<Utc>,
+        /// Local ingestion receive timestamp
+        receive_ts: DateTime<Utc>,
     },
 }
 
@@ -88,6 +149,7 @@ impl Tick {
             Self::Ltp { instrument, .. } => instrument,
             Self::Quote { instrument, .. } => instrument,
             Self::Depth { instrument, .. } => instrument,
+            Self::Stats { instrument, .. } => instrument,
         }
     }
 
@@ -97,6 +159,7 @@ impl Tick {
             Self::Ltp { receive_ts, .. } => *receive_ts,
             Self::Quote { receive_ts, .. } => *receive_ts,
             Self::Depth { receive_ts, .. } => *receive_ts,
+            Self::Stats { receive_ts, .. } => *receive_ts,
         }
     }
 
@@ -110,6 +173,7 @@ impl Tick {
             Self::Depth {
                 last_price, bids, ..
             } => last_price.or_else(|| bids.first().map(|b| b.price)),
+            Self::Stats { last_price, .. } => *last_price,
         }
     }
 }

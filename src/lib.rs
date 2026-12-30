@@ -97,7 +97,7 @@ pub use instrument::{
     OptionType, PositionSide, TradeId, VenueOrderId,
 };
 pub use levels::{Level, LevelId, LevelKind, LevelMap, LevelSide};
-pub use market::{Bar, DepthLevel, Tick};
+pub use market::{Bar, DepthLevel, SessionStats, Tick};
 pub use options::{
     GammaExposure, OptionChainSnapshot, StrikeGamma, StrikePositioning, gamma_flip_strike,
 };
@@ -239,7 +239,7 @@ pub use wire::{DataQuality, Provenance, TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 28;
+pub const SCHEMA_VERSION: u32 = 29;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

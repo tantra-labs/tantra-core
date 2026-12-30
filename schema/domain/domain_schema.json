@@ -3342,6 +3342,17 @@
                       "description": "Local ingestion receive timestamp",
                       "format": "date-time",
                       "type": "string"
+                    },
+                    "stats": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/definitions/SessionStats"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Session statistics / open interest carried by full packets"
                     }
                   },
                   "required": [
@@ -3356,6 +3367,59 @@
                 "type": {
                   "enum": [
                     "depth"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "data",
+                "type"
+              ],
+              "type": "object"
+            },
+            {
+              "description": "Session statistics / OI / prev-close packet; any field may be absent and consumers merge successive packets.",
+              "properties": {
+                "data": {
+                  "properties": {
+                    "exchange_ts": {
+                      "description": "Exchange timestamp",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "instrument": {
+                      "$ref": "#/definitions/InstrumentId",
+                      "description": "Canonical instrument ID"
+                    },
+                    "last_price": {
+                      "description": "Last traded price (if the packet carried one)",
+                      "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "receive_ts": {
+                      "description": "Local ingestion receive timestamp",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "stats": {
+                      "$ref": "#/definitions/SessionStats",
+                      "description": "Session statistics"
+                    }
+                  },
+                  "required": [
+                    "exchange_ts",
+                    "instrument",
+                    "receive_ts",
+                    "stats"
+                  ],
+                  "type": "object"
+                },
+                "type": {
+                  "enum": [
+                    "stats"
                   ],
                   "type": "string"
                 }
@@ -5955,6 +6019,108 @@
         }
       ]
     },
+    "SessionStats": {
+      "description": "Session statistics carried by broker quote / full / OI / prev-close packets.\n\nEvery field is optional: a packet fills only what the broker sent and consumers merge successive packets.",
+      "properties": {
+        "atp": {
+          "description": "Average traded price",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "close": {
+          "description": "Session close price (as reported by the feed)",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "high": {
+          "description": "Session high price",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_qty": {
+          "description": "Last traded quantity",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "low": {
+          "description": "Session low price",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "oi": {
+          "description": "Open interest",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "open": {
+          "description": "Session open price",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prev_close": {
+          "description": "Previous session close price",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prev_oi": {
+          "description": "Previous session open interest",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "total_buy_qty": {
+          "description": "Total buy quantity pending in the book",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "total_sell_qty": {
+          "description": "Total sell quantity pending in the book",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "volume": {
+          "description": "Cumulative traded volume",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "SessionWindow": {
       "description": "Session window on a trading date, half-open `[open, close)`.",
       "properties": {
@@ -7061,6 +7227,17 @@
                   "description": "Local ingestion receive timestamp",
                   "format": "date-time",
                   "type": "string"
+                },
+                "stats": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/SessionStats"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Session statistics / open interest carried by full packets"
                 }
               },
               "required": [
@@ -7075,6 +7252,59 @@
             "type": {
               "enum": [
                 "depth"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "data",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Session statistics / OI / prev-close packet; any field may be absent and consumers merge successive packets.",
+          "properties": {
+            "data": {
+              "properties": {
+                "exchange_ts": {
+                  "description": "Exchange timestamp",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "instrument": {
+                  "$ref": "#/definitions/InstrumentId",
+                  "description": "Canonical instrument ID"
+                },
+                "last_price": {
+                  "description": "Last traded price (if the packet carried one)",
+                  "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "receive_ts": {
+                  "description": "Local ingestion receive timestamp",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "stats": {
+                  "$ref": "#/definitions/SessionStats",
+                  "description": "Session statistics"
+                }
+              },
+              "required": [
+                "exchange_ts",
+                "instrument",
+                "receive_ts",
+                "stats"
+              ],
+              "type": "object"
+            },
+            "type": {
+              "enum": [
+                "stats"
               ],
               "type": "string"
             }
@@ -7574,6 +7804,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 28,
+  "schema_version": 29,
   "title": "tantra-core wire schema"
 }
