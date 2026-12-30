@@ -1,5 +1,6 @@
 //! Distributed observability and wire transport context.
 
+use chrono::{DateTime, Utc};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -207,5 +208,56 @@ impl<T> WireEnvelope<T> {
     /// Consumes the envelope, returning the payload.
     pub fn into_payload(self) -> T {
         self.payload
+    }
+}
+
+/// Quality of a data point's source.
+///
+/// There is deliberately no `Synthetic` variant: fabricated fallbacks are
+/// forbidden; unavailable data is reported as [`DataQuality::Unavailable`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum DataQuality {
+    /// Real-time from the primary source.
+    Live,
+    /// Delayed feed.
+    Delayed,
+    /// Served from a cache.
+    Cached,
+    /// Historical replay.
+    Replay,
+    /// Source could not supply the data.
+    Unavailable,
+}
+
+/// Where a value came from and how fresh it is. Caller supplies all times.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Provenance {
+    /// Source identifier (provider, feed or cache name).
+    pub source: String,
+    /// Quality of the source.
+    pub quality: DataQuality,
+    /// Timestamp the value is valid as of.
+    pub as_of: DateTime<Utc>,
+    /// Age of the value in milliseconds, when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub age_ms: Option<u64>,
+}
+
+impl Provenance {
+    /// Create provenance with no age.
+    pub fn new(source: impl Into<String>, quality: DataQuality, as_of: DateTime<Utc>) -> Self {
+        Self {
+            source: source.into(),
+            quality,
+            as_of,
+            age_ms: None,
+        }
+    }
+
+    /// Attach the value age in milliseconds.
+    pub fn with_age_ms(mut self, age_ms: u64) -> Self {
+        self.age_ms = Some(age_ms);
+        self
     }
 }

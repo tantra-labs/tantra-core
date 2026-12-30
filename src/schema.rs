@@ -38,7 +38,12 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<Currency>();
     generator.subschema_for::<DatasetId>();
     generator.subschema_for::<DatedInstrument>();
+    generator.subschema_for::<BrokerSymbolRef>();
+    generator.subschema_for::<CorporateAction>();
+    generator.subschema_for::<DataQuality>();
     generator.subschema_for::<Decision>();
+    generator.subschema_for::<LotUnitMode>();
+    generator.subschema_for::<Provenance>();
     generator.subschema_for::<DepthLevel>();
     generator.subschema_for::<DomainEvent>();
     generator.subschema_for::<DsrResult>();

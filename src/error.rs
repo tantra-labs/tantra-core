@@ -23,6 +23,10 @@ pub enum CoreError {
     #[error("invalid order spec: {0}")]
     InvalidOrderSpec(String),
 
+    /// Broker symbol reference failed validation
+    #[error("invalid broker symbol ref: {0}")]
+    InvalidBrokerSymbolRef(String),
+
     /// Invalid exchange identifier
     #[error("unknown exchange: '{0}' (expected NSE, BSE, NFO, MCX, or CDS)")]
     InvalidExchange(String),

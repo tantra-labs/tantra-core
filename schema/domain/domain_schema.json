@@ -85,6 +85,46 @@
       ],
       "type": "object"
     },
+    "BrokerSymbolRef": {
+      "description": "A broker-specific identity for an instrument.\n\nThe exchange segment and lot unit mode are part of the key because a bare `security_id` is not unique: Dhan reuses securityIds across NFO (`D`) and NCO (`M`) segments, and Zerodha counts MCX quantity in contracts rather than units.",
+      "properties": {
+        "broker": {
+          "description": "Broker identifier (e.g. `dhan`, `zerodha`).",
+          "type": "string"
+        },
+        "exchange_segment": {
+          "description": "Broker exchange segment code.",
+          "type": "string"
+        },
+        "exchange_token": {
+          "description": "Optional exchange token.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lot_unit_mode": {
+          "$ref": "#/definitions/LotUnitMode",
+          "default": "units",
+          "description": "How the broker counts order quantity."
+        },
+        "quotation_multiplier": {
+          "default": "1",
+          "description": "Price quotation multiplier (strictly positive, default 1).",
+          "type": "string"
+        },
+        "security_id": {
+          "description": "Broker-side security identifier.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "broker",
+        "exchange_segment",
+        "security_id"
+      ],
+      "type": "object"
+    },
     "CancelRequest": {
       "description": "Cancel request for an existing order.\n\nIdentify the order by `order_id` (venue) and/or `client_order_id`.",
       "properties": {
@@ -632,6 +672,209 @@
         }
       ]
     },
+    "CorporateAction": {
+      "description": "Corporate action type for Indian equities.\n\nExternally tagged (no `rename_all`) so stored ledger events keep parsing.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Stock split: e.g., 1:2 means 1 share becomes 2 shares, price halves ratio_numerator : ratio_denominator (e.g., 2:1 split = 2/1)",
+          "properties": {
+            "Split": {
+              "properties": {
+                "ex_date": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "instrument": {
+                  "$ref": "#/definitions/InstrumentId"
+                },
+                "ratio_denominator": {
+                  "format": "uint64",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "ratio_numerator": {
+                  "format": "uint64",
+                  "minimum": 0.0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "ex_date",
+                "instrument",
+                "ratio_denominator",
+                "ratio_numerator"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "Split"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Bonus issue: e.g., 1:1 bonus means 1 free share for every 1 held Similar to split but no price change on ex-date (price adjusts by market)",
+          "properties": {
+            "Bonus": {
+              "properties": {
+                "ex_date": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "instrument": {
+                  "$ref": "#/definitions/InstrumentId"
+                },
+                "ratio_denominator": {
+                  "format": "uint64",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "ratio_numerator": {
+                  "format": "uint64",
+                  "minimum": 0.0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "ex_date",
+                "instrument",
+                "ratio_denominator",
+                "ratio_numerator"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "Bonus"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Cash dividend per share (in major currency units, e.g. INR rupees) Does not affect position quantity, but generates cash income",
+          "properties": {
+            "Dividend": {
+              "properties": {
+                "amount_per_share": {
+                  "$ref": "#/definitions/Money"
+                },
+                "ex_date": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "instrument": {
+                  "$ref": "#/definitions/InstrumentId"
+                },
+                "payment_date": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "record_date": {
+                  "format": "date",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "amount_per_share",
+                "ex_date",
+                "instrument",
+                "payment_date",
+                "record_date"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "Dividend"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Demerger/spin-off: new instrument received proportionally allocation_ratio: how many new shares per old share (e.g., 1:1 = 1/1)",
+          "properties": {
+            "Demerger": {
+              "properties": {
+                "allocation_denominator": {
+                  "format": "uint64",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "allocation_numerator": {
+                  "format": "uint64",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "cost_basis_allocation_pct": {
+                  "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+                  "type": "string"
+                },
+                "ex_date": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "instrument": {
+                  "$ref": "#/definitions/InstrumentId"
+                },
+                "new_instrument": {
+                  "$ref": "#/definitions/InstrumentId"
+                }
+              },
+              "required": [
+                "allocation_denominator",
+                "allocation_numerator",
+                "cost_basis_allocation_pct",
+                "ex_date",
+                "instrument",
+                "new_instrument"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "Demerger"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Free allotment of shares to one account (e.g. an IPO or ESOP grant). Opens a zero-cost lot; no cash moves and no journal transaction is posted (the gain is taxed at sale).",
+          "properties": {
+            "Allotment": {
+              "properties": {
+                "account": {
+                  "type": "string"
+                },
+                "ex_date": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "instrument": {
+                  "$ref": "#/definitions/InstrumentId"
+                },
+                "quantity": {
+                  "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "account",
+                "ex_date",
+                "instrument",
+                "quantity"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "Allotment"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "CostStressResult": {
       "description": "Result of cost-stress testing.",
       "properties": {
@@ -726,6 +969,46 @@
           "description": "British Pound",
           "enum": [
             "Gbp"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "DataQuality": {
+      "description": "Quality of a data point's source.\n\nThere is deliberately no `Synthetic` variant: fabricated fallbacks are forbidden; unavailable data is reported as [`DataQuality::Unavailable`].",
+      "oneOf": [
+        {
+          "description": "Real-time from the primary source.",
+          "enum": [
+            "live"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Delayed feed.",
+          "enum": [
+            "delayed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Served from a cache.",
+          "enum": [
+            "cached"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Historical replay.",
+          "enum": [
+            "replay"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Source could not supply the data.",
+          "enum": [
+            "unavailable"
           ],
           "type": "string"
         }
@@ -2359,6 +2642,13 @@
     "Instrument": {
       "description": "Full reference-data record / profile for a tradable instrument.\n\nEnforces `lot_size > 0` and `tick_size > 0` in both [`Instrument::try_new`] and deserialization.",
       "properties": {
+        "broker_refs": {
+          "description": "Broker-specific symbol identities.",
+          "items": {
+            "$ref": "#/definitions/BrokerSymbolRef"
+          },
+          "type": "array"
+        },
         "country": {
           "$ref": "#/definitions/CountryCode",
           "default": "IN",
@@ -2476,6 +2766,27 @@
           "type": "string"
         },
         {
+          "description": "Exchange-traded fund.",
+          "enum": [
+            "etf"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Bond / debt security.",
+          "enum": [
+            "bond"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Initial public offering allotment.",
+          "enum": [
+            "ipo"
+          ],
+          "type": "string"
+        },
+        {
           "description": "Futures contract.",
           "enum": [
             "future"
@@ -2490,9 +2801,37 @@
           "type": "string"
         },
         {
+          "description": "Foreign-exchange pair.",
+          "enum": [
+            "fx"
+          ],
+          "type": "string"
+        },
+        {
           "description": "Index (not directly tradable; underlying for derivatives).",
           "enum": [
             "index"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Mutual fund unit.",
+          "enum": [
+            "mutual_fund"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Commodity (spot or non-derivative commodity instrument).",
+          "enum": [
+            "commodity"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Anything not covered by the other kinds.",
+          "enum": [
+            "other"
           ],
           "type": "string"
         }
@@ -2723,6 +3062,25 @@
         "product"
       ],
       "type": "object"
+    },
+    "LotUnitMode": {
+      "description": "How a broker counts order quantity for an instrument.",
+      "oneOf": [
+        {
+          "description": "Quantity is expressed in underlying units.",
+          "enum": [
+            "units"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Quantity is expressed in contracts (lots), e.g. Zerodha MCX.",
+          "enum": [
+            "contracts"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "MarginBreakdown": {
       "description": "Margin requirement breakdown.",
@@ -5292,6 +5650,39 @@
         }
       ]
     },
+    "Provenance": {
+      "description": "Where a value came from and how fresh it is. Caller supplies all times.",
+      "properties": {
+        "age_ms": {
+          "description": "Age of the value in milliseconds, when known.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "as_of": {
+          "description": "Timestamp the value is valid as of.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "quality": {
+          "$ref": "#/definitions/DataQuality",
+          "description": "Quality of the source."
+        },
+        "source": {
+          "description": "Source identifier (provider, feed or cache name).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "as_of",
+        "quality",
+        "source"
+      ],
+      "type": "object"
+    },
     "Reason": {
       "description": "A single structured reason attached to a decision or refusal, for audit trails and diagnostics.",
       "properties": {
@@ -7175,6 +7566,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 26,
+  "schema_version": 27,
   "title": "tantra-core wire schema"
 }

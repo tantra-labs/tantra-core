@@ -15,17 +15,198 @@ use crate::types::{CountryCode, Currency, InstrumentId, Price, Quantity};
 pub type InstrumentProfile = Instrument;
 
 /// Broad instrument classification.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum InstrumentKind {
     /// Cash equity.
     Equity,
+    /// Exchange-traded fund.
+    Etf,
+    /// Bond / debt security.
+    Bond,
+    /// Initial public offering allotment.
+    Ipo,
     /// Futures contract.
     Future,
     /// Options contract.
     Option,
+    /// Foreign-exchange pair.
+    Fx,
     /// Index (not directly tradable; underlying for derivatives).
     Index,
+    /// Mutual fund unit.
+    MutualFund,
+    /// Commodity (spot or non-derivative commodity instrument).
+    Commodity,
+    /// Anything not covered by the other kinds.
+    Other,
+}
+
+impl InstrumentKind {
+    /// Returns `true` for derivative contracts (futures and options).
+    pub fn is_derivative(self) -> bool {
+        matches!(self, Self::Future | Self::Option)
+    }
+}
+
+/// How a broker counts order quantity for an instrument.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum LotUnitMode {
+    /// Quantity is expressed in underlying units.
+    #[default]
+    Units,
+    /// Quantity is expressed in contracts (lots), e.g. Zerodha MCX.
+    Contracts,
+}
+
+#[derive(Deserialize)]
+struct BrokerSymbolRefRaw {
+    broker: String,
+    exchange_segment: String,
+    security_id: String,
+    #[serde(default)]
+    exchange_token: Option<String>,
+    #[serde(default)]
+    lot_unit_mode: LotUnitMode,
+    #[serde(default = "default_quotation_multiplier", with = "crate::decimal_wire")]
+    quotation_multiplier: Decimal,
+}
+
+fn default_quotation_multiplier() -> Decimal {
+    Decimal::ONE
+}
+
+/// A broker-specific identity for an instrument.
+///
+/// The exchange segment and lot unit mode are part of the key because a bare
+/// `security_id` is not unique: Dhan reuses securityIds across NFO (`D`) and
+/// NCO (`M`) segments, and Zerodha counts MCX quantity in contracts rather
+/// than units.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(try_from = "BrokerSymbolRefRaw")]
+pub struct BrokerSymbolRef {
+    /// Broker identifier (e.g. `dhan`, `zerodha`).
+    broker: String,
+    /// Broker exchange segment code.
+    exchange_segment: String,
+    /// Broker-side security identifier.
+    security_id: String,
+    /// Optional exchange token.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    exchange_token: Option<String>,
+    /// How the broker counts order quantity.
+    #[serde(default)]
+    lot_unit_mode: LotUnitMode,
+    /// Price quotation multiplier (strictly positive, default 1).
+    #[serde(default = "default_quotation_multiplier", with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
+    quotation_multiplier: Decimal,
+}
+
+impl TryFrom<BrokerSymbolRefRaw> for BrokerSymbolRef {
+    type Error = CoreError;
+
+    fn try_from(raw: BrokerSymbolRefRaw) -> Result<Self, Self::Error> {
+        let mut r = Self::try_new(raw.broker, raw.exchange_segment, raw.security_id)?
+            .with_lot_unit_mode(raw.lot_unit_mode)
+            .with_quotation_multiplier(raw.quotation_multiplier)?;
+        r.exchange_token = raw.exchange_token;
+        Ok(r)
+    }
+}
+
+impl BrokerSymbolRef {
+    /// Create a validated broker symbol reference.
+    ///
+    /// # Errors
+    /// Returns [`CoreError::InvalidBrokerSymbolRef`] if any string is blank.
+    pub fn try_new(
+        broker: impl Into<String>,
+        exchange_segment: impl Into<String>,
+        security_id: impl Into<String>,
+    ) -> Result<Self, CoreError> {
+        let broker = broker.into().trim().to_string();
+        let exchange_segment = exchange_segment.into().trim().to_string();
+        let security_id = security_id.into().trim().to_string();
+        for (name, v) in [
+            ("broker", &broker),
+            ("exchange_segment", &exchange_segment),
+            ("security_id", &security_id),
+        ] {
+            if v.is_empty() {
+                return Err(CoreError::InvalidBrokerSymbolRef(format!(
+                    "{name} must be non-empty"
+                )));
+            }
+        }
+        Ok(Self {
+            broker,
+            exchange_segment,
+            security_id,
+            exchange_token: None,
+            lot_unit_mode: LotUnitMode::default(),
+            quotation_multiplier: Decimal::ONE,
+        })
+    }
+
+    /// Set the exchange token.
+    pub fn with_exchange_token(mut self, token: impl Into<String>) -> Self {
+        self.exchange_token = Some(token.into());
+        self
+    }
+
+    /// Set the lot unit mode.
+    pub fn with_lot_unit_mode(mut self, mode: LotUnitMode) -> Self {
+        self.lot_unit_mode = mode;
+        self
+    }
+
+    /// Set the quotation multiplier.
+    ///
+    /// # Errors
+    /// Returns [`CoreError::InvalidBrokerSymbolRef`] if `multiplier <= 0`.
+    pub fn with_quotation_multiplier(mut self, multiplier: Decimal) -> Result<Self, CoreError> {
+        if multiplier <= Decimal::ZERO {
+            return Err(CoreError::InvalidBrokerSymbolRef(format!(
+                "quotation_multiplier must be positive, got {multiplier}"
+            )));
+        }
+        self.quotation_multiplier = multiplier;
+        Ok(self)
+    }
+
+    /// Broker identifier.
+    pub fn broker(&self) -> &str {
+        &self.broker
+    }
+
+    /// Broker exchange segment code.
+    pub fn exchange_segment(&self) -> &str {
+        &self.exchange_segment
+    }
+
+    /// Broker security identifier.
+    pub fn security_id(&self) -> &str {
+        &self.security_id
+    }
+
+    /// Optional exchange token.
+    pub fn exchange_token(&self) -> Option<&str> {
+        self.exchange_token.as_deref()
+    }
+
+    /// Lot unit mode.
+    pub fn lot_unit_mode(&self) -> LotUnitMode {
+        self.lot_unit_mode
+    }
+
+    /// Quotation multiplier.
+    pub fn quotation_multiplier(&self) -> Decimal {
+        self.quotation_multiplier
+    }
 }
 
 /// Option right.
@@ -80,6 +261,8 @@ struct InstrumentRaw {
     option_type: Option<OptionType>,
     #[serde(default)]
     underlying: Option<InstrumentId>,
+    #[serde(default)]
+    broker_refs: Vec<BrokerSymbolRef>,
 }
 
 /// Full reference-data record / profile for a tradable instrument.
@@ -117,6 +300,9 @@ pub struct Instrument {
     /// Underlying instrument, for derivatives.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     underlying: Option<InstrumentId>,
+    /// Broker-specific symbol identities.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    broker_refs: Vec<BrokerSymbolRef>,
 }
 
 impl TryFrom<InstrumentRaw> for Instrument {
@@ -130,6 +316,7 @@ impl TryFrom<InstrumentRaw> for Instrument {
         inst.strike = raw.strike;
         inst.option_type = raw.option_type;
         inst.underlying = raw.underlying;
+        inst.broker_refs = raw.broker_refs;
         Ok(inst)
     }
 }
@@ -166,7 +353,24 @@ impl Instrument {
             strike: None,
             option_type: None,
             underlying: None,
+            broker_refs: Vec::new(),
         })
+    }
+
+    /// Set broker symbol references.
+    pub fn with_broker_refs(mut self, refs: Vec<BrokerSymbolRef>) -> Self {
+        self.broker_refs = refs;
+        self
+    }
+
+    /// Broker symbol references.
+    pub fn broker_refs(&self) -> &[BrokerSymbolRef] {
+        &self.broker_refs
+    }
+
+    /// First broker reference for `broker`, if any.
+    pub fn broker_ref(&self, broker: &str) -> Option<&BrokerSymbolRef> {
+        self.broker_refs.iter().find(|r| r.broker() == broker)
     }
 
     /// Create a validated cash-equity instrument record.

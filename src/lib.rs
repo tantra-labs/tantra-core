@@ -32,6 +32,7 @@ pub mod cashflow;
 pub mod chart_pattern;
 pub mod classification;
 pub mod conditional;
+pub mod corporate_action;
 pub mod decimal_wire;
 pub mod decision;
 pub mod egress;
@@ -85,14 +86,15 @@ pub use conditional::{
     GttLeg, GttOrder, GttOrderSpec, GttStatus, GttTriggerKind, MarginBreakdown,
     PositionConvertRequest, SmartOrderSpec, SuperOrderSpec,
 };
+pub use corporate_action::CorporateAction;
 pub use decision::Decision;
 pub use egress::{EgressCheck, EgressConfig, EgressError};
 pub use error::{BarViolation, CoreError, SessionViolation};
 pub use events::{DomainEvent, ExecutionEvent, Reason, ReasonGroup, ReasonPolarity, TradingState};
 pub use ids::{AccountId, AlgoId, ClientOrderId, LotId, TransactionId};
 pub use instrument::{
-    DatasetId, Instrument, InstrumentKind, InstrumentProfile, OptionType, PositionSide, TradeId,
-    VenueOrderId,
+    BrokerSymbolRef, DatasetId, Instrument, InstrumentKind, InstrumentProfile, LotUnitMode,
+    OptionType, PositionSide, TradeId, VenueOrderId,
 };
 pub use levels::{Level, LevelId, LevelKind, LevelMap, LevelSide};
 pub use market::{Bar, DepthLevel, Tick};
@@ -143,7 +145,7 @@ pub use sizing::{
 pub use types::{
     CountryCode, Currency, Exchange, InstrumentId, MinorUnit, Money, Price, PriceBand, Quantity,
 };
-pub use wire::{TraceContext, WireEnvelope};
+pub use wire::{DataQuality, Provenance, TraceContext, WireEnvelope};
 
 /// Version of the JSON wire contract, owned here because this crate owns the
 /// wire types.
@@ -237,18 +239,11 @@ pub use wire::{TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 26;
+pub const SCHEMA_VERSION: u32 = 27;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).
 pub const MIN_SUPPORTED_SCHEMA_VERSION: u32 = SCHEMA_VERSION - 2;
-
-/// Legacy `/api/v1` REST alias version, kept for `tantra-ffi` consumers
-/// (OpenAPI `info.version`, Python export).
-///
-/// New code should use [`REST_API_VERSION`]. This constant will be removed
-/// once `tantra-ffi` migrates.
-pub const API_VERSION: &str = "v1";
 
 /// Canonical REST endpoint surface version (`/api/v2`).
 pub const REST_API_VERSION: &str = "v2";
