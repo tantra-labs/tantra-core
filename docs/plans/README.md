@@ -16,7 +16,7 @@ references + implementation record); the only remaining roadmap item
 
 | # | Title | Target Scope | Status |
 |---|---|---|---|
-| *(none)* | — | — | — |
+| [0010](0010-canonical-kernel-order-instrument-and-port-contracts.md) | Canonical Kernel Order, Symbology, Provenance, and Port Contracts (`OrderVariety`, `ModifyRequest`, `BrokerSymbolRef`, `Provenance`, unified `InstrumentKind`/`CorporateAction`) | `tantra-core` (`order`, `product`, `instrument`, `ports`, `wire`) | Proposed (2026-12-30; root plan `0037`) |
 
 ## Implemented Plans
 

@@ -13,6 +13,8 @@ Per workspace rule `.agents/rules/gap-tracking.md`:
 | [0021](0021-livermore-market-key-and-pyramid-preset.md) | Livermore Market Key DTOs & `livermore_pyramid` `TradeManager` preset | medium | open (2026-12-28) | root [0034](../../../docs/plans/0034-livermore-market-key-and-pivotal-trading.md) (`0027` §4) |
 | [0022](0022-declarative-strategy-builder-ir.md) | Declarative Strategy Builder IR (`StrategyBuilderSpec`) | medium | open (2026-12-28) | root [0035](../../../docs/plans/0035-ai-autonomous-strategy-builder-and-recommendation.md) (`0027` §4) |
 | [0023](0023-dp-charge-in-fee-breakdown.md) | DP charge missing from `FeeBreakdown` and `IndiaFeeSchedule` | medium | open (2026-12-30) | root [0036](../../../docs/plans/0036-portfolio-fees-and-fy-capital-gains.md) |
+| [0024](0024-order-variety-modify-cancel-and-execution-port-completeness.md) | `ModifyRequest`, `CancelRequest`, orthogonal `OrderVariety`, and L0 execution port completeness | high | open (2026-12-30) | [0010](../plans/0010-canonical-kernel-order-instrument-and-port-contracts.md) (root `0037`) |
+| [0025](0025-broker-symbol-xref-provenance-and-unified-corporate-actions.md) | `BrokerSymbolRef` token cross-reference, `Provenance` wire metadata, and unified `InstrumentKind`/`CorporateAction` | high | open (2026-12-30) | [0010](../plans/0010-canonical-kernel-order-instrument-and-port-contracts.md) (root `0037`) |
 
 ## Closed Gaps
 
