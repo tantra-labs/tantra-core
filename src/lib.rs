@@ -31,6 +31,7 @@ pub mod calendar;
 pub mod cashflow;
 pub mod chart_pattern;
 pub mod classification;
+pub mod conditional;
 pub mod decimal_wire;
 pub mod decision;
 pub mod egress;
@@ -45,6 +46,7 @@ pub mod options;
 pub mod options_suitability;
 pub mod order;
 pub mod order_blocks;
+pub mod order_variety;
 pub mod performance;
 pub mod portfolio;
 pub mod ports;
@@ -79,6 +81,10 @@ pub use chart_pattern::{
     ChartPattern, MAX_PATTERN_QUALITY, PatternKind, PatternPivot, PatternStage,
 };
 pub use classification::{IndexId, Industry, MarketCapBucket, Sector};
+pub use conditional::{
+    GttLeg, GttOrder, GttOrderSpec, GttStatus, GttTriggerKind, MarginBreakdown,
+    PositionConvertRequest, SmartOrderSpec, SuperOrderSpec,
+};
 pub use decision::Decision;
 pub use egress::{EgressCheck, EgressConfig, EgressError};
 pub use error::{BarViolation, CoreError, SessionViolation};
@@ -102,6 +108,7 @@ pub use order::{
     OrderRequest, OrderSide, OrderStatus, OrderType, RejectReason, TimeInForce,
 };
 pub use order_blocks::OrderBlock;
+pub use order_variety::{OrderLeg, OrderVariety};
 pub use performance::{EquitySummary, PerformanceSummary, TradeSummary};
 pub use portfolio::{
     DEFAULT_EQUITY_HOLDING_THRESHOLD_DAYS, LotClassification, MatchedLot, PortfolioAccount,
@@ -109,11 +116,11 @@ pub use portfolio::{
     PortfolioSource, PortfolioTotals, PositionRecord, TaxLot,
 };
 pub use ports::{
-    BarReader, BarRequest, Clock, CommodityClass, ConnectorState, DatedInstrument, DepthReader,
-    ExecutionGateway, ExecutionPort, FeeEstimateRequest, FeeProduct, FeeSchedulePort,
-    MarketDataConnector, MarketDataPort, MarketEvent, OrderCorrelationPort, PortError,
-    PortErrorKind, PortResult, PositionSizer, QuoteReader, SessionStorePort, SubscriptionParams,
-    SubscriptionPort, TickReader, TickRequest,
+    AccountBookPort, BarReader, BarRequest, Clock, CommodityClass, ConnectorState, DatedInstrument,
+    DepthReader, ExecutionGateway, ExecutionPort, FeeEstimateRequest, FeeProduct, FeeSchedulePort,
+    GttPort, MarginPort, MarketDataConnector, MarketDataPort, MarketEvent, OrderCorrelationPort,
+    PortError, PortErrorKind, PortResult, PositionSizer, QuoteReader, SessionStorePort,
+    SubscriptionParams, SubscriptionPort, TickReader, TickRequest,
 };
 pub use product::Product;
 pub use quant::{
@@ -230,7 +237,7 @@ pub use wire::{TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 24;
+pub const SCHEMA_VERSION: u32 = 25;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

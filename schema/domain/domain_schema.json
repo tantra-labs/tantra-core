@@ -86,7 +86,7 @@
       "type": "object"
     },
     "CancelRequest": {
-      "description": "Cancel request for an existing order.",
+      "description": "Cancel request for an existing order.\n\nIdentify the order by `order_id` (venue) and/or `client_order_id`.",
       "properties": {
         "algo_id": {
           "description": "Algo ID to cancel (if None, cancel all algos for this instrument)",
@@ -103,17 +103,48 @@
           ]
         },
         "client_order_id": {
-          "description": "Client order ID of the order to cancel",
+          "description": "Client order id of the order to cancel",
           "format": "uuid",
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "instrument": {
           "$ref": "#/definitions/InstrumentId",
           "description": "Instrument to cancel"
+        },
+        "leg": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OrderLeg"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Leg of a multi-leg order to cancel"
+        },
+        "order_id": {
+          "description": "Venue order id of the order to cancel",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "variety": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OrderVariety"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Order variety (selects the venue cancel route)"
         }
       },
       "required": [
-        "client_order_id",
         "instrument"
       ],
       "type": "object"
@@ -2142,6 +2173,161 @@
       ],
       "type": "object"
     },
+    "GttLeg": {
+      "description": "One GTT leg: when `trigger_price` is hit, place the order.",
+      "properties": {
+        "order_type": {
+          "$ref": "#/definitions/OrderType",
+          "description": "Order type placed on trigger."
+        },
+        "quantity": {
+          "description": "Quantity placed on trigger.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "side": {
+          "$ref": "#/definitions/OrderSide",
+          "description": "Order side placed on trigger."
+        },
+        "trigger_price": {
+          "description": "Trigger price.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order_type",
+        "quantity",
+        "side",
+        "trigger_price"
+      ],
+      "type": "object"
+    },
+    "GttOrder": {
+      "description": "A GTT as listed by the venue.",
+      "properties": {
+        "id": {
+          "description": "Venue GTT id.",
+          "type": "string"
+        },
+        "spec": {
+          "$ref": "#/definitions/GttOrderSpec",
+          "description": "Specification."
+        },
+        "status": {
+          "$ref": "#/definitions/GttStatus",
+          "description": "Status."
+        }
+      },
+      "required": [
+        "id",
+        "spec",
+        "status"
+      ],
+      "type": "object"
+    },
+    "GttOrderSpec": {
+      "description": "Good-till-triggered order specification.",
+      "properties": {
+        "algo_id": {
+          "description": "SEBI algo id.",
+          "type": "string"
+        },
+        "client_id": {
+          "description": "Optional client id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instrument": {
+          "$ref": "#/definitions/InstrumentId",
+          "description": "Instrument."
+        },
+        "kind": {
+          "$ref": "#/definitions/GttTriggerKind",
+          "description": "Trigger kind."
+        },
+        "legs": {
+          "description": "Legs (1 for Single, 2 for Oco).",
+          "items": {
+            "$ref": "#/definitions/GttLeg"
+          },
+          "type": "array"
+        },
+        "product": {
+          "$ref": "#/definitions/Product",
+          "description": "Product."
+        }
+      },
+      "required": [
+        "algo_id",
+        "instrument",
+        "kind",
+        "legs",
+        "product"
+      ],
+      "type": "object"
+    },
+    "GttStatus": {
+      "description": "GTT lifecycle status.",
+      "oneOf": [
+        {
+          "description": "Waiting for trigger.",
+          "enum": [
+            "active"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Triggered and order placed.",
+          "enum": [
+            "triggered"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Cancelled.",
+          "enum": [
+            "cancelled"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Expired.",
+          "enum": [
+            "expired"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Rejected by the venue.",
+          "enum": [
+            "rejected"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "GttTriggerKind": {
+      "description": "GTT trigger kind.",
+      "oneOf": [
+        {
+          "description": "One trigger, one leg.",
+          "enum": [
+            "single"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "One-cancels-other: two legs.",
+          "enum": [
+            "oco"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "HoldoutResult": {
       "description": "Result of one-shot holdout validation.",
       "properties": {
@@ -2535,6 +2721,44 @@
       "required": [
         "lot_id",
         "product"
+      ],
+      "type": "object"
+    },
+    "MarginBreakdown": {
+      "description": "Margin requirement breakdown.",
+      "properties": {
+        "exposure": {
+          "$ref": "#/definitions/Money",
+          "description": "Exposure margin."
+        },
+        "final_required": {
+          "$ref": "#/definitions/Money",
+          "description": "Final required margin."
+        },
+        "hedge_benefit": {
+          "$ref": "#/definitions/Money",
+          "description": "Hedge benefit (reduction)."
+        },
+        "initial": {
+          "$ref": "#/definitions/Money",
+          "description": "Initial margin."
+        },
+        "option_premium": {
+          "$ref": "#/definitions/Money",
+          "description": "Option premium component."
+        },
+        "span": {
+          "$ref": "#/definitions/Money",
+          "description": "SPAN margin."
+        }
+      },
+      "required": [
+        "exposure",
+        "final_required",
+        "hedge_benefit",
+        "initial",
+        "option_premium",
+        "span"
       ],
       "type": "object"
     },
@@ -3007,9 +3231,47 @@
             "null"
           ]
         },
+        "client_order_id": {
+          "description": "Client order id of the order to modify",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "instrument": {
           "$ref": "#/definitions/InstrumentId",
           "description": "Instrument to modify"
+        },
+        "leg": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OrderLeg"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Leg of a multi-leg order to modify"
+        },
+        "new_disclosed_qty": {
+          "description": "New disclosed quantity",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "new_order_type": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OrderType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "New order type"
         },
         "new_price": {
           "description": "New limit price if applicable (None leaves price unchanged)",
@@ -3026,6 +3288,43 @@
             "string",
             "null"
           ]
+        },
+        "new_tif": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TimeInForce"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "New time in force"
+        },
+        "new_trigger_price": {
+          "description": "New trigger price",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "order_id": {
+          "description": "Venue order id of the order to modify",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "variety": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OrderVariety"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Order variety (selects the venue modify route)"
         }
       },
       "required": [
@@ -3626,6 +3925,32 @@
         }
       ]
     },
+    "OrderLeg": {
+      "description": "Leg of a multi-leg order.",
+      "oneOf": [
+        {
+          "description": "Entry leg.",
+          "enum": [
+            "entry"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Target (profit) leg.",
+          "enum": [
+            "target"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Stop-loss leg.",
+          "enum": [
+            "stop_loss"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "OrderRequest": {
       "description": "Request to place a new order.\n\nNOTE: In compliance with SEBI's Retail Algo Circular, every order request MUST carry a non-empty `algo_id` uniquely identifying the algorithmic strategy.",
       "properties": {
@@ -3874,6 +4199,60 @@
             "type"
           ],
           "type": "object"
+        }
+      ]
+    },
+    "OrderVariety": {
+      "description": "Structural variety of an order (selects the venue route).",
+      "oneOf": [
+        {
+          "description": "Plain order.",
+          "enum": [
+            "regular"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "After-market order.",
+          "enum": [
+            "amo"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Cover order (entry + mandatory stop-loss).",
+          "enum": [
+            "cover"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Super / bracket order (entry + target + stop-loss).",
+          "enum": [
+            "super_bracket"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Forever / good-till-triggered order.",
+          "enum": [
+            "forever_gtt"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Iceberg order.",
+          "enum": [
+            "iceberg"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Auction order.",
+          "enum": [
+            "auction"
+          ],
+          "type": "string"
         }
       ]
     },
@@ -4498,6 +4877,47 @@
       ],
       "type": "object"
     },
+    "PositionConvertRequest": {
+      "description": "Request to convert a position between products.",
+      "properties": {
+        "client_id": {
+          "description": "Optional client id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from": {
+          "$ref": "#/definitions/Product",
+          "description": "Source product."
+        },
+        "instrument": {
+          "$ref": "#/definitions/InstrumentId",
+          "description": "Instrument."
+        },
+        "quantity": {
+          "description": "Quantity to convert.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "side": {
+          "$ref": "#/definitions/OrderSide",
+          "description": "Position side."
+        },
+        "to": {
+          "$ref": "#/definitions/Product",
+          "description": "Target product."
+        }
+      },
+      "required": [
+        "from",
+        "instrument",
+        "quantity",
+        "side",
+        "to"
+      ],
+      "type": "object"
+    },
     "PositionIntent": {
       "description": "A validated intent to open or adjust a position.",
       "properties": {
@@ -4845,14 +5265,14 @@
           "type": "string"
         },
         {
-          "description": "Cover order (market + stop-loss), intraday.",
+          "description": "Cover order (market + stop-loss), intraday.\n\nOrder *structure* belongs to `OrderVariety::Cover`; this variant is removed once tantra-exec plan 0006 migrates callers (core gap 0024).",
           "enum": [
             "cover_order"
           ],
           "type": "string"
         },
         {
-          "description": "Bracket order (target + stop-loss), intraday.",
+          "description": "Bracket order (target + stop-loss), intraday.\n\nOrder *structure* belongs to `OrderVariety::SuperBracket`; this variant is removed once tantra-exec plan 0006 migrates callers (core gap 0024).",
           "enum": [
             "bracket_order"
           ],
@@ -5494,6 +5914,57 @@
         }
       ]
     },
+    "SmartOrderSpec": {
+      "description": "Smart order: drive the net position to `position_size`.",
+      "properties": {
+        "algo_id": {
+          "description": "SEBI algo id.",
+          "type": "string"
+        },
+        "client_id": {
+          "description": "Optional client id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "client_order_id": {
+          "description": "Client order id.",
+          "format": "uuid",
+          "type": "string"
+        },
+        "instrument": {
+          "$ref": "#/definitions/InstrumentId",
+          "description": "Instrument."
+        },
+        "order_type": {
+          "$ref": "#/definitions/OrderType",
+          "description": "Order type used to reach the target."
+        },
+        "position_size": {
+          "description": "Signed target net position.",
+          "type": "string"
+        },
+        "product": {
+          "$ref": "#/definitions/Product",
+          "description": "Product."
+        },
+        "tif": {
+          "$ref": "#/definitions/TimeInForce",
+          "description": "Time in force."
+        }
+      },
+      "required": [
+        "algo_id",
+        "client_order_id",
+        "instrument",
+        "order_type",
+        "position_size",
+        "product",
+        "tif"
+      ],
+      "type": "object"
+    },
     "StopEdgeKind": {
       "description": "Semantic anchor for where a stop-loss price is placed.",
       "oneOf": [
@@ -5908,6 +6379,39 @@
         }
       ]
     },
+    "SuperOrderSpec": {
+      "description": "Super (bracket) order: entry plus target and stop-loss.",
+      "properties": {
+        "entry": {
+          "$ref": "#/definitions/OrderRequest",
+          "description": "Entry order."
+        },
+        "stop_loss_price": {
+          "description": "Stop-loss price.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "target_price": {
+          "description": "Target price.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "trailing_jump": {
+          "description": "Optional trailing stop jump.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "entry",
+        "stop_loss_price",
+        "target_price"
+      ],
+      "type": "object"
+    },
     "TaxLot": {
       "description": "A FIFO tax lot: the canonical cost-basis record for strict FIFO settlement accounting (root gap 0014; single owner, re-exported by `tantra-ledger`).\n\n`cost_basis` is the total basis of the original `quantity` (schema v22). It is optional on the wire: legacy payloads without it deserialise to `entry_price * quantity` in the instrument's venue currency.",
       "properties": {
@@ -6220,6 +6724,30 @@
             "GTC"
           ],
           "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Time-to-live: valid for `minutes` (1..=1440); build via [`TimeInForce::ttl`].",
+          "properties": {
+            "TTL": {
+              "properties": {
+                "minutes": {
+                  "description": "Lifetime in minutes (1..=1440).",
+                  "format": "uint16",
+                  "minimum": 0.0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "minutes"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "TTL"
+          ],
+          "type": "object"
         }
       ]
     },
@@ -6635,6 +7163,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 24,
+  "schema_version": 25,
   "title": "tantra-core wire schema"
 }

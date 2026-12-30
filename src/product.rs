@@ -24,9 +24,15 @@ pub enum Product {
     #[serde(alias = "mtf_margin")]
     Mtf,
     /// Cover order (market + stop-loss), intraday.
+    ///
+    /// Order *structure* belongs to `OrderVariety::Cover`; this variant is
+    /// removed once tantra-exec plan 0006 migrates callers (core gap 0024).
     #[serde(alias = "CoverOrder")]
     CoverOrder,
     /// Bracket order (target + stop-loss), intraday.
+    ///
+    /// Order *structure* belongs to `OrderVariety::SuperBracket`; this variant
+    /// is removed once tantra-exec plan 0006 migrates callers (core gap 0024).
     #[serde(alias = "BracketOrder")]
     BracketOrder,
 }

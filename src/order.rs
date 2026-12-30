@@ -2,6 +2,8 @@
 
 use crate::error::CoreError;
 use crate::ids::{AlgoId, ClientOrderId};
+use crate::instrument::VenueOrderId;
+use crate::order_variety::{OrderLeg, OrderVariety};
 use crate::product::Product;
 use crate::types::{InstrumentId, Money, Price, Quantity};
 use crate::wire::TraceContext;
@@ -80,6 +82,29 @@ pub enum TimeInForce {
     Ioc,
     /// Good 'Til Cancelled.
     Gtc,
+    /// Time-to-live: valid for `minutes` (1..=1440); build via [`TimeInForce::ttl`].
+    Ttl {
+        /// Lifetime in minutes (1..=1440).
+        minutes: u16,
+    },
+}
+
+impl TimeInForce {
+    /// Maximum TTL in minutes (24 hours).
+    pub const MAX_TTL_MINUTES: u16 = 1440;
+
+    /// Validated TTL constructor (`minutes` in 1..=1440).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidOrderSpec`] when out of range.
+    pub fn ttl(minutes: u16) -> Result<Self, CoreError> {
+        if minutes == 0 || minutes > Self::MAX_TTL_MINUTES {
+            return Err(CoreError::InvalidOrderSpec(format!(
+                "ttl minutes must be 1..=1440, got {minutes}"
+            )));
+        }
+        Ok(Self::Ttl { minutes })
+    }
 }
 
 /// Lifecycle status of an order.
@@ -118,18 +143,45 @@ impl OrderStatus {
 }
 
 /// Cancel request for an existing order.
+///
+/// Identify the order by `order_id` (venue) and/or `client_order_id`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct CancelRequest {
     /// Instrument to cancel
     pub instrument: InstrumentId,
-    /// Client order ID of the order to cancel
-    pub client_order_id: Uuid,
+    /// Venue order id of the order to cancel
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub order_id: Option<VenueOrderId>,
+    /// Client order id of the order to cancel
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub client_order_id: Option<ClientOrderId>,
+    /// Order variety (selects the venue cancel route)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub variety: Option<OrderVariety>,
+    /// Leg of a multi-leg order to cancel
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub leg: Option<OrderLeg>,
     /// Algo ID to cancel (if None, cancel all algos for this instrument)
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub algo_id: Option<String>,
+    pub algo_id: Option<AlgoId>,
     /// Optional client ID
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub client_id: Option<String>,
+}
+
+impl CancelRequest {
+    /// Validate: at least one of `order_id` / `client_order_id` is set.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidOrderSpec`] when neither id is present.
+    pub fn validate(&self) -> Result<(), CoreError> {
+        if self.order_id.is_none() && self.client_order_id.is_none() {
+            return Err(CoreError::InvalidOrderSpec(
+                "cancel requires order_id or client_order_id".into(),
+            ));
+        }
+        Ok(())
+    }
 }
 
 /// Modify request for an existing order.
@@ -137,17 +189,97 @@ pub struct CancelRequest {
 pub struct ModifyRequest {
     /// Instrument to modify
     pub instrument: InstrumentId,
-    /// New quantity (None leaves quantity unchanged)
+    /// Venue order id of the order to modify
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub new_qty: Option<Quantity>,
+    pub order_id: Option<VenueOrderId>,
+    /// Client order id of the order to modify
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub client_order_id: Option<ClientOrderId>,
+    /// Order variety (selects the venue modify route)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub variety: Option<OrderVariety>,
+    /// Leg of a multi-leg order to modify
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub leg: Option<OrderLeg>,
+    /// New order type
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub new_order_type: Option<OrderType>,
     /// New limit price if applicable (None leaves price unchanged)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub new_price: Option<Price>,
+    /// New trigger price
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub new_trigger_price: Option<Price>,
+    /// New quantity (None leaves quantity unchanged)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub new_qty: Option<Quantity>,
+    /// New disclosed quantity
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub new_disclosed_qty: Option<Quantity>,
+    /// New time in force
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub new_tif: Option<TimeInForce>,
     /// Algo ID associated with the modification
-    pub algo_id: String,
+    pub algo_id: AlgoId,
     /// Optional client ID
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub client_id: Option<String>,
+}
+
+impl ModifyRequest {
+    /// Empty modification for `instrument`; set fields then call [`Self::validate`].
+    pub fn new(instrument: InstrumentId, algo_id: AlgoId) -> Self {
+        Self {
+            instrument,
+            order_id: None,
+            client_order_id: None,
+            variety: None,
+            leg: None,
+            new_order_type: None,
+            new_price: None,
+            new_trigger_price: None,
+            new_qty: None,
+            new_disclosed_qty: None,
+            new_tif: None,
+            algo_id,
+            client_id: None,
+        }
+    }
+
+    /// Validate identification, presence of a change, algo id and quantities.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidOrderSpec`] describing the first violation.
+    pub fn validate(&self) -> Result<(), CoreError> {
+        let bad = |m: &str| Err(CoreError::InvalidOrderSpec(m.into()));
+        if self.order_id.is_none() && self.client_order_id.is_none() {
+            return bad("modify requires order_id or client_order_id");
+        }
+        if self.new_order_type.is_none()
+            && self.new_price.is_none()
+            && self.new_trigger_price.is_none()
+            && self.new_qty.is_none()
+            && self.new_disclosed_qty.is_none()
+            && self.new_tif.is_none()
+        {
+            return bad("modify requires at least one new_* field");
+        }
+        if self.algo_id.is_empty() {
+            return bad("modify requires a non-empty algo_id");
+        }
+        if self.new_qty.is_some_and(|q| !q.is_positive()) {
+            return bad("new_qty must be > 0");
+        }
+        if self.new_disclosed_qty.is_some_and(|q| !q.is_positive()) {
+            return bad("new_disclosed_qty must be > 0");
+        }
+        if let (Some(q), Some(d)) = (self.new_qty, self.new_disclosed_qty)
+            && d > q
+        {
+            return bad("new_disclosed_qty must be <= new_qty");
+        }
+        Ok(())
+    }
 }
 
 /// Request to place a new order.

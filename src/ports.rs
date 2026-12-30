@@ -380,3 +380,40 @@ pub trait FeeSchedulePort: Send + Sync {
             .map_err(|e| PortError::CalculationFailed(e.to_string()))
     }
 }
+
+/// Pre-trade margin quotes (core gap 0024).
+pub trait MarginPort: Send + Sync {
+    /// Margin required for a single order.
+    fn order_margin(&self, req: &OrderRequest) -> PortResult<crate::conditional::MarginBreakdown>;
+    /// Margin required for a basket, optionally netted against open positions.
+    fn basket_margin(
+        &self,
+        reqs: &[OrderRequest],
+        include_positions: bool,
+    ) -> PortResult<crate::conditional::MarginBreakdown>;
+}
+
+/// Good-till-triggered order management (core gap 0024).
+pub trait GttPort: Send + Sync {
+    /// Place a GTT.
+    fn place_gtt(
+        &self,
+        spec: &crate::conditional::GttOrderSpec,
+    ) -> PortResult<crate::instrument::VenueOrderId>;
+    /// Replace the spec of an existing GTT.
+    fn modify_gtt(
+        &self,
+        id: &crate::instrument::VenueOrderId,
+        spec: &crate::conditional::GttOrderSpec,
+    ) -> PortResult<()>;
+    /// Cancel a GTT.
+    fn cancel_gtt(&self, id: &crate::instrument::VenueOrderId) -> PortResult<()>;
+    /// List GTTs.
+    fn list_gtt(&self) -> PortResult<Vec<crate::conditional::GttOrder>>;
+}
+
+/// Account-book operations (core gap 0024).
+pub trait AccountBookPort: Send + Sync {
+    /// Convert a position between products.
+    fn convert_position(&self, req: &crate::conditional::PositionConvertRequest) -> PortResult<()>;
+}

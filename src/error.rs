@@ -19,6 +19,10 @@ pub enum CoreError {
     #[error("invalid client order id (expected a UUID): '{0}'")]
     InvalidClientOrderId(String),
 
+    /// Order specification (modify/cancel/GTT/super/convert) failed validation
+    #[error("invalid order spec: {0}")]
+    InvalidOrderSpec(String),
+
     /// Invalid exchange identifier
     #[error("unknown exchange: '{0}' (expected NSE, BSE, NFO, MCX, or CDS)")]
     InvalidExchange(String),

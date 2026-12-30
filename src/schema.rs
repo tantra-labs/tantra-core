@@ -14,6 +14,17 @@ fn register_all(generator: &mut SchemaGenerator) {
     generator.subschema_for::<Bar>();
     generator.subschema_for::<BarRequest>();
     generator.subschema_for::<CancelRequest>();
+    generator.subschema_for::<crate::order_variety::OrderVariety>();
+    generator.subschema_for::<crate::order_variety::OrderLeg>();
+    generator.subschema_for::<crate::conditional::GttTriggerKind>();
+    generator.subschema_for::<crate::conditional::GttLeg>();
+    generator.subschema_for::<crate::conditional::GttOrderSpec>();
+    generator.subschema_for::<crate::conditional::GttStatus>();
+    generator.subschema_for::<crate::conditional::GttOrder>();
+    generator.subschema_for::<crate::conditional::SuperOrderSpec>();
+    generator.subschema_for::<crate::conditional::SmartOrderSpec>();
+    generator.subschema_for::<crate::conditional::PositionConvertRequest>();
+    generator.subschema_for::<crate::conditional::MarginBreakdown>();
     generator.subschema_for::<CashFlowEvent>();
     generator.subschema_for::<CashFlowKind>();
     generator.subschema_for::<CashFlowSchedule>();
