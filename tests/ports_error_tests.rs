@@ -33,6 +33,7 @@ fn port_error_unavailable_and_classification() {
         PortError::NotFound("INFY".to_string()),
         PortError::Unsupported("margin_pledge".to_string()),
         PortError::CalculationFailed("negative variance".to_string()),
+        PortError::Internal("parquet decode".to_string()),
     ];
     for e in &permanent {
         assert_eq!(e.kind(), PortErrorKind::Permanent);

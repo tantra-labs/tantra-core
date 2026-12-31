@@ -63,6 +63,19 @@
       "additionalProperties": false
     },
     {
+      "description": "An adapter-internal failure that is not a connection fault (I/O, decoding, storage).",
+      "type": "object",
+      "required": [
+        "internal"
+      ],
+      "properties": {
+        "internal": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
       "description": "Capability is unavailable or not yet wired (paired with a tracked gap document).",
       "type": "object",
       "required": [

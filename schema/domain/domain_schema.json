@@ -5016,6 +5016,19 @@
         },
         {
           "additionalProperties": false,
+          "description": "An adapter-internal failure that is not a connection fault (I/O, decoding, storage).",
+          "properties": {
+            "internal": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "internal"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
           "description": "Capability is unavailable or not yet wired (paired with a tracked gap document).",
           "properties": {
             "unavailable": {
@@ -7804,6 +7817,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 29,
+  "schema_version": 30,
   "title": "tantra-core wire schema"
 }

@@ -231,6 +231,8 @@ pub use wire::{DataQuality, Provenance, TraceContext, WireEnvelope};
 /// `PositionIntent`, `StrategySignal::generated_by`, `PositionSizingRequest::stop_invalidation`;
 /// gap 0019).
 ///
+/// v30: `PortError::Internal` (adapter-internal I/O/decode failure; tantra-market gap 0029 item 1).
+///
 /// # Bump policy
 ///
 /// Bump on ANY wire-visible change (new field, new variant, new type, ...).
@@ -239,7 +241,7 @@ pub use wire::{DataQuality, Provenance, TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 29;
+pub const SCHEMA_VERSION: u32 = 30;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

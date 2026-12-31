@@ -54,6 +54,9 @@ pub enum PortError {
     /// Calculation or validation failure in port adapter.
     #[error("calculation failed: {0}")]
     CalculationFailed(String),
+    /// An adapter-internal failure that is not a connection fault (I/O, decoding, storage).
+    #[error("internal: {0}")]
+    Internal(String),
     /// Capability is unavailable or not yet wired (paired with a tracked gap document).
     #[error("capability '{capability}' unavailable (see {gap_ref})")]
     Unavailable {
@@ -79,9 +82,10 @@ impl PortError {
     pub const fn kind(&self) -> PortErrorKind {
         match self {
             Self::ConnectionFailed(_) | Self::Timeout => PortErrorKind::Retryable,
-            Self::NotFound(_) | Self::Unsupported(_) | Self::CalculationFailed(_) => {
-                PortErrorKind::Permanent
-            }
+            Self::NotFound(_)
+            | Self::Unsupported(_)
+            | Self::CalculationFailed(_)
+            | Self::Internal(_) => PortErrorKind::Permanent,
             Self::Unavailable { .. } => PortErrorKind::Unavailable,
         }
     }
