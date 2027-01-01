@@ -1,9 +1,10 @@
 # HANDOFF — tantra-core
 
-**Status** (2026-12-30): `SCHEMA_VERSION = 28` (`schema/compatibility/` frozen through v28). Open: `0020`; partially closed `0023`, `0025` (downstream adoption); plan `0010` Phase 2 adoption left.
+**Status** (2027-01-01): `SCHEMA_VERSION = 31` (`schema/compatibility/` frozen through v31). Open: `0020`; partially closed `0023`, `0025` (downstream adoption), `0026` (items 3-4); plan `0010` Phase 2 adoption left.
 
 ## Phase / Slice Status
 
+- **Done 2027-01-01 (root plan 0038 Wave R1)**: v31 gap `0026` items 1-2: `FreshnessPolicy`/`MarkFreshness`/`FreshnessReport` + `trading_sessions_between` (`src/freshness.rs`), `CapitalDeploymentPolicy`/`DipTriggerSpec`/`DipMetric`/`WeightingModelSpec` (`src/deployment.rs`). Consumers: ledger `0034` (evaluator), runtime `0082` (rebalance freshness gate).
 - **Done 2026-12-30 (root plan 0037, plan 0010)**: v25 `OrderVariety`/`OrderLeg`, `TimeInForce::Ttl`, targetable `ModifyRequest`/`CancelRequest` with `validate()`, GTT/Super/Smart/convert/margin DTOs + `MarginPort`/`GttPort`/`AccountBookPort` (`17f4aca`); v26 `OrderRequest.variety`/`disclosed_quantity` (`57c9aef`, `variety` omitted on the wire when `Regular`); v27 `BrokerSymbolRef`, `Provenance`, 11-kind `InstrumentKind`, canonical `CorporateAction`, `API_VERSION` removed (`032a1fd`); v28 `FeeBreakdown.dp_charges` (`3c1e093`). `Product::CoverOrder`/`BracketOrder` stay until tantra-exec plan 0006 migrates callers to `OrderVariety`.
 - **Done 2026-12-29 (root plan 0033)**: `InstrumentId::canonical_listing()` / `try_new_listing()` drop `-EQ/-BE/-BZ/-SM` on NSE/BSE only, exchange kept (`1a3d64d`). `try_new` stays lossless.
 - **Open**: gap `0020` (private inners on `DatasetId`/`TradeId`/`VenueOrderId`, `Isin::try_new`).
@@ -17,7 +18,7 @@
 
 ## Immediate Next Step
 
-- Gap `0025` remaining items ride with ledger 0008 / market 0010 / runtime 0020; then gap `0020`.
+- Gap `0026` items 4 (Wave R2) and 3 (Wave R3). Gap `0025` remaining items ride with ledger 0008 / market 0010 / runtime 0020; then gap `0020`.
 
 ## Operating Invariants
 

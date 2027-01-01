@@ -1,6 +1,6 @@
 # 0026 — Kernel contracts for `FreshnessPolicy`, `CapitalDeploymentPolicy` dip triggers, `ExtensionManifest` / `ArtifactBlock`, `CredentialVault`, and `PortfolioImportPreview`
 
-**Status**: open (2027-01-01)  
+**Status**: partially closed (2027-01-01; items 1-2 done, schema v31)  
 **Plan**: root [`0038`](../../../docs/plans/0038-research-workbench-dynamic-ui-and-broker-bridge.md)
 
 ## What's stubbed or hardcoded
@@ -23,3 +23,8 @@ L3/L5 evolved fixed REST handlers and hardcoded frontend forms before Tantra's r
    - `BrokerCredentialSchema`, `CredentialFieldSpec`, `MaskedCredentialStatus`, and `CredentialVault` trait (`SecretString` inputs, zero raw secret getters on list/status);
    - `PortfolioImportSource` (`BrokerApi`, `CasStatement`, `BrokerCsv`), `ImportedHoldingRow`, `ImportedTaxLot`, and `PortfolioImportPreview`.
 2. Add property and serde/schema golden tests under `crates/tantra-core/tests/` (zero inline `#[test]`, `--profile prod`).
+
+## Progress
+
+- **Items 1-2 done (2027-01-01, schema v31, Wave R1)**: `src/freshness.rs`: `FreshnessPolicy` (`mode`: `require_latest_session {max_lag_sessions}` default 0 | `allow_stale {max_lag_sessions?}`), `MarkFreshness`, `FreshnessReport` (`lagging` sorted, `Unavailable` quality always lags), `trading_sessions_between` (saturates at `u32::MAX` past 3660 days). `src/deployment.rs`: `DipMetric` (7 kinds, zero period/lookback refused), `TriggerDirection`, `TrancheSize`, `DipTriggerSpec` (`is_breached` inclusive), `BaseContribution`, `DryPowderReserve`, `DeploymentBudget`, `CapitalDeploymentPolicy` (`mode()`: calendar_sip/dip_triggered/hybrid; at most 16 tiers; benchmark required by benchmark metrics; one currency), `WeightingModelSpec` (`equal_weight_lot_pool`, `index_constituent_weight`, `factor_rank_top_n`, `target_weights` summing exactly 100). Every value object validates on deserialize. Tests: `tests/freshness_policy_tests.rs`, `tests/capital_deployment_tests.rs`. The user-Python `allocator` weighting variant waits for item 3 (Wave R3).
+- **Open**: items 3 (extension manifest / artifact blocks, Wave R3) and 4 (credential schema / vault port / import DTOs, Wave R2).

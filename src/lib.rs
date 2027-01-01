@@ -35,9 +35,11 @@ pub mod conditional;
 pub mod corporate_action;
 pub mod decimal_wire;
 pub mod decision;
+pub mod deployment;
 pub mod egress;
 pub mod error;
 pub mod events;
+pub mod freshness;
 pub mod ids;
 pub mod india_charges;
 pub mod instrument;
@@ -88,9 +90,15 @@ pub use conditional::{
 };
 pub use corporate_action::CorporateAction;
 pub use decision::Decision;
+pub use deployment::{
+    BaseContribution, CapitalDeploymentPolicy, CapitalDeploymentPolicyParts, DeploymentBudget,
+    DeploymentMode, DipMetric, DipTriggerSpec, DipTriggerSpecParts, DryPowderReserve, FactorKey,
+    MAX_DIP_TIERS, TargetWeight, TrancheSize, TriggerDirection, WeightingModelSpec,
+};
 pub use egress::{EgressCheck, EgressConfig, EgressError};
 pub use error::{BarViolation, CoreError, SessionViolation};
 pub use events::{DomainEvent, ExecutionEvent, Reason, ReasonGroup, ReasonPolarity, TradingState};
+pub use freshness::{FreshnessPolicy, FreshnessReport, MarkFreshness, trading_sessions_between};
 pub use ids::{AccountId, AlgoId, ClientOrderId, LotId, TransactionId};
 pub use instrument::{
     BrokerSymbolRef, DatasetId, Instrument, InstrumentKind, InstrumentProfile, LotUnitMode,
@@ -233,6 +241,8 @@ pub use wire::{DataQuality, Provenance, TraceContext, WireEnvelope};
 ///
 /// v30: `PortError::Internal` (adapter-internal I/O/decode failure; tantra-market gap 0029 item 1).
 ///
+/// v31: `FreshnessPolicy`/`MarkFreshness`/`FreshnessReport`, `CapitalDeploymentPolicy`/`DipTriggerSpec`/`DipMetric`/`WeightingModelSpec` (gap 0026 items 1-2).
+///
 /// # Bump policy
 ///
 /// Bump on ANY wire-visible change (new field, new variant, new type, ...).
@@ -241,7 +251,7 @@ pub use wire::{DataQuality, Provenance, TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 30;
+pub const SCHEMA_VERSION: u32 = 31;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).

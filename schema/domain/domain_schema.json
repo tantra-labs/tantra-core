@@ -85,6 +85,25 @@
       ],
       "type": "object"
     },
+    "BaseContribution": {
+      "additionalProperties": false,
+      "description": "Regular base contribution.",
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Money",
+          "description": "Amount per period (`> 0`)."
+        },
+        "cadence": {
+          "$ref": "#/definitions/ContributionCadence",
+          "description": "Contribution cadence."
+        }
+      },
+      "required": [
+        "amount",
+        "cadence"
+      ],
+      "type": "object"
+    },
     "BrokerSymbolRef": {
       "description": "A broker-specific identity for an instrument.\n\nThe exchange segment and lot unit mode are part of the key because a bare `security_id` is not unique: Dhan reuses securityIds across NFO (`D`) and NCO (`M`) segments, and Zerodha counts MCX quantity in contracts rather than units.",
       "properties": {
@@ -187,6 +206,60 @@
       "required": [
         "instrument"
       ],
+      "type": "object"
+    },
+    "CapitalDeploymentPolicy": {
+      "additionalProperties": false,
+      "description": "Validated capital-deployment policy.",
+      "properties": {
+        "base": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/BaseContribution"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "benchmark": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/InstrumentId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "budget": {
+          "$ref": "#/definitions/DeploymentBudget",
+          "default": {
+            "max_deployment_per_month": null,
+            "min_cash_floor": null
+          }
+        },
+        "reserve": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DryPowderReserve"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tiers": {
+          "default": [],
+          "items": {
+            "$ref": "#/definitions/DipTriggerSpec"
+          },
+          "type": "array"
+        }
+      },
       "type": "object"
     },
     "CashFlowEvent": {
@@ -1227,6 +1300,63 @@
         }
       ]
     },
+    "DeploymentBudget": {
+      "additionalProperties": false,
+      "description": "Spending limits on deployment.",
+      "properties": {
+        "max_deployment_per_month": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Monthly deployment cap (`> 0`)."
+        },
+        "min_cash_floor": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Cash never to deploy below (`>= 0`)."
+        }
+      },
+      "type": "object"
+    },
+    "DeploymentMode": {
+      "description": "Deployment style implied by a policy.",
+      "oneOf": [
+        {
+          "description": "Base contributions only.",
+          "enum": [
+            "calendar_sip"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Dip tiers only.",
+          "enum": [
+            "dip_triggered"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Both.",
+          "enum": [
+            "hybrid"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "DepthLevel": {
       "description": "Level 2 market depth entry.",
       "properties": {
@@ -1253,6 +1383,205 @@
       "required": [
         "price",
         "quantity"
+      ],
+      "type": "object"
+    },
+    "DipMetric": {
+      "description": "Observable that a dip tier thresholds on.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Peak-to-trough % drawdown of the policy benchmark.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "benchmark_drawdown_pct"
+              ],
+              "type": "string"
+            },
+            "lookback_sessions": {
+              "default": null,
+              "description": "Lookback window in sessions; `None` = full history.",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Equal-weight universe drawdown %.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "universe_drawdown_pct"
+              ],
+              "type": "string"
+            },
+            "lookback_sessions": {
+              "default": null,
+              "description": "Lookback window in sessions; `None` = full history.",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "INDIAVIX level.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "vix_level"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "% rise of INDIAVIX over the lookback.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "vix_surge_pct"
+              ],
+              "type": "string"
+            },
+            "lookback_sessions": {
+              "description": "Lookback window in sessions.",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "lookback_sessions"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Benchmark RSI(period) at or below the threshold.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "rsi_below"
+              ],
+              "type": "string"
+            },
+            "period": {
+              "description": "RSI period.",
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "period"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "% the benchmark close is below its SMA(period).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "below_sma_pct"
+              ],
+              "type": "string"
+            },
+            "period": {
+              "description": "SMA period.",
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "period"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "% of universe names above their SMA(period).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "breadth_above_sma_pct"
+              ],
+              "type": "string"
+            },
+            "period": {
+              "description": "SMA period.",
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "period"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "DipTriggerSpec": {
+      "additionalProperties": false,
+      "description": "One validated dip tier.",
+      "properties": {
+        "cooldown_sessions": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "metric": {
+          "$ref": "#/definitions/DipMetric"
+        },
+        "min_incremental_drop_pct": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "threshold": {
+          "type": "string"
+        },
+        "tranche": {
+          "$ref": "#/definitions/TrancheSize"
+        }
+      },
+      "required": [
+        "metric",
+        "threshold",
+        "tranche"
       ],
       "type": "object"
     },
@@ -1742,6 +2071,32 @@
         }
       ]
     },
+    "DryPowderReserve": {
+      "additionalProperties": false,
+      "description": "Portion of each base contribution held back as dry powder.",
+      "properties": {
+        "parking_instrument": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/InstrumentId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where reserve cash is parked (e.g. `NSE:LIQUIDBEES`)."
+        },
+        "reserve_pct": {
+          "description": "Percent of each base contribution held back, in `(0, 100]`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reserve_pct"
+      ],
+      "type": "object"
+    },
     "DsrResult": {
       "description": "Result of Deflated Sharpe Ratio validation.",
       "properties": {
@@ -2200,6 +2555,39 @@
         }
       ]
     },
+    "FactorKey": {
+      "description": "Ranking factor for factor-weighted selection.",
+      "oneOf": [
+        {
+          "description": "Price momentum.",
+          "enum": [
+            "momentum"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Low realised volatility.",
+          "enum": [
+            "low_volatility"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Quality score.",
+          "enum": [
+            "quality"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Dip pullback.",
+          "enum": [
+            "dip_pullback"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "FeeBreakdown": {
       "description": "Itemized Indian equity/F&O transaction cost breakdown for a single fill.\n\nEach component is computed by `tantra-market-compute::finance::india::costs`'s statutory calculators; this type is just the shared wire shape they fill in.",
       "properties": {
@@ -2435,6 +2823,97 @@
         "quantity",
         "side",
         "timestamp"
+      ],
+      "type": "object"
+    },
+    "FreshnessPolicy": {
+      "description": "How stale marks may be before valuation/rebalance fails closed.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Marks may lag the latest completed session by at most this many sessions.",
+          "properties": {
+            "max_lag_sessions": {
+              "description": "Maximum tolerated session lag (0 = latest session only).",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "mode": {
+              "enum": [
+                "require_latest_session"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "max_lag_sessions",
+            "mode"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Stale marks are tolerated (optionally up to a bound).",
+          "properties": {
+            "max_lag_sessions": {
+              "default": null,
+              "description": "Maximum tolerated session lag; `None` means any lag.",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "mode": {
+              "enum": [
+                "allow_stale"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "FreshnessReport": {
+      "additionalProperties": false,
+      "description": "Result of evaluating marks against a policy.",
+      "properties": {
+        "lagging": {
+          "description": "Instruments violating the policy (sorted, deduplicated).",
+          "items": {
+            "$ref": "#/definitions/InstrumentId"
+          },
+          "type": "array"
+        },
+        "max_session_lag": {
+          "description": "Largest session lag among the marks (0 when none).",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "oldest_mark_as_of": {
+          "description": "Earliest mark `as_of`; absent when there are no marks.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy": {
+          "$ref": "#/definitions/FreshnessPolicy",
+          "description": "Policy evaluated."
+        }
+      },
+      "required": [
+        "lagging",
+        "max_session_lag",
+        "policy"
       ],
       "type": "object"
     },
@@ -3125,6 +3604,32 @@
         "initial",
         "option_premium",
         "span"
+      ],
+      "type": "object"
+    },
+    "MarkFreshness": {
+      "additionalProperties": false,
+      "description": "One instrument's mark age. `session_lag` = completed NSE sessions between the mark's session and the latest completed session (0 = current).",
+      "properties": {
+        "instrument": {
+          "$ref": "#/definitions/InstrumentId",
+          "description": "Instrument the mark belongs to."
+        },
+        "provenance": {
+          "$ref": "#/definitions/Provenance",
+          "description": "Where the mark came from and how good it is."
+        },
+        "session_lag": {
+          "description": "Completed sessions between the mark and the latest session.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "instrument",
+        "provenance",
+        "session_lag"
       ],
       "type": "object"
     },
@@ -7002,6 +7507,25 @@
       ],
       "type": "object"
     },
+    "TargetWeight": {
+      "additionalProperties": false,
+      "description": "One explicit target weight.",
+      "properties": {
+        "instrument": {
+          "$ref": "#/definitions/InstrumentId",
+          "description": "Instrument."
+        },
+        "weight_pct": {
+          "description": "Weight in percent points (`> 0`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "instrument",
+        "weight_pct"
+      ],
+      "type": "object"
+    },
     "TaxLot": {
       "description": "A FIFO tax lot: the canonical cost-basis record for strict FIFO settlement accounting (root gap 0014; single owner, re-exported by `tantra-ledger`).\n\n`cost_basis` is the total basis of the original `quantity` (schema v22). It is optional on the wire: legacy payloads without it deserialise to `entry_price * quantity` in the instrument's venue currency.",
       "properties": {
@@ -7674,6 +8198,72 @@
         }
       ]
     },
+    "TrancheSize": {
+      "description": "How much one triggered tier deploys.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Multiple of the base contribution, in `(0, 100]`; requires a base.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "base_multiple"
+              ],
+              "type": "string"
+            },
+            "multiple": {
+              "description": "The multiple.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "multiple"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Percent of available dry powder, in `(0, 100]`.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "reserve_pct"
+              ],
+              "type": "string"
+            },
+            "pct": {
+              "description": "The percent.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "pct"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TriggerDirection": {
+      "description": "Which side of the threshold counts as a breach.",
+      "oneOf": [
+        {
+          "description": "Breached when observed >= threshold.",
+          "enum": [
+            "at_or_above"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Breached when observed <= threshold.",
+          "enum": [
+            "at_or_below"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "ValidationBlock": {
       "description": "Comprehensive statistical validation block for a backtest or parameter sweep: the six-gate audit card.",
       "properties": {
@@ -7799,6 +8389,107 @@
       ],
       "type": "object"
     },
+    "WeightingModelSpec": {
+      "description": "How deployed capital is weighted across the universe.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Equal weight across the lot pool.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "equal_weight_lot_pool"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Follow an index's constituent weights.",
+          "properties": {
+            "index": {
+              "description": "Index to follow.",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "index_constituent_weight"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "index",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Top-N by factor rank.",
+          "properties": {
+            "factor": {
+              "$ref": "#/definitions/FactorKey",
+              "description": "Ranking factor."
+            },
+            "kind": {
+              "enum": [
+                "factor_rank_top_n"
+              ],
+              "type": "string"
+            },
+            "lookback_sessions": {
+              "description": "Lookback in sessions (`>= 1`).",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "top_n": {
+              "description": "Names to hold (`>= 1`).",
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "factor",
+            "kind",
+            "lookback_sessions",
+            "top_n"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Explicit weights summing to exactly 100.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "target_weights"
+              ],
+              "type": "string"
+            },
+            "weights": {
+              "description": "The weights.",
+              "items": {
+                "$ref": "#/definitions/TargetWeight"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "weights"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "WireEnvelope_for_AnyValue": {
       "description": "Versioned wire envelope: a payload stamped with the schema version that produced it. Deserialization fails closed when the stamped version is outside the supported N-2 window.",
       "properties": {
@@ -7817,6 +8508,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 30,
+  "schema_version": 31,
   "title": "tantra-core wire schema"
 }
