@@ -3,7 +3,9 @@
 use proptest::prelude::*;
 use rust_decimal::Decimal;
 use serde_json::{Value, json};
-use tantra_core::{ArtifactBlock, ArtifactBlockKind, OrderBasketProposal, WeightingModelSpec};
+use tantra_core::{
+    ArtifactBlock, ArtifactBlockKind, GridColumn, Metric, OrderBasketProposal, WeightingModelSpec,
+};
 
 fn round_trip(v: Value) -> ArtifactBlock {
     let b: ArtifactBlock = serde_json::from_value(v.clone()).unwrap();
@@ -97,6 +99,39 @@ fn weighting_extension_variant_round_trips() {
     );
 }
 
+fn parse_basket(legs: Vec<Value>) -> bool {
+    serde_json::from_value::<OrderBasketProposal>(basket(legs)).is_ok()
+}
+
+#[test]
+fn basket_dedupes_by_listing_identity() {
+    let with_token = json!({"instrument":{"exchange":"NSE","symbol":"RELIANCE","token":"2885"},"side":"BUY","quantity":"1","order_type":{"type":"market"}});
+    assert!(!parse_basket(vec![leg("RELIANCE", "BUY", "1"), with_token]));
+    assert!(!parse_basket(vec![
+        leg("RELIANCE", "BUY", "1"),
+        leg("RELIANCE-EQ", "BUY", "1")
+    ]));
+    assert!(parse_basket(vec![
+        leg("RELIANCE", "BUY", "1"),
+        leg("RELIANCE", "SELL", "1")
+    ]));
+}
+
+#[test]
+fn rejects_oversize_non_text_cell() {
+    let big = format!("1{}", "0".repeat(64));
+    assert_eq!(big.len(), 65);
+    assert!(serde_json::from_value::<ArtifactBlock>(grid(json!([[big]]), "decimal")).is_err());
+}
+
+#[test]
+fn inner_types_validate_standalone() {
+    let m = json!({"label":"","value":"1","format":"percent"});
+    assert!(serde_json::from_value::<Metric>(m).is_err());
+    let c = json!({"key":"a","label":"x".repeat(129),"type":"text"});
+    assert!(serde_json::from_value::<GridColumn>(c).is_err());
+}
+
 proptest! {
     #[test]
     fn decimal_cells_round_trip_exactly(mant in any::<i64>(), scale in 0u32..=18) {
@@ -106,8 +141,8 @@ proptest! {
         let again: ArtifactBlock = serde_json::from_str(&serde_json::to_string(&b).unwrap()).unwrap();
         prop_assert_eq!(&b, &again);
         if let ArtifactBlock::DataGrid(g) = again {
-            prop_assert_eq!(g.rows[0][0].parse::<Decimal>().unwrap(), d);
-            prop_assert_eq!(&g.rows[0][0], &cell);
+            prop_assert_eq!(g.rows()[0][0].parse::<Decimal>().unwrap(), d);
+            prop_assert_eq!(&g.rows()[0][0], &cell);
         }
     }
 }

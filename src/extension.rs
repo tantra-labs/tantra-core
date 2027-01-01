@@ -144,7 +144,9 @@ pub enum ExtensionKind {
 
 /// Typed parameter with optional bounds and default.
 ///
-/// Validated through [`ParamFieldSpec`] (and [`ParamType::validate`]).
+/// Note: validated through [`ParamFieldSpec`] (whose constructor calls
+/// [`ParamType::validate`], which stays public); it does not validate itself
+/// on deserialization.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ParamType {
@@ -321,18 +323,18 @@ pub struct ParamFieldSpecParts {
 #[serde(try_from = "ParamFieldSpecParts", deny_unknown_fields)]
 pub struct ParamFieldSpec {
     /// Parameter key.
-    pub key: ParamKey,
+    key: ParamKey,
     /// Display label (1..=128).
-    pub label: String,
+    label: String,
     /// Help text (<= 1024).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
+    description: Option<String>,
     /// Whether a value must be supplied.
     #[serde(default)]
-    pub required: bool,
+    required: bool,
     /// Typed shape, serialized as `type`.
     #[serde(rename = "type")]
-    pub param_type: ParamType,
+    param_type: ParamType,
 }
 
 impl TryFrom<ParamFieldSpecParts> for ParamFieldSpec {
@@ -361,6 +363,36 @@ impl ParamFieldSpec {
             required: p.required,
             param_type: p.param_type,
         })
+    }
+
+    /// Parameter key.
+    #[must_use]
+    pub fn key(&self) -> &ParamKey {
+        &self.key
+    }
+
+    /// Display label.
+    #[must_use]
+    pub fn label(&self) -> &str {
+        &self.label
+    }
+
+    /// Help text, if any.
+    #[must_use]
+    pub fn description(&self) -> Option<&str> {
+        self.description.as_deref()
+    }
+
+    /// Whether a value must be supplied.
+    #[must_use]
+    pub fn required(&self) -> bool {
+        self.required
+    }
+
+    /// Typed shape.
+    #[must_use]
+    pub fn param_type(&self) -> &ParamType {
+        &self.param_type
     }
 }
 
@@ -391,21 +423,21 @@ pub struct ExtensionManifestParts {
 #[serde(try_from = "ExtensionManifestParts", deny_unknown_fields)]
 pub struct ExtensionManifest {
     /// Extension id.
-    pub id: ExtensionId,
+    id: ExtensionId,
     /// Semver `MAJOR.MINOR.PATCH`.
-    pub version: String,
+    version: String,
     /// Kind.
-    pub kind: ExtensionKind,
+    kind: ExtensionKind,
     /// Title (1..=128).
-    pub title: String,
+    title: String,
     /// Description.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
+    description: Option<String>,
     /// Parameters (<= 64, unique keys).
     #[serde(default)]
-    pub params: Vec<ParamFieldSpec>,
+    params: Vec<ParamFieldSpec>,
     /// Declared output block kinds (1..=8, unique).
-    pub outputs: Vec<ArtifactBlockKind>,
+    outputs: Vec<ArtifactBlockKind>,
 }
 
 impl TryFrom<ExtensionManifestParts> for ExtensionManifest {
@@ -464,5 +496,47 @@ impl ExtensionManifest {
             params: p.params,
             outputs: p.outputs,
         })
+    }
+
+    /// Extension id.
+    #[must_use]
+    pub fn id(&self) -> &ExtensionId {
+        &self.id
+    }
+
+    /// Semver `MAJOR.MINOR.PATCH`.
+    #[must_use]
+    pub fn version(&self) -> &str {
+        &self.version
+    }
+
+    /// Kind.
+    #[must_use]
+    pub fn kind(&self) -> ExtensionKind {
+        self.kind
+    }
+
+    /// Title.
+    #[must_use]
+    pub fn title(&self) -> &str {
+        &self.title
+    }
+
+    /// Description, if any.
+    #[must_use]
+    pub fn description(&self) -> Option<&str> {
+        self.description.as_deref()
+    }
+
+    /// Parameter form fields.
+    #[must_use]
+    pub fn params(&self) -> &[ParamFieldSpec] {
+        &self.params
+    }
+
+    /// Declared output block kinds.
+    #[must_use]
+    pub fn outputs(&self) -> &[ArtifactBlockKind] {
+        &self.outputs
     }
 }

@@ -80,9 +80,9 @@ pub use analytics::{
 pub use artifact::{
     ActionProposalBlock, ArtifactBlock, ArtifactBlockKind, BasketLeg, BasketLegParts, ChartMarker,
     ChartMarkerParts, ChartOverlayBlock, ChartOverlayBlockParts, DataGridBlock, DataGridBlockParts,
-    GridColumn, GridColumnType, MAX_BASKET_LEGS, MAX_GRID_ROWS, MarkerShape, Metric, MetricFormat,
-    MetricStripBlock, MetricStripBlockParts, OrderBasketProposal, OrderBasketProposalParts,
-    OverlaySeries, OverlaySeriesParts, SeriesPoint,
+    GridColumn, GridColumnType, MAX_BASKET_LEGS, MAX_GRID_CELL_CHARS, MAX_GRID_ROWS, MarkerShape,
+    Metric, MetricFormat, MetricStripBlock, MetricStripBlockParts, OrderBasketProposal,
+    OrderBasketProposalParts, OverlaySeries, OverlaySeriesParts, SeriesPoint,
 };
 pub use calendar::{SessionKind, SessionWindow, TradingCalendar};
 pub use cashflow::{

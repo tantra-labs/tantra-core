@@ -21,6 +21,8 @@ use crate::{InstrumentId, OrderSide, OrderType, Price, Quantity};
 pub const MAX_GRID_ROWS: usize = 10_000;
 /// Maximum legs in one basket proposal.
 pub const MAX_BASKET_LEGS: usize = 200;
+/// Maximum chars in a non-text data grid cell.
+pub const MAX_GRID_CELL_CHARS: usize = 64;
 
 /// Discriminant of an [`ArtifactBlock`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
@@ -79,10 +81,10 @@ pub enum GridColumnType {
     Instrument,
 }
 
-/// One grid column.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+/// Unvalidated parts of a [`GridColumn`].
+#[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct GridColumn {
+pub struct GridColumnParts {
     /// Column key.
     pub key: ParamKey,
     /// Header label (1..=128).
@@ -92,7 +94,66 @@ pub struct GridColumn {
     pub column_type: GridColumnType,
 }
 
+/// One validated grid column.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(try_from = "GridColumnParts", deny_unknown_fields)]
+pub struct GridColumn {
+    /// Column key.
+    key: ParamKey,
+    /// Header label (1..=128).
+    label: String,
+    /// Cell type, serialized as `type`.
+    #[serde(rename = "type")]
+    column_type: GridColumnType,
+}
+
+impl TryFrom<GridColumnParts> for GridColumn {
+    type Error = CoreError;
+
+    fn try_from(p: GridColumnParts) -> Result<Self, Self::Error> {
+        Self::try_new(p)
+    }
+}
+
+impl GridColumn {
+    /// Validate and build a column.
+    ///
+    /// # Errors
+    /// `CoreError::Validation` when the label is not 1..=128 chars.
+    pub fn try_new(p: GridColumnParts) -> Result<Self, CoreError> {
+        check_len("column label", &p.label, 1, 128)?;
+        Ok(Self {
+            key: p.key,
+            label: p.label,
+            column_type: p.column_type,
+        })
+    }
+
+    /// Column key.
+    #[must_use]
+    pub fn key(&self) -> &ParamKey {
+        &self.key
+    }
+
+    /// Header label.
+    #[must_use]
+    pub fn label(&self) -> &str {
+        &self.label
+    }
+
+    /// Cell type.
+    #[must_use]
+    pub fn column_type(&self) -> GridColumnType {
+        self.column_type
+    }
+}
+
 fn check_cell(t: GridColumnType, cell: &str) -> Result<(), CoreError> {
+    if t != GridColumnType::Text && cell.chars().count() > MAX_GRID_CELL_CHARS {
+        return verr(format!(
+            "non-text grid cell exceeds {MAX_GRID_CELL_CHARS} chars"
+        ));
+    }
     let ok = match t {
         GridColumnType::Text => cell.chars().count() <= 1024,
         GridColumnType::Decimal => Decimal::from_str(cell).is_ok(),
@@ -125,11 +186,11 @@ pub struct DataGridBlockParts {
 pub struct DataGridBlock {
     /// Optional title (<= 128).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub title: Option<String>,
+    title: Option<String>,
     /// Columns (1..=64, unique keys).
-    pub columns: Vec<GridColumn>,
+    columns: Vec<GridColumn>,
     /// Rows of string cells; each parses per its column type.
-    pub rows: Vec<Vec<String>>,
+    rows: Vec<Vec<String>>,
 }
 
 impl TryFrom<DataGridBlockParts> for DataGridBlock {
@@ -154,7 +215,6 @@ impl DataGridBlock {
         }
         let mut keys = HashSet::new();
         for c in &p.columns {
-            check_len("column label", &c.label, 1, 128)?;
             if !keys.insert(c.key.as_str()) {
                 return verr("duplicate grid column key");
             }
@@ -167,7 +227,7 @@ impl DataGridBlock {
                 return verr("grid row length must equal column count");
             }
             for (cell, col) in row.iter().zip(&p.columns) {
-                check_cell(col.column_type, cell)?;
+                check_cell(col.column_type(), cell)?;
             }
         }
         Ok(Self {
@@ -175,6 +235,24 @@ impl DataGridBlock {
             columns: p.columns,
             rows: p.rows,
         })
+    }
+
+    /// Optional title.
+    #[must_use]
+    pub fn title(&self) -> Option<&str> {
+        self.title.as_deref()
+    }
+
+    /// Columns.
+    #[must_use]
+    pub fn columns(&self) -> &[GridColumn] {
+        &self.columns
+    }
+
+    /// Rows of string cells.
+    #[must_use]
+    pub fn rows(&self) -> &[Vec<String>] {
+        &self.rows
     }
 }
 
@@ -205,9 +283,9 @@ pub struct OverlaySeriesParts {
 #[serde(try_from = "OverlaySeriesParts", deny_unknown_fields)]
 pub struct OverlaySeries {
     /// Series name (1..=64).
-    pub name: String,
+    name: String,
     /// Points, strictly increasing by `ts` (<= 100_000).
-    pub points: Vec<SeriesPoint>,
+    points: Vec<SeriesPoint>,
 }
 
 impl TryFrom<OverlaySeriesParts> for OverlaySeries {
@@ -235,6 +313,18 @@ impl OverlaySeries {
             name: p.name,
             points: p.points,
         })
+    }
+
+    /// Series name.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// Points, strictly increasing by `ts`.
+    #[must_use]
+    pub fn points(&self) -> &[SeriesPoint] {
+        &self.points
     }
 }
 
@@ -272,14 +362,14 @@ pub struct ChartMarkerParts {
 #[serde(try_from = "ChartMarkerParts", deny_unknown_fields)]
 pub struct ChartMarker {
     /// Timestamp.
-    pub ts: DateTime<Utc>,
+    ts: DateTime<Utc>,
     /// Price level.
-    pub price: Price,
+    price: Price,
     /// Glyph.
-    pub shape: MarkerShape,
+    shape: MarkerShape,
     /// Label (<= 64).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub label: Option<String>,
+    label: Option<String>,
 }
 
 impl TryFrom<ChartMarkerParts> for ChartMarker {
@@ -306,6 +396,30 @@ impl ChartMarker {
             label: p.label,
         })
     }
+
+    /// Timestamp.
+    #[must_use]
+    pub fn ts(&self) -> DateTime<Utc> {
+        self.ts
+    }
+
+    /// Price level.
+    #[must_use]
+    pub fn price(&self) -> &Price {
+        &self.price
+    }
+
+    /// Glyph.
+    #[must_use]
+    pub fn shape(&self) -> MarkerShape {
+        self.shape
+    }
+
+    /// Label, if any.
+    #[must_use]
+    pub fn label(&self) -> Option<&str> {
+        self.label.as_deref()
+    }
 }
 
 /// Unvalidated parts of a [`ChartOverlayBlock`].
@@ -327,13 +441,13 @@ pub struct ChartOverlayBlockParts {
 #[serde(try_from = "ChartOverlayBlockParts", deny_unknown_fields)]
 pub struct ChartOverlayBlock {
     /// Charted instrument.
-    pub instrument: InstrumentId,
+    instrument: InstrumentId,
     /// Series (<= 16, unique names).
     #[serde(default)]
-    pub series: Vec<OverlaySeries>,
+    series: Vec<OverlaySeries>,
     /// Markers (<= 10_000).
     #[serde(default)]
-    pub markers: Vec<ChartMarker>,
+    markers: Vec<ChartMarker>,
 }
 
 impl TryFrom<ChartOverlayBlockParts> for ChartOverlayBlock {
@@ -371,6 +485,24 @@ impl ChartOverlayBlock {
             markers: p.markers,
         })
     }
+
+    /// Charted instrument.
+    #[must_use]
+    pub fn instrument(&self) -> &InstrumentId {
+        &self.instrument
+    }
+
+    /// Series.
+    #[must_use]
+    pub fn series(&self) -> &[OverlaySeries] {
+        &self.series
+    }
+
+    /// Markers.
+    #[must_use]
+    pub fn markers(&self) -> &[ChartMarker] {
+        &self.markers
+    }
 }
 
 /// Display format of a metric.
@@ -387,18 +519,72 @@ pub enum MetricFormat {
     Integer,
 }
 
-/// One headline metric.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+/// Unvalidated parts of a [`Metric`].
+#[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Metric {
+pub struct MetricParts {
     /// Label (1..=64).
     pub label: String,
     /// Exact value.
     #[serde(with = "crate::decimal_wire")]
-    #[schemars(with = "String")]
     pub value: Decimal,
     /// Display format.
     pub format: MetricFormat,
+}
+
+/// One validated headline metric.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(try_from = "MetricParts", deny_unknown_fields)]
+pub struct Metric {
+    /// Label (1..=64).
+    label: String,
+    /// Exact value.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
+    value: Decimal,
+    /// Display format.
+    format: MetricFormat,
+}
+
+impl TryFrom<MetricParts> for Metric {
+    type Error = CoreError;
+
+    fn try_from(p: MetricParts) -> Result<Self, Self::Error> {
+        Self::try_new(p)
+    }
+}
+
+impl Metric {
+    /// Validate and build a metric.
+    ///
+    /// # Errors
+    /// `CoreError::Validation` when the label is not 1..=64 chars.
+    pub fn try_new(p: MetricParts) -> Result<Self, CoreError> {
+        check_len("metric label", &p.label, 1, 64)?;
+        Ok(Self {
+            label: p.label,
+            value: p.value,
+            format: p.format,
+        })
+    }
+
+    /// Label.
+    #[must_use]
+    pub fn label(&self) -> &str {
+        &self.label
+    }
+
+    /// Exact value.
+    #[must_use]
+    pub fn value(&self) -> Decimal {
+        self.value
+    }
+
+    /// Display format.
+    #[must_use]
+    pub fn format(&self) -> MetricFormat {
+        self.format
+    }
 }
 
 /// Unvalidated parts of a [`MetricStripBlock`].
@@ -414,7 +600,7 @@ pub struct MetricStripBlockParts {
 #[serde(try_from = "MetricStripBlockParts", deny_unknown_fields)]
 pub struct MetricStripBlock {
     /// Metrics (1..=32).
-    pub metrics: Vec<Metric>,
+    metrics: Vec<Metric>,
 }
 
 impl TryFrom<MetricStripBlockParts> for MetricStripBlock {
@@ -434,10 +620,13 @@ impl MetricStripBlock {
         if p.metrics.is_empty() || p.metrics.len() > 32 {
             return verr("metrics must number 1..=32");
         }
-        for m in &p.metrics {
-            check_len("metric label", &m.label, 1, 64)?;
-        }
         Ok(Self { metrics: p.metrics })
+    }
+
+    /// Metrics.
+    #[must_use]
+    pub fn metrics(&self) -> &[Metric] {
+        &self.metrics
     }
 }
 
@@ -463,16 +652,16 @@ pub struct BasketLegParts {
 #[serde(try_from = "BasketLegParts", deny_unknown_fields)]
 pub struct BasketLeg {
     /// Instrument.
-    pub instrument: InstrumentId,
+    instrument: InstrumentId,
     /// Side.
-    pub side: OrderSide,
+    side: OrderSide,
     /// Quantity (`> 0`).
-    pub quantity: Quantity,
+    quantity: Quantity,
     /// Order type.
-    pub order_type: OrderType,
+    order_type: OrderType,
     /// Rationale (<= 512).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub rationale: Option<String>,
+    rationale: Option<String>,
 }
 
 impl TryFrom<BasketLegParts> for BasketLeg {
@@ -503,6 +692,36 @@ impl BasketLeg {
             rationale: p.rationale,
         })
     }
+
+    /// Instrument.
+    #[must_use]
+    pub fn instrument(&self) -> &InstrumentId {
+        &self.instrument
+    }
+
+    /// Side.
+    #[must_use]
+    pub fn side(&self) -> OrderSide {
+        self.side
+    }
+
+    /// Quantity.
+    #[must_use]
+    pub fn quantity(&self) -> &Quantity {
+        &self.quantity
+    }
+
+    /// Order type.
+    #[must_use]
+    pub fn order_type(&self) -> &OrderType {
+        &self.order_type
+    }
+
+    /// Rationale, if any.
+    #[must_use]
+    pub fn rationale(&self) -> Option<&str> {
+        self.rationale.as_deref()
+    }
 }
 
 /// Unvalidated parts of an [`OrderBasketProposal`].
@@ -526,11 +745,11 @@ pub struct OrderBasketProposalParts {
 #[serde(try_from = "OrderBasketProposalParts", deny_unknown_fields)]
 pub struct OrderBasketProposal {
     /// Proposing extension.
-    pub extension_id: ExtensionId,
+    extension_id: ExtensionId,
     /// Title (1..=128).
-    pub title: String,
+    title: String,
     /// Legs (1..=200, no duplicate `(instrument, side)`).
-    pub legs: Vec<BasketLeg>,
+    legs: Vec<BasketLeg>,
 }
 
 impl TryFrom<OrderBasketProposalParts> for OrderBasketProposal {
@@ -551,11 +770,10 @@ impl OrderBasketProposal {
         if p.legs.is_empty() || p.legs.len() > MAX_BASKET_LEGS {
             return verr(format!("basket legs must number 1..={MAX_BASKET_LEGS}"));
         }
-        for (i, a) in p.legs.iter().enumerate() {
-            if p.legs[i + 1..]
-                .iter()
-                .any(|b| a.instrument == b.instrument && a.side == b.side)
-            {
+        let mut seen = HashSet::new();
+        for l in &p.legs {
+            let c = l.instrument.canonical_listing();
+            if !seen.insert((c.exchange(), c.symbol().to_owned(), l.side)) {
                 return verr("duplicate (instrument, side) basket leg");
             }
         }
@@ -565,6 +783,24 @@ impl OrderBasketProposal {
             legs: p.legs,
         })
     }
+
+    /// Proposing extension.
+    #[must_use]
+    pub fn extension_id(&self) -> &ExtensionId {
+        &self.extension_id
+    }
+
+    /// Title.
+    #[must_use]
+    pub fn title(&self) -> &str {
+        &self.title
+    }
+
+    /// Legs.
+    #[must_use]
+    pub fn legs(&self) -> &[BasketLeg] {
+        &self.legs
+    }
 }
 
 /// Block carrying an advisory basket proposal.
@@ -572,5 +808,19 @@ impl OrderBasketProposal {
 #[serde(deny_unknown_fields)]
 pub struct ActionProposalBlock {
     /// The advisory basket.
-    pub basket: OrderBasketProposal,
+    basket: OrderBasketProposal,
+}
+
+impl ActionProposalBlock {
+    /// Wrap a validated basket.
+    #[must_use]
+    pub fn new(basket: OrderBasketProposal) -> Self {
+        Self { basket }
+    }
+
+    /// The advisory basket.
+    #[must_use]
+    pub fn basket(&self) -> &OrderBasketProposal {
+        &self.basket
+    }
 }

@@ -3352,7 +3352,7 @@
     },
     "GridColumn": {
       "additionalProperties": false,
-      "description": "One grid column.",
+      "description": "One validated grid column.",
       "properties": {
         "key": {
           "$ref": "#/definitions/ParamKey",
@@ -4640,7 +4640,7 @@
     },
     "Metric": {
       "additionalProperties": false,
-      "description": "One headline metric.",
+      "description": "One validated headline metric.",
       "properties": {
         "format": {
           "$ref": "#/definitions/MetricFormat",
@@ -5871,7 +5871,7 @@
       "type": "string"
     },
     "ParamType": {
-      "description": "Typed parameter with optional bounds and default.\n\nValidated through [`ParamFieldSpec`] (and [`ParamType::validate`]).",
+      "description": "Typed parameter with optional bounds and default.\n\nNote: validated through [`ParamFieldSpec`] (whose constructor calls [`ParamType::validate`], which stays public); it does not validate itself on deserialization.",
       "oneOf": [
         {
           "additionalProperties": false,
