@@ -1,6 +1,182 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
+    "ActionProposalBlock": {
+      "additionalProperties": false,
+      "description": "Block carrying an advisory basket proposal.",
+      "properties": {
+        "basket": {
+          "$ref": "#/definitions/OrderBasketProposal",
+          "description": "The advisory basket."
+        }
+      },
+      "required": [
+        "basket"
+      ],
+      "type": "object"
+    },
+    "ArtifactBlock": {
+      "description": "One output block of an extension run.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Tabular data.",
+          "properties": {
+            "columns": {
+              "description": "Columns (1..=64, unique keys).",
+              "items": {
+                "$ref": "#/definitions/GridColumn"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "data_grid"
+              ],
+              "type": "string"
+            },
+            "rows": {
+              "description": "Rows of string cells; each parses per its column type.",
+              "items": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": {
+              "description": "Optional title (<= 128).",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "columns",
+            "kind",
+            "rows"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Series and markers over a chart.",
+          "properties": {
+            "instrument": {
+              "$ref": "#/definitions/InstrumentId",
+              "description": "Charted instrument."
+            },
+            "kind": {
+              "enum": [
+                "chart_overlay"
+              ],
+              "type": "string"
+            },
+            "markers": {
+              "default": [],
+              "description": "Markers (<= 10_000).",
+              "items": {
+                "$ref": "#/definitions/ChartMarker"
+              },
+              "type": "array"
+            },
+            "series": {
+              "default": [],
+              "description": "Series (<= 16, unique names).",
+              "items": {
+                "$ref": "#/definitions/OverlaySeries"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "instrument",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Headline metrics.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "metric_strip"
+              ],
+              "type": "string"
+            },
+            "metrics": {
+              "description": "Metrics (1..=32).",
+              "items": {
+                "$ref": "#/definitions/Metric"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "metrics"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Advisory order basket.",
+          "properties": {
+            "basket": {
+              "$ref": "#/definitions/OrderBasketProposal",
+              "description": "The advisory basket."
+            },
+            "kind": {
+              "enum": [
+                "action_proposal"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "basket",
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ArtifactBlockKind": {
+      "description": "Discriminant of an [`ArtifactBlock`].",
+      "oneOf": [
+        {
+          "description": "Tabular data.",
+          "enum": [
+            "data_grid"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Series and markers over a chart.",
+          "enum": [
+            "chart_overlay"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Headline metrics.",
+          "enum": [
+            "metric_strip"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Advisory order basket.",
+          "enum": [
+            "action_proposal"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "Bar": {
       "description": "Standard OHLCV bar / candle.\n\nInvariants (enforced by [`Bar::try_new`] and on deserialization): `high >= max(open, close)`, `low <= min(open, close)`, `high >= low`; `volume` is non-negative by construction of [`Quantity`].",
       "properties": {
@@ -101,6 +277,43 @@
       "required": [
         "amount",
         "cadence"
+      ],
+      "type": "object"
+    },
+    "BasketLeg": {
+      "additionalProperties": false,
+      "description": "One validated basket leg.",
+      "properties": {
+        "instrument": {
+          "$ref": "#/definitions/InstrumentId",
+          "description": "Instrument."
+        },
+        "order_type": {
+          "$ref": "#/definitions/OrderType",
+          "description": "Order type."
+        },
+        "quantity": {
+          "description": "Quantity (`> 0`).",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "rationale": {
+          "description": "Rationale (<= 512).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "side": {
+          "$ref": "#/definitions/OrderSide",
+          "description": "Side."
+        }
+      },
+      "required": [
+        "instrument",
+        "order_type",
+        "quantity",
+        "side"
       ],
       "type": "object"
     },
@@ -369,6 +582,69 @@
         "initial_capital",
         "installments",
         "start_date_ist"
+      ],
+      "type": "object"
+    },
+    "ChartMarker": {
+      "additionalProperties": false,
+      "description": "Validated chart marker.",
+      "properties": {
+        "label": {
+          "description": "Label (<= 64).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "price": {
+          "description": "Price level.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "shape": {
+          "$ref": "#/definitions/MarkerShape",
+          "description": "Glyph."
+        },
+        "ts": {
+          "description": "Timestamp.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "price",
+        "shape",
+        "ts"
+      ],
+      "type": "object"
+    },
+    "ChartOverlayBlock": {
+      "additionalProperties": false,
+      "description": "Validated chart overlay.",
+      "properties": {
+        "instrument": {
+          "$ref": "#/definitions/InstrumentId",
+          "description": "Charted instrument."
+        },
+        "markers": {
+          "default": [],
+          "description": "Markers (<= 10_000).",
+          "items": {
+            "$ref": "#/definitions/ChartMarker"
+          },
+          "type": "array"
+        },
+        "series": {
+          "default": [],
+          "description": "Series (<= 16, unique names).",
+          "items": {
+            "$ref": "#/definitions/OverlaySeries"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "instrument"
       ],
       "type": "object"
     },
@@ -1046,6 +1322,41 @@
           "type": "string"
         }
       ]
+    },
+    "DataGridBlock": {
+      "additionalProperties": false,
+      "description": "Validated data grid.",
+      "properties": {
+        "columns": {
+          "description": "Columns (1..=64, unique keys).",
+          "items": {
+            "$ref": "#/definitions/GridColumn"
+          },
+          "type": "array"
+        },
+        "rows": {
+          "description": "Rows of string cells; each parses per its column type.",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "title": {
+          "description": "Optional title (<= 128).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "columns",
+        "rows"
+      ],
+      "type": "object"
     },
     "DataQuality": {
       "description": "Quality of a data point's source.\n\nThere is deliberately no `Synthetic` variant: fabricated fallbacks are forbidden; unavailable data is reported as [`DataQuality::Unavailable`].",
@@ -2555,6 +2866,102 @@
         }
       ]
     },
+    "ExtensionId": {
+      "description": "Stable extension identifier: 1..=64 chars of `[a-z0-9_.-]`, starting with `[a-z]`.",
+      "type": "string"
+    },
+    "ExtensionKind": {
+      "description": "What an extension does; checked against its consumer at L3.",
+      "oneOf": [
+        {
+          "description": "Filters a universe.",
+          "enum": [
+            "screener"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Computes studies for charts and grids.",
+          "enum": [
+            "study"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Produces target weights (see [`crate::WeightingModelSpec::Extension`]).",
+          "enum": [
+            "allocator"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Decides deployment timing or size.",
+          "enum": [
+            "deployment_policy"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Full strategy.",
+          "enum": [
+            "strategy"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ExtensionManifest": {
+      "additionalProperties": false,
+      "description": "Validated extension manifest.",
+      "properties": {
+        "description": {
+          "description": "Description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "$ref": "#/definitions/ExtensionId",
+          "description": "Extension id."
+        },
+        "kind": {
+          "$ref": "#/definitions/ExtensionKind",
+          "description": "Kind."
+        },
+        "outputs": {
+          "description": "Declared output block kinds (1..=8, unique).",
+          "items": {
+            "$ref": "#/definitions/ArtifactBlockKind"
+          },
+          "type": "array"
+        },
+        "params": {
+          "default": [],
+          "description": "Parameters (<= 64, unique keys).",
+          "items": {
+            "$ref": "#/definitions/ParamFieldSpec"
+          },
+          "type": "array"
+        },
+        "title": {
+          "description": "Title (1..=128).",
+          "type": "string"
+        },
+        "version": {
+          "description": "Semver `MAJOR.MINOR.PATCH`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "outputs",
+        "title",
+        "version"
+      ],
+      "type": "object"
+    },
     "FactorKey": {
       "description": "Ranking factor for factor-weighted selection.",
       "oneOf": [
@@ -2942,6 +3349,70 @@
         "per_strike"
       ],
       "type": "object"
+    },
+    "GridColumn": {
+      "additionalProperties": false,
+      "description": "One grid column.",
+      "properties": {
+        "key": {
+          "$ref": "#/definitions/ParamKey",
+          "description": "Column key."
+        },
+        "label": {
+          "description": "Header label (1..=128).",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/GridColumnType",
+          "description": "Cell type, serialized as `type`."
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "type"
+      ],
+      "type": "object"
+    },
+    "GridColumnType": {
+      "description": "Type of a grid column; cells are parsed against it.",
+      "oneOf": [
+        {
+          "description": "Text (<= 1024 chars).",
+          "enum": [
+            "text"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Exact decimal.",
+          "enum": [
+            "decimal"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`i64`.",
+          "enum": [
+            "integer"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`YYYY-MM-DD`.",
+          "enum": [
+            "date"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`EXCHANGE:SYMBOL`.",
+          "enum": [
+            "instrument"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "GttLeg": {
       "description": "One GTT leg: when `trigger_price` is hit, place the order.",
@@ -3633,6 +4104,39 @@
       ],
       "type": "object"
     },
+    "MarkerShape": {
+      "description": "Marker glyph.",
+      "oneOf": [
+        {
+          "description": "Up arrow.",
+          "enum": [
+            "arrow_up"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Down arrow.",
+          "enum": [
+            "arrow_down"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Circle.",
+          "enum": [
+            "circle"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Square.",
+          "enum": [
+            "square"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "MarketCapBucket": {
       "description": "Jurisdiction-neutral market capitalization bucket (`large`, `mid`, `small`, `micro`).\n\nJurisdiction-specific cutoff logic (such as SEBI/AMFI rank cutoffs) lives outside L0 in `tantra-data` / `tantra-market-compute`.",
       "oneOf": [
@@ -4134,6 +4638,80 @@
       ],
       "type": "object"
     },
+    "Metric": {
+      "additionalProperties": false,
+      "description": "One headline metric.",
+      "properties": {
+        "format": {
+          "$ref": "#/definitions/MetricFormat",
+          "description": "Display format."
+        },
+        "label": {
+          "description": "Label (1..=64).",
+          "type": "string"
+        },
+        "value": {
+          "description": "Exact value.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "format",
+        "label",
+        "value"
+      ],
+      "type": "object"
+    },
+    "MetricFormat": {
+      "description": "Display format of a metric.",
+      "oneOf": [
+        {
+          "description": "Plain decimal.",
+          "enum": [
+            "decimal"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Percent points.",
+          "enum": [
+            "percent"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Currency amount.",
+          "enum": [
+            "currency"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Integer.",
+          "enum": [
+            "integer"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "MetricStripBlock": {
+      "additionalProperties": false,
+      "description": "Validated metric strip.",
+      "properties": {
+        "metrics": {
+          "description": "Metrics (1..=32).",
+          "items": {
+            "$ref": "#/definitions/Metric"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "metrics"
+      ],
+      "type": "object"
+    },
     "MinorUnit": {
       "description": "The display names of a currency's minor unit (`paisa` / `paise`).",
       "properties": {
@@ -4547,6 +5125,33 @@
         "order_id",
         "status",
         "timestamp"
+      ],
+      "type": "object"
+    },
+    "OrderBasketProposal": {
+      "additionalProperties": false,
+      "description": "Advisory basket of orders proposed by an extension.\n\nA proposal is untrusted advisory data: it never reaches a broker except as staged `Decision`s through the shared `RiskEngine` (AGENTS.md: AI/script output is untrusted).",
+      "properties": {
+        "extension_id": {
+          "$ref": "#/definitions/ExtensionId",
+          "description": "Proposing extension."
+        },
+        "legs": {
+          "description": "Legs (1..=200, no duplicate `(instrument, side)`).",
+          "items": {
+            "$ref": "#/definitions/BasketLeg"
+          },
+          "type": "array"
+        },
+        "title": {
+          "description": "Title (1..=128).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "extension_id",
+        "legs",
+        "title"
       ],
       "type": "object"
     },
@@ -5200,6 +5805,307 @@
             "auction"
           ],
           "type": "string"
+        }
+      ]
+    },
+    "OverlaySeries": {
+      "additionalProperties": false,
+      "description": "Validated named series.",
+      "properties": {
+        "name": {
+          "description": "Series name (1..=64).",
+          "type": "string"
+        },
+        "points": {
+          "description": "Points, strictly increasing by `ts` (<= 100_000).",
+          "items": {
+            "$ref": "#/definitions/SeriesPoint"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "points"
+      ],
+      "type": "object"
+    },
+    "ParamFieldSpec": {
+      "additionalProperties": false,
+      "description": "One validated parameter form field.",
+      "properties": {
+        "description": {
+          "description": "Help text (<= 1024).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "$ref": "#/definitions/ParamKey",
+          "description": "Parameter key."
+        },
+        "label": {
+          "description": "Display label (1..=128).",
+          "type": "string"
+        },
+        "required": {
+          "default": false,
+          "description": "Whether a value must be supplied.",
+          "type": "boolean"
+        },
+        "type": {
+          "$ref": "#/definitions/ParamType",
+          "description": "Typed shape, serialized as `type`."
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "type"
+      ],
+      "type": "object"
+    },
+    "ParamKey": {
+      "description": "Snake-case identifier `[a-z][a-z0-9_]{0,63}` (parameter and column keys).",
+      "type": "string"
+    },
+    "ParamType": {
+      "description": "Typed parameter with optional bounds and default.\n\nValidated through [`ParamFieldSpec`] (and [`ParamType::validate`]).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Signed integer.",
+          "properties": {
+            "default": {
+              "description": "Default value.",
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "integer"
+              ],
+              "type": "string"
+            },
+            "max": {
+              "description": "Inclusive upper bound.",
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "min": {
+              "description": "Inclusive lower bound.",
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Exact decimal (string wire).",
+          "properties": {
+            "default": {
+              "description": "Default value.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "decimal"
+              ],
+              "type": "string"
+            },
+            "max": {
+              "description": "Inclusive upper bound.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "min": {
+              "description": "Inclusive lower bound.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Boolean flag.",
+          "properties": {
+            "default": {
+              "description": "Default value.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "boolean"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "One of a fixed option list.",
+          "properties": {
+            "default": {
+              "description": "Default; must be one of `options`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "choice"
+              ],
+              "type": "string"
+            },
+            "options": {
+              "description": "Options (1..=64, unique, non-empty).",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "options"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Free text.",
+          "properties": {
+            "default": {
+              "description": "Default value.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "text"
+              ],
+              "type": "string"
+            },
+            "max_len": {
+              "description": "Maximum length in chars (1..=4096).",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "max_len"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A single instrument.",
+          "properties": {
+            "default": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/InstrumentId"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default instrument."
+            },
+            "kind": {
+              "enum": [
+                "instrument"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A named universe.",
+          "properties": {
+            "default": {
+              "description": "Default universe name.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "universe"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A calendar date.",
+          "properties": {
+            "default": {
+              "description": "Default date.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "date"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
         }
       ]
     },
@@ -6483,6 +7389,26 @@
         "equity",
         "min_lot_size",
         "risk_pct"
+      ],
+      "type": "object"
+    },
+    "SeriesPoint": {
+      "additionalProperties": false,
+      "description": "One time/value point.",
+      "properties": {
+        "ts": {
+          "description": "Timestamp.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "value": {
+          "description": "Exact value.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ts",
+        "value"
       ],
       "type": "object"
     },
@@ -8487,6 +9413,27 @@
             "weights"
           ],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "User-Python allocator extension; its manifest kind must be `Allocator` (checked at L3, not here).",
+          "properties": {
+            "extension_id": {
+              "$ref": "#/definitions/ExtensionId",
+              "description": "Allocator extension id."
+            },
+            "kind": {
+              "enum": [
+                "extension"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "extension_id",
+            "kind"
+          ],
+          "type": "object"
         }
       ]
     },
@@ -8508,6 +9455,6 @@
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 31,
+  "schema_version": 32,
   "title": "tantra-core wire schema"
 }

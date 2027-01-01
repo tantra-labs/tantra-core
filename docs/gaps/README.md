@@ -14,7 +14,7 @@ Per workspace rule `.agents/rules/gap-tracking.md`:
 | [0022](0022-declarative-strategy-builder-ir.md) | Declarative Strategy Builder IR (`StrategyBuilderSpec`) | medium | open (2026-12-28) | root [0035](../../../docs/plans/0035-ai-autonomous-strategy-builder-and-recommendation.md) (`0027` §4) |
 | [0023](0023-dp-charge-in-fee-breakdown.md) | DP charge missing from `FeeBreakdown` and `IndiaFeeSchedule` | medium | partially closed (2026-12-30; core+market done) | root [0036](../../../docs/plans/0036-portfolio-fees-and-fy-capital-gains.md) |
 | [0025](0025-broker-symbol-xref-provenance-and-unified-corporate-actions.md) | `BrokerSymbolRef` token cross-reference, `Provenance` wire metadata, and unified `InstrumentKind`/`CorporateAction` | high | partially closed (2026-12-30; L3/ledger/market adoption left) | [0010](../plans/0010-canonical-kernel-order-instrument-and-port-contracts.md) (root `0037`) |
-| [0026](0026-research-extension-dip-deployment-vault-and-import-contracts.md) | Kernel contracts for `FreshnessPolicy`, `CapitalDeploymentPolicy` dip triggers, `ExtensionManifest` / `ArtifactBlock`, `CredentialVault`, and `PortfolioImportPreview` | high | partially closed (2027-01-01; items 1-2 done, v31) | root [0038](../../../docs/plans/0038-research-workbench-dynamic-ui-and-broker-bridge.md) |
+| [0026](0026-research-extension-dip-deployment-vault-and-import-contracts.md) | Kernel contracts for `FreshnessPolicy`, `CapitalDeploymentPolicy` dip triggers, `ExtensionManifest` / `ArtifactBlock`, `CredentialVault`, and `PortfolioImportPreview` | high | partially closed (2027-01-01; items 1-3 done, v32) | root [0038](../../../docs/plans/0038-research-workbench-dynamic-ui-and-broker-bridge.md) |
 
 ## Closed Gaps
 

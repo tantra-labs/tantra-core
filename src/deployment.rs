@@ -11,6 +11,7 @@ use crate::InstrumentId;
 use crate::cashflow::ContributionCadence;
 use crate::classification::IndexId;
 use crate::error::CoreError;
+use crate::extension::ExtensionId;
 use crate::types::Money;
 
 /// Maximum dip tiers in one policy.
@@ -668,6 +669,12 @@ pub enum WeightingModelSpec {
         /// The weights.
         weights: Vec<TargetWeight>,
     },
+    /// User-Python allocator extension; its manifest kind must be
+    /// `Allocator` (checked at L3, not here).
+    Extension {
+        /// Allocator extension id.
+        extension_id: ExtensionId,
+    },
 }
 
 #[derive(Deserialize)]
@@ -684,6 +691,9 @@ enum WeightingModelSpecRaw {
     },
     TargetWeights {
         weights: Vec<TargetWeight>,
+    },
+    Extension {
+        extension_id: ExtensionId,
     },
 }
 
@@ -706,6 +716,7 @@ impl TryFrom<WeightingModelSpecRaw> for WeightingModelSpec {
                 lookback_sessions,
             },
             WeightingModelSpecRaw::TargetWeights { weights } => Self::TargetWeights { weights },
+            WeightingModelSpecRaw::Extension { extension_id } => Self::Extension { extension_id },
         };
         spec.validate()?;
         Ok(spec)
@@ -719,7 +730,9 @@ impl WeightingModelSpec {
     /// `CoreError::Validation` on zero `top_n`/lookback or bad weights.
     pub fn validate(&self) -> Result<(), CoreError> {
         match self {
-            Self::EqualWeightLotPool | Self::IndexConstituentWeight { .. } => Ok(()),
+            Self::EqualWeightLotPool
+            | Self::IndexConstituentWeight { .. }
+            | Self::Extension { .. } => Ok(()),
             Self::FactorRankTopN {
                 top_n,
                 lookback_sessions,

@@ -27,6 +27,7 @@
 //!   [`GammaExposure`], [`OrderBlock`], [`StrategySignal`], [`PositionIntent`])
 
 pub mod analytics;
+pub mod artifact;
 pub mod calendar;
 pub mod cashflow;
 pub mod chart_pattern;
@@ -39,6 +40,7 @@ pub mod deployment;
 pub mod egress;
 pub mod error;
 pub mod events;
+pub mod extension;
 pub mod freshness;
 pub mod ids;
 pub mod india_charges;
@@ -75,6 +77,13 @@ pub use analytics::{
     pbo::{PboConfig, PboResult, compute_pbo},
     walk_forward::{WalkForwardConfig, WalkForwardResult, compute_walk_forward},
 };
+pub use artifact::{
+    ActionProposalBlock, ArtifactBlock, ArtifactBlockKind, BasketLeg, BasketLegParts, ChartMarker,
+    ChartMarkerParts, ChartOverlayBlock, ChartOverlayBlockParts, DataGridBlock, DataGridBlockParts,
+    GridColumn, GridColumnType, MAX_BASKET_LEGS, MAX_GRID_ROWS, MarkerShape, Metric, MetricFormat,
+    MetricStripBlock, MetricStripBlockParts, OrderBasketProposal, OrderBasketProposalParts,
+    OverlaySeries, OverlaySeriesParts, SeriesPoint,
+};
 pub use calendar::{SessionKind, SessionWindow, TradingCalendar};
 pub use cashflow::{
     CashFlowEvent, CashFlowKind, CashFlowSchedule, CashFlowScheduleParts, ContributionCadence,
@@ -98,6 +107,10 @@ pub use deployment::{
 pub use egress::{EgressCheck, EgressConfig, EgressError};
 pub use error::{BarViolation, CoreError, SessionViolation};
 pub use events::{DomainEvent, ExecutionEvent, Reason, ReasonGroup, ReasonPolarity, TradingState};
+pub use extension::{
+    ExtensionId, ExtensionKind, ExtensionManifest, ExtensionManifestParts, MAX_EXTENSION_PARAMS,
+    ParamFieldSpec, ParamFieldSpecParts, ParamKey, ParamType,
+};
 pub use freshness::{FreshnessPolicy, FreshnessReport, MarkFreshness, trading_sessions_between};
 pub use ids::{AccountId, AlgoId, ClientOrderId, LotId, TransactionId};
 pub use instrument::{
@@ -242,6 +255,7 @@ pub use wire::{DataQuality, Provenance, TraceContext, WireEnvelope};
 /// v30: `PortError::Internal` (adapter-internal I/O/decode failure; tantra-market gap 0029 item 1).
 ///
 /// v31: `FreshnessPolicy`/`MarkFreshness`/`FreshnessReport`, `CapitalDeploymentPolicy`/`DipTriggerSpec`/`DipMetric`/`WeightingModelSpec` (gap 0026 items 1-2).
+/// v32: `ExtensionManifest`/`ExtensionKind`/`ParamFieldSpec`, `ArtifactBlock` (data_grid/chart_overlay/metric_strip/action_proposal), `OrderBasketProposal`, `WeightingModelSpec::extension` (gap 0026 item 3).
 ///
 /// # Bump policy
 ///
@@ -251,7 +265,7 @@ pub use wire::{DataQuality, Provenance, TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 31;
+pub const SCHEMA_VERSION: u32 = 32;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).
