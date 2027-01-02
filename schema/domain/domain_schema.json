@@ -8,6 +8,28 @@
         "basket": {
           "$ref": "#/definitions/OrderBasketProposal",
           "description": "The advisory basket."
+        },
+        "readiness": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/BasketExecutionReadiness"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Broker funding, margin, eDIS, and risk readiness."
+        },
+        "sequence": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/BasketExecutionSequence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Recommended execution wave sequence."
         }
       },
       "required": [
@@ -134,6 +156,28 @@
                 "action_proposal"
               ],
               "type": "string"
+            },
+            "readiness": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/BasketExecutionReadiness"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Broker funding, margin, eDIS, and risk readiness."
+            },
+            "sequence": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/BasketExecutionSequence"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Recommended execution wave sequence."
             }
           },
           "required": [
@@ -280,17 +324,139 @@
       ],
       "type": "object"
     },
+    "BasketExecutionReadiness": {
+      "additionalProperties": false,
+      "description": "Broker funding, margin, eDIS, and risk-gate readiness for an [`ActionProposalBlock`].",
+      "properties": {
+        "approval_ticket_id": {
+          "description": "Atomic approval ticket id (1..=128).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "available_broker_cash": {
+          "description": "Available broker cash balance (non-negative).",
+          "type": "string"
+        },
+        "broker_margin_required": {
+          "description": "Broker margin required (non-negative).",
+          "type": "string"
+        },
+        "edis_required": {
+          "description": "Whether CDSL eDIS authorisation is required.",
+          "type": "boolean"
+        },
+        "expires_at": {
+          "description": "Expiration timestamp for the approval ticket.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "funding_delta": {
+          "description": "Exact cash deposit delta needed.",
+          "type": "string"
+        },
+        "hedge_margin_benefit": {
+          "description": "Estimated hedge margin benefit (non-negative).",
+          "type": "string"
+        },
+        "net_cash_required": {
+          "description": "Total net cash required for buy legs + fees (non-negative).",
+          "type": "string"
+        },
+        "risk_precheck_passed": {
+          "description": "Whether `SharedRiskEngine` pre-check passed.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "available_broker_cash",
+        "broker_margin_required",
+        "edis_required",
+        "funding_delta",
+        "hedge_margin_benefit",
+        "net_cash_required",
+        "risk_precheck_passed"
+      ],
+      "type": "object"
+    },
+    "BasketExecutionSequence": {
+      "description": "Execution wave ordering for a multi-leg basket.",
+      "oneOf": [
+        {
+          "description": "Execute cash-freeing sells first (Wave 1), then buys (Wave 2) once proceeds settle/free.",
+          "enum": [
+            "sell_first_cash_freeing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Execute margin-reducing / protective buys first (Wave 1), then short legs (Wave 2).",
+          "enum": [
+            "buy_first_margin_benefit"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "All legs are independent and may be dispatched in parallel within broker rate limits.",
+          "enum": [
+            "parallel_bounded"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "BasketLeg": {
       "additionalProperties": false,
       "description": "One validated basket leg.",
       "properties": {
+        "churn_action": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/IndexChurnAction"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Strategic-index churn classification."
+        },
+        "estimated_fee": {
+          "description": "Estimated fee (`>= 0`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "instrument": {
           "$ref": "#/definitions/InstrumentId",
           "description": "Instrument."
         },
+        "limit_price": {
+          "description": "Limit price, when applicable.",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "order_type": {
           "$ref": "#/definitions/OrderType",
           "description": "Order type."
+        },
+        "product": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Product"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Product."
         },
         "quantity": {
           "description": "Quantity (`> 0`).",
@@ -307,6 +473,17 @@
         "side": {
           "$ref": "#/definitions/OrderSide",
           "description": "Side."
+        },
+        "variety": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OrderVariety"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Order variety."
         }
       },
       "required": [
@@ -582,6 +759,76 @@
         "initial_capital",
         "installments",
         "start_date_ist"
+      ],
+      "type": "object"
+    },
+    "CenterLayoutMode": {
+      "description": "Layout mode for the Middle (`center`) Dockview column.",
+      "oneOf": [
+        {
+          "description": "Single full-width pane.",
+          "enum": [
+            "single"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Two or more panes arranged side-by-side.",
+          "enum": [
+            "split_vertical"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Two or more panes stacked vertically.",
+          "enum": [
+            "split_horizontal"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Tabbed panes inside the center grid (default).",
+          "enum": [
+            "tabs"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "CenterPaneSpec": {
+      "additionalProperties": false,
+      "description": "One projected pane in the Middle (`center`) Dockview column.",
+      "properties": {
+        "artifact_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "native_hydration": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NativePanelHydration"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pane_id": {
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/definitions/Provenance"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane_id",
+        "provenance",
+        "title"
       ],
       "type": "object"
     },
@@ -3597,6 +3844,46 @@
       ],
       "type": "object"
     },
+    "IndexChurnAction": {
+      "description": "Strategic-index rebalance churn classification for a basket leg.",
+      "oneOf": [
+        {
+          "description": "Held outside the reconstituted strategic index; exited at market (`target_qty = 0`).",
+          "enum": [
+            "exited_drop"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Newly added to the strategic index.",
+          "enum": [
+            "new_addition"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Existing constituent trimmed to target weight.",
+          "enum": [
+            "trimmed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Existing constituent topped up via SIP / recycled proceeds.",
+          "enum": [
+            "topped_up"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Existing constituent already at target quantity.",
+          "enum": [
+            "unchanged"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "Instrument": {
       "description": "Full reference-data record / profile for a tradable instrument.\n\nEnforces `lot_size > 0` and `tick_size > 0` in both [`Instrument::try_new`] and deserialization.",
       "properties": {
@@ -4916,6 +5203,90 @@
       ],
       "type": "object"
     },
+    "NativePanelHydration": {
+      "description": "Parameterized native UI panel hydration target.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Hydrate a live editable `ScreenerTabContent` tab with query pills and pre-computed rows.",
+          "properties": {
+            "panel": {
+              "enum": [
+                "screener"
+              ],
+              "type": "string"
+            },
+            "preload_artifact_id": {
+              "description": "Server-minted `ArtifactId` containing pre-computed scan rows (avoids duplicate scan).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "query": {
+              "$ref": "#/definitions/ScreenerQuerySpec",
+              "description": "Canonical screener query."
+            }
+          },
+          "required": [
+            "panel",
+            "query"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Hydrate a `ChartCanvas` tab with an optional overlay `ArtifactId`.",
+          "properties": {
+            "instrument": {
+              "$ref": "#/definitions/InstrumentId",
+              "description": "Target instrument."
+            },
+            "overlay_artifact_id": {
+              "description": "Server-minted `ArtifactId` for chart overlay markers/series.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "panel": {
+              "enum": [
+                "chart"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "instrument",
+            "panel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Hydrate a portfolio view.",
+          "properties": {
+            "panel": {
+              "enum": [
+                "portfolio"
+              ],
+              "type": "string"
+            },
+            "portfolio_id": {
+              "description": "Optional portfolio identifier.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "panel"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "OptionChainSnapshot": {
       "description": "A snapshot of the option chain for one expiry of one underlying.",
       "properties": {
@@ -5137,7 +5508,7 @@
           "description": "Proposing extension."
         },
         "legs": {
-          "description": "Legs (1..=200, no duplicate `(instrument, side)`).",
+          "description": "Legs (1..=200, at most one leg per canonical `(exchange, symbol)`).",
           "items": {
             "$ref": "#/definitions/BasketLeg"
           },
@@ -7320,6 +7691,135 @@
         }
       ]
     },
+    "RightColumnMode": {
+      "description": "Visual mode for the Right Dockview column.",
+      "oneOf": [
+        {
+          "description": "Right column stays collapsed (default on pure center research turns).",
+          "enum": [
+            "collapsed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Right column opens focused on a staged basket approval ticket.",
+          "enum": [
+            "focused_basket"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Right column opens with one or more inspector / screen-result tabs.",
+          "enum": [
+            "expanded_inspector"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "RightDockTabKind": {
+      "description": "Kind of tab inside the Right Dockview column.",
+      "oneOf": [
+        {
+          "description": "Compact symbol-driving screener result list.",
+          "enum": [
+            "screen_results"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Staged Dhan basket approval & push card.",
+          "enum": [
+            "basket_push"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Quiet deterministic calculation inspector.",
+          "enum": [
+            "calc_inspector"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "RightDockTabSpec": {
+      "additionalProperties": false,
+      "description": "One tab projected into the Right Dockview column.",
+      "properties": {
+        "artifact_id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/RightDockTabKind"
+        },
+        "provenance": {
+          "$ref": "#/definitions/Provenance"
+        },
+        "tab_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "kind",
+        "provenance",
+        "tab_id",
+        "title"
+      ],
+      "type": "object"
+    },
+    "RightFocusPolicy": {
+      "description": "Focus policy governing how a turn updates the Right Dockview column.",
+      "oneOf": [
+        {
+          "description": "Do not open the right column if the user has it collapsed.",
+          "enum": [
+            "preserve_collapsed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Add or update the right-dock tab in the background without stealing focus.",
+          "enum": [
+            "background_tab"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Open the right column (if collapsed) and activate the projected tab.",
+          "enum": [
+            "activate_tab"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "RightInspectorSpec": {
+      "additionalProperties": false,
+      "description": "Multi-tab specification for the Right Dockview column.",
+      "properties": {
+        "active_tab_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tabs": {
+          "items": {
+            "$ref": "#/definitions/RightDockTabSpec"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tabs"
+      ],
+      "type": "object"
+    },
     "RiskBudget": {
       "description": "Risk parameters and sizing constraints for a trade or portfolio.",
       "properties": {
@@ -7390,6 +7890,121 @@
         "min_lot_size",
         "risk_pct"
       ],
+      "type": "object"
+    },
+    "ScreenerFilterOp": {
+      "description": "Comparison operator for a [`ScreenerFilterRule`].",
+      "oneOf": [
+        {
+          "description": "Strictly greater than `value`.",
+          "enum": [
+            "gt"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Greater than or equal to `value`.",
+          "enum": [
+            "gte"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Strictly less than `value`.",
+          "enum": [
+            "lt"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Less than or equal to `value`.",
+          "enum": [
+            "lte"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Equal to `value`.",
+          "enum": [
+            "eq"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Inclusive range `[value, max]`.",
+          "enum": [
+            "between"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ScreenerFilterRule": {
+      "additionalProperties": false,
+      "description": "One exact `Decimal` filter predicate in a [`ScreenerQuerySpec`].",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "max": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "op": {
+          "$ref": "#/definitions/ScreenerFilterOp"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "op",
+        "value"
+      ],
+      "type": "object"
+    },
+    "ScreenerQuerySpec": {
+      "additionalProperties": false,
+      "description": "Canonical screener query specification compiled from natural language or presets.",
+      "properties": {
+        "filters": {
+          "items": {
+            "$ref": "#/definitions/ScreenerFilterRule"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "sort_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sort_desc": {
+          "default": false,
+          "type": "boolean"
+        },
+        "universe": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/UniverseExpr"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
       "type": "object"
     },
     "SeriesPoint": {
@@ -9190,6 +9805,137 @@
         }
       ]
     },
+    "UniverseExpr": {
+      "description": "Compound universe algebra supporting `OR`/`AND` across indices, sectors, and market caps.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Members of a named index (e.g., `niftymidcap150`).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "index"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Instruments in a given sector (e.g., `Financial Services`).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "sector"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Instruments in a given market-cap bucket (e.g., `MidCap`).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "market_cap"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/definitions/MarketCapBucket"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Explicit single instrument.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "symbol"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/definitions/InstrumentId"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Intersection of child expressions (`1..` children).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "and"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "items": {
+                "$ref": "#/definitions/UniverseExpr"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Union of child expressions (`1..` children).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "or"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "items": {
+                "$ref": "#/definitions/UniverseExpr"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "ValidationBlock": {
       "description": "Comprehensive statistical validation block for a backtest or parameter sweep: the six-gate audit card.",
       "properties": {
@@ -9452,9 +10198,60 @@
         "schema_version"
       ],
       "type": "object"
+    },
+    "WorkspaceProjection": {
+      "additionalProperties": false,
+      "description": "Server-governed projection of `ArtifactId`s and native panels into the 3-column Web UI.",
+      "properties": {
+        "center_layout": {
+          "$ref": "#/definitions/CenterLayoutMode",
+          "default": "tabs"
+        },
+        "center_panes": {
+          "items": {
+            "$ref": "#/definitions/CenterPaneSpec"
+          },
+          "type": "array"
+        },
+        "projection_id": {
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/definitions/Provenance"
+        },
+        "right_focus": {
+          "$ref": "#/definitions/RightFocusPolicy",
+          "default": "preserve_collapsed"
+        },
+        "right_inspector": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RightInspectorSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "right_mode": {
+          "$ref": "#/definitions/RightColumnMode",
+          "default": "collapsed"
+        },
+        "turn_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "projection_id",
+        "provenance"
+      ],
+      "type": "object"
     }
   },
   "description": "Generated from tantra-core derives by `make schema`; do not edit by hand.",
-  "schema_version": 32,
+  "schema_version": 33,
   "title": "tantra-core wire schema"
 }

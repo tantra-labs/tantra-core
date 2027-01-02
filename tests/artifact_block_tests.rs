@@ -37,7 +37,7 @@ fn round_trips_each_kind() {
     assert_eq!(b.kind(), ArtifactBlockKind::MetricStrip);
     let b = round_trip(
         json!({"kind":"action_proposal","basket":{"extension_id":"alloc.v1","title":"Rebalance",
-        "legs":[leg("INFY","BUY","10"), leg("INFY","SELL","5")]}}),
+        "legs":[leg("INFY","BUY","10"), leg("TCS","SELL","5")]}}),
     );
     assert_eq!(b.kind(), ArtifactBlockKind::ActionProposal);
 }
@@ -111,10 +111,59 @@ fn basket_dedupes_by_listing_identity() {
         leg("RELIANCE", "BUY", "1"),
         leg("RELIANCE-EQ", "BUY", "1")
     ]));
-    assert!(parse_basket(vec![
+    assert!(!parse_basket(vec![
         leg("RELIANCE", "BUY", "1"),
         leg("RELIANCE", "SELL", "1")
     ]));
+}
+
+#[test]
+fn basket_readiness_and_extended_leg_round_trip() {
+    let v = json!({
+        "kind": "action_proposal",
+        "basket": {
+            "extension_id": "alloc.v1",
+            "title": "Strategic Index Rebalance",
+            "legs": [{
+                "instrument": {"exchange": "NSE", "symbol": "INFY"},
+                "side": "SELL",
+                "quantity": "10",
+                "order_type": {"type": "market"},
+                "product": "delivery",
+                "variety": "regular",
+                "estimated_fee": "42.5",
+                "churn_action": "exited_drop"
+            }]
+        },
+        "sequence": "sell_first_cash_freeing",
+        "readiness": {
+            "net_cash_required": "200000",
+            "available_broker_cash": "50000",
+            "funding_delta": "150000",
+            "broker_margin_required": "0",
+            "hedge_margin_benefit": "0",
+            "edis_required": true,
+            "risk_precheck_passed": true,
+            "approval_ticket_id": "ticket-001"
+        }
+    });
+    let b = round_trip(v);
+    if let ArtifactBlock::ActionProposal(p) = b {
+        assert_eq!(
+            p.sequence(),
+            Some(tantra_core::BasketExecutionSequence::SellFirstCashFreeing)
+        );
+        let r = p.readiness().unwrap();
+        assert!(r.edis_required());
+        assert!(r.risk_precheck_passed());
+        assert_eq!(r.funding_delta(), Decimal::from(150_000));
+        assert_eq!(
+            p.basket().legs()[0].churn_action(),
+            Some(tantra_core::IndexChurnAction::ExitedDrop)
+        );
+    } else {
+        panic!("expected action_proposal");
+    }
 }
 
 #[test]

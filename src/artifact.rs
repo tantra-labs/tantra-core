@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::CoreError;
 use crate::extension::{ExtensionId, ParamKey, check_len, verr};
-use crate::{InstrumentId, OrderSide, OrderType, Price, Quantity};
+use crate::{InstrumentId, OrderSide, OrderType, OrderVariety, Price, Product, Quantity};
 
 /// Maximum rows in one data grid.
 pub const MAX_GRID_ROWS: usize = 10_000;
@@ -630,6 +630,198 @@ impl MetricStripBlock {
     }
 }
 
+/// Strategic-index rebalance churn classification for a basket leg.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum IndexChurnAction {
+    /// Held outside the reconstituted strategic index; exited at market (`target_qty = 0`).
+    ExitedDrop,
+    /// Newly added to the strategic index.
+    NewAddition,
+    /// Existing constituent trimmed to target weight.
+    Trimmed,
+    /// Existing constituent topped up via SIP / recycled proceeds.
+    ToppedUp,
+    /// Existing constituent already at target quantity.
+    Unchanged,
+}
+
+/// Execution wave ordering for a multi-leg basket.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum BasketExecutionSequence {
+    /// Execute cash-freeing sells first (Wave 1), then buys (Wave 2) once proceeds settle/free.
+    SellFirstCashFreeing,
+    /// Execute margin-reducing / protective buys first (Wave 1), then short legs (Wave 2).
+    BuyFirstMarginBenefit,
+    /// All legs are independent and may be dispatched in parallel within broker rate limits.
+    ParallelBounded,
+}
+
+/// Unvalidated parts of [`BasketExecutionReadiness`].
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BasketExecutionReadinessParts {
+    /// Total net cash required for buy legs + fees (non-negative).
+    #[serde(with = "crate::decimal_wire")]
+    pub net_cash_required: Decimal,
+    /// Available broker cash balance (e.g. Dhan `/v2/fundlimit`, non-negative).
+    #[serde(with = "crate::decimal_wire")]
+    pub available_broker_cash: Decimal,
+    /// Exact cash deposit delta needed (`max(0, net_cash_required - available_broker_cash)` or surplus).
+    #[serde(with = "crate::decimal_wire")]
+    pub funding_delta: Decimal,
+    /// Broker margin required from `/v2/margincalculator/multi` (non-negative).
+    #[serde(with = "crate::decimal_wire")]
+    pub broker_margin_required: Decimal,
+    /// Estimated hedge margin benefit (non-negative).
+    #[serde(with = "crate::decimal_wire")]
+    pub hedge_margin_benefit: Decimal,
+    /// Whether CDSL eDIS authorisation is required for any sell leg.
+    pub edis_required: bool,
+    /// Whether `SharedRiskEngine` pre-check passed for all legs.
+    pub risk_precheck_passed: bool,
+    /// Atomic approval ticket id minted by `POST /api/v2/baskets/propose` (1..=128).
+    #[serde(default)]
+    pub approval_ticket_id: Option<String>,
+    /// Expiration timestamp for the approval ticket.
+    #[serde(default)]
+    pub expires_at: Option<DateTime<Utc>>,
+}
+
+/// Broker funding, margin, eDIS, and risk-gate readiness for an [`ActionProposalBlock`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(try_from = "BasketExecutionReadinessParts", deny_unknown_fields)]
+pub struct BasketExecutionReadiness {
+    /// Total net cash required for buy legs + fees (non-negative).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
+    net_cash_required: Decimal,
+    /// Available broker cash balance (non-negative).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
+    available_broker_cash: Decimal,
+    /// Exact cash deposit delta needed.
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
+    funding_delta: Decimal,
+    /// Broker margin required (non-negative).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
+    broker_margin_required: Decimal,
+    /// Estimated hedge margin benefit (non-negative).
+    #[serde(with = "crate::decimal_wire")]
+    #[schemars(with = "String")]
+    hedge_margin_benefit: Decimal,
+    /// Whether CDSL eDIS authorisation is required.
+    edis_required: bool,
+    /// Whether `SharedRiskEngine` pre-check passed.
+    risk_precheck_passed: bool,
+    /// Atomic approval ticket id (1..=128).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    approval_ticket_id: Option<String>,
+    /// Expiration timestamp for the approval ticket.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    expires_at: Option<DateTime<Utc>>,
+}
+
+impl TryFrom<BasketExecutionReadinessParts> for BasketExecutionReadiness {
+    type Error = CoreError;
+
+    fn try_from(p: BasketExecutionReadinessParts) -> Result<Self, Self::Error> {
+        Self::try_new(p)
+    }
+}
+
+impl BasketExecutionReadiness {
+    /// Validate and build readiness metadata.
+    ///
+    /// # Errors
+    /// `CoreError::Validation` on negative amounts or invalid `approval_ticket_id` length.
+    pub fn try_new(p: BasketExecutionReadinessParts) -> Result<Self, CoreError> {
+        if p.net_cash_required.is_sign_negative() {
+            return verr("net_cash_required must be >= 0");
+        }
+        if p.available_broker_cash.is_sign_negative() {
+            return verr("available_broker_cash must be >= 0");
+        }
+        if p.broker_margin_required.is_sign_negative() {
+            return verr("broker_margin_required must be >= 0");
+        }
+        if p.hedge_margin_benefit.is_sign_negative() {
+            return verr("hedge_margin_benefit must be >= 0");
+        }
+        if let Some(id) = &p.approval_ticket_id {
+            check_len("approval_ticket_id", id, 1, 128)?;
+        }
+        Ok(Self {
+            net_cash_required: p.net_cash_required,
+            available_broker_cash: p.available_broker_cash,
+            funding_delta: p.funding_delta,
+            broker_margin_required: p.broker_margin_required,
+            hedge_margin_benefit: p.hedge_margin_benefit,
+            edis_required: p.edis_required,
+            risk_precheck_passed: p.risk_precheck_passed,
+            approval_ticket_id: p.approval_ticket_id,
+            expires_at: p.expires_at,
+        })
+    }
+
+    /// Total net cash required.
+    #[must_use]
+    pub fn net_cash_required(&self) -> Decimal {
+        self.net_cash_required
+    }
+
+    /// Available broker cash.
+    #[must_use]
+    pub fn available_broker_cash(&self) -> Decimal {
+        self.available_broker_cash
+    }
+
+    /// Funding delta (shortfall if positive, surplus if negative).
+    #[must_use]
+    pub fn funding_delta(&self) -> Decimal {
+        self.funding_delta
+    }
+
+    /// Broker margin required.
+    #[must_use]
+    pub fn broker_margin_required(&self) -> Decimal {
+        self.broker_margin_required
+    }
+
+    /// Estimated hedge margin benefit.
+    #[must_use]
+    pub fn hedge_margin_benefit(&self) -> Decimal {
+        self.hedge_margin_benefit
+    }
+
+    /// Whether CDSL eDIS is required.
+    #[must_use]
+    pub fn edis_required(&self) -> bool {
+        self.edis_required
+    }
+
+    /// Whether `SharedRiskEngine` pre-check passed.
+    #[must_use]
+    pub fn risk_precheck_passed(&self) -> bool {
+        self.risk_precheck_passed
+    }
+
+    /// Atomic approval ticket id, if staged.
+    #[must_use]
+    pub fn approval_ticket_id(&self) -> Option<&str> {
+        self.approval_ticket_id.as_deref()
+    }
+
+    /// Ticket expiry timestamp, if any.
+    #[must_use]
+    pub fn expires_at(&self) -> Option<DateTime<Utc>> {
+        self.expires_at
+    }
+}
+
 /// Unvalidated parts of a [`BasketLeg`].
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -642,6 +834,21 @@ pub struct BasketLegParts {
     pub quantity: Quantity,
     /// Order type.
     pub order_type: OrderType,
+    /// Limit price, when applicable.
+    #[serde(default)]
+    pub limit_price: Option<Price>,
+    /// Product (Delivery/Intraday/Normal/Mtf).
+    #[serde(default)]
+    pub product: Option<Product>,
+    /// Order variety (Regular/Amo/Cover/SuperBracket/...).
+    #[serde(default)]
+    pub variety: Option<OrderVariety>,
+    /// Estimated statutory + brokerage fee (`>= 0`).
+    #[serde(default, with = "crate::decimal_wire::option")]
+    pub estimated_fee: Option<Decimal>,
+    /// Strategic-index churn classification.
+    #[serde(default)]
+    pub churn_action: Option<IndexChurnAction>,
     /// Rationale (<= 512).
     #[serde(default)]
     pub rationale: Option<String>,
@@ -659,6 +866,26 @@ pub struct BasketLeg {
     quantity: Quantity,
     /// Order type.
     order_type: OrderType,
+    /// Limit price, when applicable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    limit_price: Option<Price>,
+    /// Product.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    product: Option<Product>,
+    /// Order variety.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    variety: Option<OrderVariety>,
+    /// Estimated fee (`>= 0`).
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::decimal_wire::option"
+    )]
+    #[schemars(with = "Option<String>")]
+    estimated_fee: Option<Decimal>,
+    /// Strategic-index churn classification.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    churn_action: Option<IndexChurnAction>,
     /// Rationale (<= 512).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     rationale: Option<String>,
@@ -676,10 +903,15 @@ impl BasketLeg {
     /// Validate and build a leg.
     ///
     /// # Errors
-    /// `CoreError::Validation` on zero quantity or long rationale.
+    /// `CoreError::Validation` on zero quantity, negative fee, or long rationale.
     pub fn try_new(p: BasketLegParts) -> Result<Self, CoreError> {
         if !p.quantity.is_positive() {
             return verr("basket leg quantity must be > 0");
+        }
+        if let Some(fee) = p.estimated_fee
+            && fee.is_sign_negative()
+        {
+            return verr("basket leg estimated_fee must be >= 0");
         }
         if let Some(r) = &p.rationale {
             check_len("rationale", r, 0, 512)?;
@@ -689,6 +921,11 @@ impl BasketLeg {
             side: p.side,
             quantity: p.quantity,
             order_type: p.order_type,
+            limit_price: p.limit_price,
+            product: p.product,
+            variety: p.variety,
+            estimated_fee: p.estimated_fee,
+            churn_action: p.churn_action,
             rationale: p.rationale,
         })
     }
@@ -717,6 +954,36 @@ impl BasketLeg {
         &self.order_type
     }
 
+    /// Limit price, if any.
+    #[must_use]
+    pub fn limit_price(&self) -> Option<&Price> {
+        self.limit_price.as_ref()
+    }
+
+    /// Product, if any.
+    #[must_use]
+    pub fn product(&self) -> Option<Product> {
+        self.product
+    }
+
+    /// Order variety, if any.
+    #[must_use]
+    pub fn variety(&self) -> Option<OrderVariety> {
+        self.variety
+    }
+
+    /// Estimated fee, if any.
+    #[must_use]
+    pub fn estimated_fee(&self) -> Option<Decimal> {
+        self.estimated_fee
+    }
+
+    /// Strategic-index churn classification, if any.
+    #[must_use]
+    pub fn churn_action(&self) -> Option<IndexChurnAction> {
+        self.churn_action
+    }
+
     /// Rationale, if any.
     #[must_use]
     pub fn rationale(&self) -> Option<&str> {
@@ -732,7 +999,7 @@ pub struct OrderBasketProposalParts {
     pub extension_id: ExtensionId,
     /// Title (1..=128).
     pub title: String,
-    /// Legs (1..=200, no duplicate `(instrument, side)`).
+    /// Legs (1..=200, at most one leg per canonical `(exchange, symbol)`).
     pub legs: Vec<BasketLeg>,
 }
 
@@ -748,7 +1015,7 @@ pub struct OrderBasketProposal {
     extension_id: ExtensionId,
     /// Title (1..=128).
     title: String,
-    /// Legs (1..=200, no duplicate `(instrument, side)`).
+    /// Legs (1..=200, at most one leg per canonical `(exchange, symbol)`).
     legs: Vec<BasketLeg>,
 }
 
@@ -764,7 +1031,7 @@ impl OrderBasketProposal {
     /// Validate and build a proposal.
     ///
     /// # Errors
-    /// `CoreError::Validation` on bad title, leg count or duplicate legs.
+    /// `CoreError::Validation` on bad title, leg count or duplicate canonical instrument.
     pub fn try_new(p: OrderBasketProposalParts) -> Result<Self, CoreError> {
         check_len("basket title", &p.title, 1, 128)?;
         if p.legs.is_empty() || p.legs.len() > MAX_BASKET_LEGS {
@@ -773,8 +1040,8 @@ impl OrderBasketProposal {
         let mut seen = HashSet::new();
         for l in &p.legs {
             let c = l.instrument.canonical_listing();
-            if !seen.insert((c.exchange(), c.symbol().to_owned(), l.side)) {
-                return verr("duplicate (instrument, side) basket leg");
+            if !seen.insert((c.exchange(), c.symbol().to_owned())) {
+                return verr("duplicate canonical instrument in basket");
             }
         }
         Ok(Self {
@@ -809,18 +1076,54 @@ impl OrderBasketProposal {
 pub struct ActionProposalBlock {
     /// The advisory basket.
     basket: OrderBasketProposal,
+    /// Recommended execution wave sequence.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    sequence: Option<BasketExecutionSequence>,
+    /// Broker funding, margin, eDIS, and risk readiness.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    readiness: Option<BasketExecutionReadiness>,
 }
 
 impl ActionProposalBlock {
     /// Wrap a validated basket.
     #[must_use]
     pub fn new(basket: OrderBasketProposal) -> Self {
-        Self { basket }
+        Self {
+            basket,
+            sequence: None,
+            readiness: None,
+        }
+    }
+
+    /// Wrap a validated basket with execution sequence and readiness metadata.
+    #[must_use]
+    pub fn with_readiness(
+        basket: OrderBasketProposal,
+        sequence: Option<BasketExecutionSequence>,
+        readiness: Option<BasketExecutionReadiness>,
+    ) -> Self {
+        Self {
+            basket,
+            sequence,
+            readiness,
+        }
     }
 
     /// The advisory basket.
     #[must_use]
     pub fn basket(&self) -> &OrderBasketProposal {
         &self.basket
+    }
+
+    /// Recommended execution wave sequence, if any.
+    #[must_use]
+    pub fn sequence(&self) -> Option<BasketExecutionSequence> {
+        self.sequence
+    }
+
+    /// Broker funding, margin, eDIS, and risk readiness, if any.
+    #[must_use]
+    pub fn readiness(&self) -> Option<&BasketExecutionReadiness> {
+        self.readiness.as_ref()
     }
 }

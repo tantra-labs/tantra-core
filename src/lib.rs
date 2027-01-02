@@ -56,6 +56,7 @@ pub mod performance;
 pub mod portfolio;
 pub mod ports;
 pub mod product;
+pub mod projection;
 pub mod quant;
 pub mod schema;
 pub mod secret;
@@ -78,11 +79,12 @@ pub use analytics::{
     walk_forward::{WalkForwardConfig, WalkForwardResult, compute_walk_forward},
 };
 pub use artifact::{
-    ActionProposalBlock, ArtifactBlock, ArtifactBlockKind, BasketLeg, BasketLegParts, ChartMarker,
+    ActionProposalBlock, ArtifactBlock, ArtifactBlockKind, BasketExecutionReadiness,
+    BasketExecutionReadinessParts, BasketExecutionSequence, BasketLeg, BasketLegParts, ChartMarker,
     ChartMarkerParts, ChartOverlayBlock, ChartOverlayBlockParts, DataGridBlock, DataGridBlockParts,
-    GridColumn, GridColumnType, MAX_BASKET_LEGS, MAX_GRID_CELL_CHARS, MAX_GRID_ROWS, MarkerShape,
-    Metric, MetricFormat, MetricStripBlock, MetricStripBlockParts, OrderBasketProposal,
-    OrderBasketProposalParts, OverlaySeries, OverlaySeriesParts, SeriesPoint,
+    GridColumn, GridColumnType, IndexChurnAction, MAX_BASKET_LEGS, MAX_GRID_CELL_CHARS,
+    MAX_GRID_ROWS, MarkerShape, Metric, MetricFormat, MetricStripBlock, MetricStripBlockParts,
+    OrderBasketProposal, OrderBasketProposalParts, OverlaySeries, OverlaySeriesParts, SeriesPoint,
 };
 pub use calendar::{SessionKind, SessionWindow, TradingCalendar};
 pub use cashflow::{
@@ -146,6 +148,14 @@ pub use ports::{
     SubscriptionParams, SubscriptionPort, TickReader, TickRequest,
 };
 pub use product::Product;
+pub use projection::{
+    CenterLayoutMode, CenterPaneSpec, CenterPaneSpecParts, MAX_CENTER_PANES, MAX_RIGHT_TABS,
+    MAX_SCREENER_FILTERS, MAX_UNIVERSE_EXPR_DEPTH, NativePanelHydration, RightColumnMode,
+    RightDockTabKind, RightDockTabSpec, RightDockTabSpecParts, RightFocusPolicy,
+    RightInspectorSpec, RightInspectorSpecParts, ScreenerFilterOp, ScreenerFilterRule,
+    ScreenerFilterRuleParts, ScreenerQuerySpec, ScreenerQuerySpecParts, UniverseExpr,
+    WorkspaceProjection, WorkspaceProjectionParts,
+};
 pub use quant::{
     QuantError, QuantSeries, beta, correlation, ewma_volatility, historical_cvar, historical_var,
     log_returns, max_drawdown, realized_volatility, rolling_mean, rolling_stdev, sharpe_ratio,
@@ -256,6 +266,7 @@ pub use wire::{DataQuality, Provenance, TraceContext, WireEnvelope};
 ///
 /// v31: `FreshnessPolicy`/`MarkFreshness`/`FreshnessReport`, `CapitalDeploymentPolicy`/`DipTriggerSpec`/`DipMetric`/`WeightingModelSpec` (gap 0026 items 1-2).
 /// v32: `ExtensionManifest`/`ExtensionKind`/`ParamFieldSpec`, `ArtifactBlock` (data_grid/chart_overlay/metric_strip/action_proposal), `OrderBasketProposal`, `WeightingModelSpec::extension` (gap 0026 item 3).
+/// v33: `WorkspaceProjection`/`UniverseExpr`/`ScreenerQuerySpec`, `IndexChurnAction`/`BasketExecutionSequence`/`BasketExecutionReadiness`, single-leg per-symbol basket netting (gap 0027).
 ///
 /// # Bump policy
 ///
@@ -265,7 +276,7 @@ pub use wire::{DataQuality, Provenance, TraceContext, WireEnvelope};
 /// `tests/schema_compat_recursive.rs`, which diffs every frozen snapshot in
 /// `schema/compatibility/` against the current generated schema. Run
 /// `make schema-freeze` after every bump to freeze the new snapshot.
-pub const SCHEMA_VERSION: u32 = 32;
+pub const SCHEMA_VERSION: u32 = 33;
 
 /// Oldest wire schema version this crate still accepts: the support window is
 /// N-2 (current version and the two preceding ones).
